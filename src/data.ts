@@ -14,7 +14,7 @@ export interface Pack {
   id: string
   name: string
   total: number // скільки занять куплено (оплачено)
-  paidOn: string // YYYY-MM-DD — коли оплачено пакет
+  paidOn: string | null // YYYY-MM-DD — коли оплачено пакет; null — ще не оплачено / не вказано
   lessons: Lesson[]
 }
 
@@ -22,7 +22,7 @@ interface PackRow {
   id: string
   name: string
   total: number
-  paid_on: string
+  paid_on: string | null
   lessons: Lesson[]
 }
 
@@ -31,7 +31,7 @@ export async function loadPacks(): Promise<Pack[]> {
   const { data, error } = await supabase
     .from('packs')
     .select('id, name, total, paid_on, lessons(date, status)')
-    .order('paid_on')
+    .order('paid_on', { nullsFirst: false })
     .order('created_at')
   if (error) throw error
   return (data as PackRow[]).map((r) => ({

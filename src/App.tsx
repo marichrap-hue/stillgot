@@ -197,17 +197,20 @@ function CurtainBody({ curtain }: { curtain: Curtain }) {
 }
 
 // Чорна плашка: скільки занять оплачено і коли.
-function PaidBadge({ total, paidOn }: { total: number; paidOn: string }) {
-  const [y, m, d] = paidOn.split('-')
+// Дати оплати може не бути (вона необов'язкова) — тоді плашка без дати.
+function PaidBadge({ total, paidOn }: { total: number; paidOn: string | null }) {
+  const [y, m, d] = paidOn?.split('-') ?? []
   return (
     <div className="flex w-56 shrink-0 items-baseline justify-between bg-ink p-2 text-paper">
       <span className="flex items-baseline gap-1">
         <span className="text-4xl tabular-nums">{total}</span>
         <span className="text-lg">Paid</span>
       </span>
-      <span className="text-lg tabular-nums">
-        {d}.{m}.{y.slice(2)}
-      </span>
+      {y && (
+        <span className="text-lg tabular-nums">
+          {d}.{m}.{y.slice(2)}
+        </span>
+      )}
     </div>
   )
 }

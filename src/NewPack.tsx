@@ -18,7 +18,8 @@ export function NewPackForm({
 }) {
   const [name, setName] = useState('')
   const [total, setTotal] = useState('')
-  const [paidOn, setPaidOn] = useState(today())
+  // Дата оплати необов'язкова: наступний пакет часто платять, коли закінчились оплачені.
+  const [paidOn, setPaidOn] = useState('')
   const [amount, setAmount] = useState('')
   const [currency, setCurrency] = useState('EUR')
   const [busy, setBusy] = useState(false)
@@ -50,7 +51,7 @@ export function NewPackForm({
       .insert({
         name: trimmed,
         total: count,
-        paid_on: paidOn,
+        paid_on: paidOn || null,
         amount: money,
         currency: money === null ? null : currency,
       })
@@ -72,7 +73,7 @@ export function NewPackForm({
         onChange={setTotal}
         error={errorFor('total')}
       />
-      <Field label="Paid on" type="date" value={paidOn} onChange={setPaidOn} />
+      <Field label="Paid on" type="date" value={paidOn} onChange={setPaidOn} hint="Optional" required={false} />
       {/* Сума й валюта — поруч, валюта своя в кожного пакета. */}
       <div className="flex items-end gap-6">
         <div className="flex-1">
@@ -106,7 +107,3 @@ export function NewPackForm({
   )
 }
 
-function today() {
-  const d = new Date()
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
