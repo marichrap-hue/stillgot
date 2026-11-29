@@ -1,0 +1,262 @@
+import { useEffect, useState } from 'react'
+import type { Session } from '@supabase/supabase-js'
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Logout,
+  Pencil,
+  SettingsCog,
+  User,
+} from 'pixelarticons/react'
+import { AuthScreen, NewPasswordScreen } from './Auth'
+import { countLessons, packs, type LessonStatus, type Pack } from './data'
+import { supabase } from './supabase'
+
+// Розкладка — за макетом у Figma (Fashion, кадр «1», 157:795).
+
+const ALL_ID = 'all'
+
+interface Curtain {
+  id: string
+  name: string
+  packs: Pack[]
+}
+
+// Окремий календар «All» збирає всі пакети разом; далі — по шторці на кожен пакет.
+const curtains: Curtain[] = [
+  { id: ALL_ID, name: 'All', packs },
+  ...packs.map((p) => ({ id: p.id, name: p.name, packs: [p] })),
+]
+
+// Без входу — екран входу; після входу — календар.
+export default function App() {
+  // undefined — ще перевіряємо сесію; null — не увійшла.
+  const [session, setSession] = useState<Session | null | undefined>(undefined)
+  const [recovery, setRecovery] = useState(false)
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setSession(data.session))
+    const { data } = supabase.auth.onAuthStateChange((event, s) => {
+      setSession(s)
+      // Перехід за посиланням з листа «скинути пароль» — спершу новий пароль.
+      if (event === 'PASSWORD_RECOVERY') setRecovery(true)
+    })
+    return () => data.subscription.unsubscribe()
+  }, [])
+
+  if (session === undefined) return null
+  if (recovery) return <NewPasswordScreen onDone={() => setRecovery(false)} />
+  if (!session) return <AuthScreen />
+  return <Calendars />
+}
+
+function Calendars() {
+  const [openId, setOpenId] = useState(curtains[curtains.length - 1].id)
+
+  return (
+    // Десктоп: шторки в ряд, кожна на своєму місці — згорнуті стоять і зліва, і справа
+    // від відкритої. Телефон: шторки лягають одна над одною.
+    <main className="flex h-full flex-col md:flex-row">
+      {curtains.map((c, i) => {
+        const open = c.id === openId
+        const bg = i % 2 === 0 ? 'bg-strip' : 'bg-paper'
+        return (
+          <section
+            key={c.id}
+            className={`${bg} flex min-h-0 min-w-0 overflow-hidden transition-[flex-grow,flex-basis] duration-500 ease-in-out ${
+              open ? 'flex-1' : 'h-14 flex-none cursor-pointer md:h-auto md:w-14'
+            }`}
+            onClick={open ? undefined : () => setOpenId(c.id)}
+          >
+            {open ? <CurtainBody curtain={c} /> : <CurtainLabel name={c.name} />}
+          </section>
+        )
+      })}
+    </main>
+  )
+}
+
+function CurtainLabel({ name }: { name: string }) {
+  return (
+    <button
+      type="button"
+      className="flex h-full w-full items-center px-4 text-left text-xl md:justify-center md:px-0 md:py-6 md:[writing-mode:vertical-rl]"
+    >
+      {name}
+    </button>
+  )
+}
+
+function CurtainBody({ curtain }: { curtain: Curtain }) {
+  const totals = curtain.packs.map(countLessons).reduce(
+    (s, c) => ({ done: s.done + c.done, planned: s.planned + c.planned, unscheduled: s.unscheduled + c.unscheduled }),
+    { done: 0, planned: 0, unscheduled: 0 },
+  )
+  // Плашка «оплачено» — лише в шторці одного пакета; в «All» пакетів кілька.
+  const pack = curtain.id === ALL_ID ? null : curtain.packs[0]
+
+  return (
+    // Усе вміщається в екран: скролу немає, календар забирає висоту, що лишилась.
+    <div className="flex min-h-0 min-w-[320px] flex-1 flex-col overflow-hidden px-6 pb-6">
+      {/* Верхній рядок: лого зліва, налаштування / вихід / профіль справа. */}
+      <div className="flex items-center justify-between py-2">
+        <span className="text-xs">Stillgot</span>
+        <div className="flex items-center gap-4">
+          <SettingsCog aria-label="Settings" />
+          <button type="button" onClick={() => supabase.auth.signOut()} aria-label="Log out">
+            <Logout />
+          </button>
+          <User aria-label="Profile" />
+        </div>
+      </div>
+
+      {/* На вузькому екрані назва переноситься під плашку, щоб не обрізатись. */}
+      {/* Відступ під шапкою дорівнює відступу над нею (від рядка з лого). */}
+      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 py-1">
+        {pack ? <PaidBadge total={pack.total} paidOn={pack.paidOn} /> : <span />}
+        <h1 className="text-right text-6xl leading-[1.15] md:text-8xl md:leading-[1.15]">{curtain.name}</h1>
+      </header>
+
+      {/* Лічильники: однаковий відступ від лінії зверху і до лінії знизу. */}
+      <div className="flex gap-6 border-t border-ink py-3">
+        <Counter label="Passed" value={totals.done} align="items-start" />
+        <Counter label="Planned" value={totals.planned} align="items-center" muted />
+        <Counter label="Not scheduled" value={totals.unscheduled} align="items-end" />
+      </div>
+
+      <MonthCalendar packs={curtain.packs} showPackNames={curtain.id === ALL_ID} />
+    </div>
+  )
+}
+
+// Чорна плашка: скільки занять оплачено і коли.
+function PaidBadge({ total, paidOn }: { total: number; paidOn: string }) {
+  const [y, m, d] = paidOn.split('-')
+  return (
+    <div className="flex w-56 shrink-0 items-baseline justify-between bg-ink p-2 text-paper">
+      <span className="flex items-baseline gap-1">
+        <span className="text-4xl tabular-nums">{total}</span>
+        <span className="text-lg">Paid</span>
+      </span>
+      <span className="text-lg tabular-nums">
+        {d}.{m}.{y.slice(2)}
+      </span>
+    </div>
+  )
+}
+
+function Counter({ label, value, align, muted }: { label: string; value: number; align: string; muted?: boolean }) {
+  return (
+    <div className={`flex flex-1 flex-col gap-1 ${align} ${muted ? 'text-muted' : ''}`}>
+      <span className="text-xs">{label}</span>
+      <span className="text-4xl tabular-nums">{value}</span>
+    </div>
+  )
+}
+
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+const MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+]
+
+interface DayLesson {
+  pack: string
+  status: LessonStatus
+}
+
+// Календар місяця: тиждень з понеділка.
+// День із пройденим заняттям — теплий сірий фон, сірий текст.
+// День із запланованим — чорний фон, білий текст і олівець (правка).
+function MonthCalendar({ packs, showPackNames }: { packs: Pack[]; showPackNames: boolean }) {
+  const today = new Date()
+  const [month, setMonth] = useState({ y: today.getFullYear(), m: today.getMonth() })
+
+  const byDate = new Map<string, DayLesson[]>()
+  for (const p of packs) {
+    for (const l of p.lessons) {
+      byDate.set(l.date, [...(byDate.get(l.date) ?? []), { pack: p.name, status: l.status }])
+    }
+  }
+
+  const first = new Date(month.y, month.m, 1)
+  const daysInMonth = new Date(month.y, month.m + 1, 0).getDate()
+  const lead = (first.getDay() + 6) % 7 // скільки порожніх клітинок до 1-го числа
+  const cells: (number | null)[] = [
+    ...Array.from({ length: lead }, () => null),
+    ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
+  ]
+  while (cells.length % 7) cells.push(null)
+
+  const shift = (delta: number) =>
+    setMonth(({ y, m }) => {
+      const d = new Date(y, m + delta, 1)
+      return { y: d.getFullYear(), m: d.getMonth() }
+    })
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col border-t border-ink text-sm">
+      <div className="flex items-center gap-3 pt-3 md:gap-6">
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={() => shift(-1)} aria-label="Previous month">
+            <ChevronLeft />
+          </button>
+          <span className="whitespace-nowrap text-lg md:text-2xl">
+            {MONTHS[month.m]} {month.y}
+          </span>
+          <button type="button" onClick={() => shift(1)} aria-label="Next month">
+            <ChevronRight />
+          </button>
+        </div>
+        {/* Вибір виду (Month) і налаштування календаря — з макета, поки без дії. */}
+        <div className="flex flex-1 items-center justify-end gap-2">
+          <span className="text-base md:text-lg">Month</span>
+          <ChevronDown />
+        </div>
+        <SettingsCog aria-label="Calendar settings" />
+      </div>
+
+      {/* Рядки тижнів ділять висоту, що лишилась, порівну — скільки б тижнів не було в місяці. */}
+      <div
+        className="grid min-h-0 flex-1 grid-cols-7"
+        style={{ gridTemplateRows: `auto repeat(${cells.length / 7}, minmax(0, 1fr))` }}
+      >
+        {WEEKDAYS.map((d) => (
+          <div key={d} className="pt-3 pb-1 text-xs text-weekday">
+            {d}
+          </div>
+        ))}
+        {cells.map((day, i) => {
+          // Лінія між тижнями — у кожної клітинки, і порожньої, і зафарбованої, тож не переривається.
+          if (day === null) return <div key={i} className="border-t border-line" />
+          const key = toKey(month.y, month.m, day)
+          const lessons = byDate.get(key) ?? []
+          const planned = lessons.some((l) => l.status === 'planned')
+          const passed = lessons.length > 0 && !planned
+          const cell = planned ? 'bg-ink text-paper' : passed ? 'bg-passed text-muted' : ''
+          return (
+            <div
+              key={i}
+              className={`flex min-h-0 gap-1 overflow-hidden border-t border-line p-1 md:p-2 ${cell}`}
+            >
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <span className="text-base md:text-lg">{day}</span>
+                {lessons.map((l) => (
+                  <span key={l.pack} className="truncate px-1">
+                    {showPackNames ? l.pack : l.status === 'done' ? 'Passed' : 'Planned'}
+                  </span>
+                ))}
+              </div>
+              {planned && <Pencil className="hidden shrink-0 md:block" aria-label="Edit lesson" />}
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+function toKey(y: number, m: number, d: number) {
+  return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`
+}

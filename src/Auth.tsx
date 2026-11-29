@@ -1,0 +1,320 @@
+import { useState, type FormEvent, type ReactNode } from 'react'
+import { ArrowRight, Eye, EyeOff } from 'pixelarticons/react'
+import { supabase } from './supabase'
+
+// Вхід і реєстрація — у стилі календаря: ті самі шторки (сіра / біла, підпис боком),
+// велика назва справа, чорна лінія під нею, чорна плашка-кнопка.
+
+type Tab = 'login' | 'signup'
+type LoginView = 'form' | 'forgot' | 'reset-sent'
+
+const TABS: { id: Tab; name: string }[] = [
+  { id: 'login', name: 'Log in' },
+  { id: 'signup', name: 'Sign up' },
+]
+
+export function AuthScreen() {
+  const [tab, setTab] = useState<Tab>('login')
+
+  return (
+    <main className="flex h-full flex-col md:flex-row">
+      {TABS.map((t, i) => {
+        const open = t.id === tab
+        const bg = i % 2 === 0 ? 'bg-strip' : 'bg-paper'
+        return (
+          <section
+            key={t.id}
+            className={`${bg} flex min-h-0 min-w-0 overflow-hidden transition-[flex-grow,flex-basis] duration-500 ease-in-out ${
+              open ? 'flex-1' : 'h-14 flex-none cursor-pointer md:h-auto md:w-14'
+            }`}
+            onClick={open ? undefined : () => setTab(t.id)}
+          >
+            {open ? (
+              t.id === 'login' ? <LoginCurtain /> : <SignupCurtain />
+            ) : (
+              <button
+                type="button"
+                className="flex h-full w-full items-center px-4 text-left text-xl md:justify-center md:px-0 md:py-6 md:[writing-mode:vertical-rl]"
+              >
+                {t.name}
+              </button>
+            )}
+          </section>
+        )
+      })}
+    </main>
+  )
+}
+
+// Відкрита шторка: лого зліва вгорі, назва справа, під лінією — вміст.
+export function AuthCurtain({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="flex min-h-0 min-w-[320px] flex-1 flex-col overflow-auto px-6 pb-6">
+      <div className="flex items-center py-2">
+        <span className="text-xs">Stillgot</span>
+      </div>
+      <header className="flex justify-end py-1">
+        <h1 className="text-right text-6xl leading-[1.15] md:text-8xl md:leading-[1.15]">{title}</h1>
+      </header>
+      <div className="flex flex-1 flex-col border-t border-ink pt-10">
+        <div className="flex w-full max-w-md flex-col gap-8">{children}</div>
+      </div>
+    </div>
+  )
+}
+
+function LoginCurtain() {
+  const [view, setView] = useState<LoginView>('form')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const { busy, error, run } = useAction()
+
+  if (view === 'reset-sent') {
+    return (
+      <AuthCurtain title="Check your email">
+        <Note>
+          We sent a link to <b className="font-normal underline">{email}</b>. Open it to set a new password.
+        </Note>
+        <TextButton onClick={() => setView('form')}>Back to log in</TextButton>
+      </AuthCurtain>
+    )
+  }
+
+  if (view === 'forgot') {
+    return (
+      <AuthCurtain title="Reset password">
+        <form
+          className="flex flex-col gap-8"
+          onSubmit={(e) =>
+            run(e, async () => {
+              const { error } = await supabase.auth.resetPasswordForEmail(email, {
+                redirectTo: window.location.origin,
+              })
+              if (error) throw error
+              setView('reset-sent')
+            })
+          }
+        >
+          <Field label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" />
+          <ErrorText error={error} />
+          <SubmitButton busy={busy}>Send link</SubmitButton>
+        </form>
+        <TextButton onClick={() => setView('form')}>Back to log in</TextButton>
+      </AuthCurtain>
+    )
+  }
+
+  return (
+    <AuthCurtain title="Log in">
+      <form
+        className="flex flex-col gap-8"
+        onSubmit={(e) =>
+          run(e, async () => {
+            const { error } = await supabase.auth.signInWithPassword({ email, password })
+            if (error) throw error
+          })
+        }
+      >
+        <Field label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" />
+        <PasswordField value={password} onChange={setPassword} autoComplete="current-password" />
+        <ErrorText error={error} />
+        <SubmitButton busy={busy}>Log in</SubmitButton>
+      </form>
+      <TextButton onClick={() => setView('forgot')}>Forgot password?</TextButton>
+    </AuthCurtain>
+  )
+}
+
+function SignupCurtain() {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [sent, setSent] = useState(false)
+  const { busy, error, run } = useAction()
+
+  if (sent) {
+    return (
+      <AuthCurtain title="Check your email">
+        <Note>
+          We sent a link to <b className="font-normal underline">{email}</b>. Open it to confirm your account,
+          then log in.
+        </Note>
+      </AuthCurtain>
+    )
+  }
+
+  return (
+    <AuthCurtain title="Sign up">
+      <form
+        className="flex flex-col gap-8"
+        onSubmit={(e) =>
+          run(e, async () => {
+            if (password.length < 8) throw new Error('Password must be at least 8 characters.')
+            const { error } = await supabase.auth.signUp({
+              email,
+              password,
+              options: { emailRedirectTo: window.location.origin },
+            })
+            if (error) throw error
+            setSent(true)
+          })
+        }
+      >
+        <Field label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" />
+        <PasswordField value={password} onChange={setPassword} autoComplete="new-password" hint="At least 8 characters" />
+        <ErrorText error={error} />
+        <SubmitButton busy={busy}>Create account</SubmitButton>
+      </form>
+    </AuthCurtain>
+  )
+}
+
+// Новий пароль — після переходу за посиланням із листа «Reset password».
+export function NewPasswordScreen({ onDone }: { onDone: () => void }) {
+  const [password, setPassword] = useState('')
+  const { busy, error, run } = useAction()
+
+  return (
+    <main className="flex h-full bg-strip">
+      <AuthCurtain title="New password">
+        <form
+          className="flex flex-col gap-8"
+          onSubmit={(e) =>
+            run(e, async () => {
+              if (password.length < 8) throw new Error('Password must be at least 8 characters.')
+              const { error } = await supabase.auth.updateUser({ password })
+              if (error) throw error
+              onDone()
+            })
+          }
+        >
+          <PasswordField value={password} onChange={setPassword} autoComplete="new-password" hint="At least 8 characters" />
+          <ErrorText error={error} />
+          <SubmitButton busy={busy}>Save password</SubmitButton>
+        </form>
+      </AuthCurtain>
+    </main>
+  )
+}
+
+// ——— дрібні частини ———
+
+function useAction() {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const run = async (e: FormEvent, fn: () => Promise<void>) => {
+    e.preventDefault()
+    setBusy(true)
+    setError(null)
+    try {
+      await fn()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+  return { busy, error, run }
+}
+
+// Поле — як рядок календаря: підпис дрібно зверху, значення великим, чорна лінія знизу.
+function Field({
+  label,
+  type,
+  value,
+  onChange,
+  autoComplete,
+  hint,
+  suffix,
+}: {
+  label: string
+  type: string
+  value: string
+  onChange: (v: string) => void
+  autoComplete?: string
+  hint?: string
+  suffix?: ReactNode
+}) {
+  return (
+    <label className="flex flex-col gap-1">
+      <span className="flex justify-between text-xs">
+        <span>{label}</span>
+        {hint && <span className="text-muted">{hint}</span>}
+      </span>
+      <span className="flex items-center gap-2 border-b border-ink">
+        <input
+          type={type}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          autoComplete={autoComplete}
+          required
+          className="min-w-0 flex-1 bg-transparent py-1 text-2xl outline-none"
+        />
+        {suffix}
+      </span>
+    </label>
+  )
+}
+
+function PasswordField({
+  value,
+  onChange,
+  autoComplete,
+  hint,
+}: {
+  value: string
+  onChange: (v: string) => void
+  autoComplete: string
+  hint?: string
+}) {
+  const [shown, setShown] = useState(false)
+  return (
+    <Field
+      label="Password"
+      type={shown ? 'text' : 'password'}
+      value={value}
+      onChange={onChange}
+      autoComplete={autoComplete}
+      hint={hint}
+      suffix={
+        <button
+          type="button"
+          onClick={() => setShown((s) => !s)}
+          aria-label={shown ? 'Hide password' : 'Show password'}
+        >
+          {shown ? <EyeOff /> : <Eye />}
+        </button>
+      }
+    />
+  )
+}
+
+// Кнопка — та сама чорна плашка, що «8 Paid» у календарі.
+function SubmitButton({ busy, children }: { busy: boolean; children: ReactNode }) {
+  return (
+    <button
+      type="submit"
+      disabled={busy}
+      className="flex items-center justify-between bg-ink p-2 text-lg text-paper disabled:opacity-60"
+    >
+      <span>{busy ? 'Wait…' : children}</span>
+      <ArrowRight />
+    </button>
+  )
+}
+
+function TextButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+  return (
+    <button type="button" onClick={onClick} className="self-start text-sm underline underline-offset-4">
+      {children}
+    </button>
+  )
+}
+
+function Note({ children }: { children: ReactNode }) {
+  return <p className="text-lg">{children}</p>
+}
+
+function ErrorText({ error }: { error: string | null }) {
+  if (!error) return null
+  return <p className="bg-ink/5 p-2 text-sm">{error}</p>
+}

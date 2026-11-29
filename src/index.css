@@ -1,0 +1,29 @@
+@import 'tailwindcss';
+
+/* Палітра й шрифт — за макетом у Figma (Fashion, кадр «1», 157:795):
+   чорно-біле, теплий сірий для шторок і пройдених днів, Inter. */
+@theme {
+  --color-ink: #000000;
+  --color-paper: #ffffff;
+  --color-strip: #dfdfda;
+  --color-muted: #858577;
+  --color-weekday: #9a9a9a;
+  --color-passed: #ecece9; /* суцільна заливка, як «Day 2» у кадрі 157:640 — видно і на сірій, і на білій шторці */
+  /* Лінія між тижнями — непрозора (≈ чорний 20% на білому), щоб не зникала на чорних днях. */
+  --color-line: #cccccc;
+  --font-sans: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
