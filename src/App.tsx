@@ -10,6 +10,7 @@ import {
   User,
 } from 'pixelarticons/react'
 import { AuthScreen, NewPasswordScreen } from './Auth'
+import { CurtainRow, type CurtainItem } from './Curtains'
 import { NewPackForm } from './NewPack'
 import { countLessons, loadPacks, type LessonStatus, type Pack } from './data'
 import { supabase } from './supabase'
@@ -81,55 +82,28 @@ function Calendars() {
   const fallbackId = packs.length ? packs[packs.length - 1].id : NEW_ID
   const currentId = curtains.some((c) => c.id === openId) ? openId : fallbackId
 
-  return (
-    // Десктоп: шторки в ряд, кожна на своєму місці — згорнуті стоять і зліва, і справа
-    // від відкритої. Телефон: шторки лягають одна над одною.
-    <main className="flex h-full flex-col md:flex-row">
-      {curtains.map((c, i) => {
-        const open = c.id === currentId
-        // Календарі чергуються сірий / білий, починаючи з сірого.
-        // «+ New» — біла; лише поки календарів немає, перший створюється на сірому:
-        // він і стане першим, сірим календарем.
-        const k = i - 1 // «+ New» завжди перша, календарі рахуємо після неї
-        const bg =
-          c.id === NEW_ID ? (packs.length ? 'bg-paper' : 'bg-strip') : k % 2 === 0 ? 'bg-strip' : 'bg-paper'
-        return (
-          <section
-            key={c.id}
-            className={`${bg} flex min-h-0 min-w-0 overflow-hidden transition-[flex-grow,flex-basis] duration-500 ease-in-out ${
-              open ? 'flex-1' : 'h-14 flex-none cursor-pointer md:h-auto md:w-14'
-            }`}
-            onClick={open ? undefined : () => setOpenId(c.id)}
-          >
-            {!open ? (
-              <CurtainLabel name={c.name} />
-            ) : c.id === NEW_ID ? (
-              <NewCurtainBody
-                existingNames={packs.map((p) => p.name)}
-                onCreated={async (id) => {
-                  await reload()
-                  setOpenId(id)
-                }}
-              />
-            ) : (
-              <CurtainBody curtain={c} />
-            )}
-          </section>
-        )
-      })}
-    </main>
-  )
-}
+  // Календарі чергуються сірий / білий, починаючи з сірого.
+  // «+ New» — біла; лише поки календарів немає, перший створюється на сірому:
+  // він і стане першим, сірим календарем.
+  const items: CurtainItem[] = curtains.map((c, i) => ({
+    id: c.id,
+    label: c.name,
+    bg: c.id === NEW_ID ? (packs.length ? 'bg-paper' : 'bg-strip') : (i - 1) % 2 === 0 ? 'bg-strip' : 'bg-paper',
+    body:
+      c.id === NEW_ID ? (
+        <NewCurtainBody
+          existingNames={packs.map((p) => p.name)}
+          onCreated={async (id) => {
+            await reload()
+            setOpenId(id)
+          }}
+        />
+      ) : (
+        <CurtainBody curtain={c} />
+      ),
+  }))
 
-function CurtainLabel({ name }: { name: string }) {
-  return (
-    <button
-      type="button"
-      className="flex h-full w-full items-center px-4 text-left text-xl md:justify-center md:px-0 md:py-6 md:[writing-mode:vertical-rl]"
-    >
-      {name}
-    </button>
-  )
+  return <CurtainRow items={items} openId={currentId ?? fallbackId} onOpen={setOpenId} />
 }
 
 // Верхній рядок: лого зліва, налаштування / вихід / профіль справа.

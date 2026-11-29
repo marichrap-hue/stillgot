@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { ArrowRight, Eye, EyeOff } from 'pixelarticons/react'
+import { CurtainRow } from './Curtains'
 import { supabase } from './supabase'
 
 // Вхід і реєстрація — у стилі календаря: ті самі шторки (сіра / біла, підпис боком),
@@ -17,32 +18,16 @@ export function AuthScreen() {
   const [tab, setTab] = useState<Tab>('login')
 
   return (
-    <main className="flex h-full flex-col md:flex-row">
-      {TABS.map((t, i) => {
-        const open = t.id === tab
-        const bg = i % 2 === 0 ? 'bg-strip' : 'bg-paper'
-        return (
-          <section
-            key={t.id}
-            className={`${bg} flex min-h-0 min-w-0 overflow-hidden transition-[flex-grow,flex-basis] duration-500 ease-in-out ${
-              open ? 'flex-1' : 'h-14 flex-none cursor-pointer md:h-auto md:w-14'
-            }`}
-            onClick={open ? undefined : () => setTab(t.id)}
-          >
-            {open ? (
-              t.id === 'login' ? <LoginCurtain /> : <SignupCurtain />
-            ) : (
-              <button
-                type="button"
-                className="flex h-full w-full items-center px-4 text-left text-xl md:justify-center md:px-0 md:py-6 md:[writing-mode:vertical-rl]"
-              >
-                {t.name}
-              </button>
-            )}
-          </section>
-        )
-      })}
-    </main>
+    <CurtainRow
+      items={TABS.map((t, i) => ({
+        id: t.id,
+        label: t.name,
+        bg: i % 2 === 0 ? 'bg-strip' : 'bg-paper',
+        body: t.id === 'login' ? <LoginCurtain /> : <SignupCurtain />,
+      }))}
+      openId={tab}
+      onOpen={(id) => setTab(id as Tab)}
+    />
   )
 }
 
