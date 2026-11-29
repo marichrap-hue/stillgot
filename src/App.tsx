@@ -87,7 +87,12 @@ function Calendars() {
     <main className="flex h-full flex-col md:flex-row">
       {curtains.map((c, i) => {
         const open = c.id === currentId
-        const bg = i % 2 === 0 ? 'bg-strip' : 'bg-paper'
+        // Календарі чергуються сірий / білий, починаючи з сірого.
+        // «+ New» — біла; лише поки календарів немає, перший створюється на сірому:
+        // він і стане першим, сірим календарем.
+        const k = i - 1 // «+ New» завжди перша, календарі рахуємо після неї
+        const bg =
+          c.id === NEW_ID ? (packs.length ? 'bg-paper' : 'bg-strip') : k % 2 === 0 ? 'bg-strip' : 'bg-paper'
         return (
           <section
             key={c.id}
