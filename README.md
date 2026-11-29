@@ -1,32 +1,42 @@
-# React + TypeScript + Vite
+# Stillgot
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Трекер оплачених пакетів занять і підписок: скільки занять оплачено, де використано,
+скільки лишилось, коли купувати наступний пакет.
 
-Currently, two official plugins are available:
+Vite + React + TypeScript + Tailwind 4, дані й вхід — Supabase.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Локально
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev        # http://localhost:3100
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Ключі Supabase — у `.env.local` (поза git), шаблон — `.env.example`.
+
+## Де живе
+
+| Що | Де |
+|---|---|
+| Сайт | https://stillgot.vercel.app (Vercel, обліковий запис petrenkomarryna-del) |
+| Код | https://github.com/marichrap-hue/stillgot (приватний) |
+| База і вхід | Supabase, проєкт `zwpcsbnzleygcobvobvq` |
+
+Supabase → Authentication → URL Configuration: Site URL = `https://stillgot.vercel.app`,
+Redirect URLs = `http://localhost:3100`.
+
+## Оновити сайт
+
+Vercel не зв'язаний з репозиторієм (інший обліковий запис GitHub), тож пуш сам не викладає:
+
+```bash
+git push
+vercel deploy --prod
+```
+
+Ключі для збірки (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`) уже вписані у Vercel
+(Production).
+
+## Схема бази
+
+`supabase/migrations/*.sql` — запускаються вручну в Supabase → SQL Editor, по порядку.
