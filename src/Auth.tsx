@@ -67,7 +67,7 @@ function LoginCurtain() {
   const [view, setView] = useState<LoginView>('form')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const { busy, error, run } = useAction()
+  const { busy, run, emailError, passwordError, formError } = useAction()
 
   if (view === 'reset-sent') {
     return (
@@ -95,8 +95,8 @@ function LoginCurtain() {
             })
           }
         >
-          <Field label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" />
-          <ErrorText error={error} />
+          <Field label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" error={emailError} />
+          <ErrorText error={formError} />
           <SubmitButton busy={busy}>Send link</SubmitButton>
         </form>
         <TextButton onClick={() => setView('form')}>Back to log in</TextButton>
@@ -115,9 +115,9 @@ function LoginCurtain() {
           })
         }
       >
-        <Field label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" />
-        <PasswordField value={password} onChange={setPassword} autoComplete="current-password" />
-        <ErrorText error={error} />
+        <Field label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" error={emailError} />
+        <PasswordField value={password} onChange={setPassword} autoComplete="current-password" error={passwordError} />
+        <ErrorText error={formError} />
         <SubmitButton busy={busy}>Log in</SubmitButton>
       </form>
       <TextButton onClick={() => setView('forgot')}>Forgot password?</TextButton>
@@ -129,7 +129,7 @@ function SignupCurtain() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [sent, setSent] = useState(false)
-  const { busy, error, run } = useAction()
+  const { busy, run, emailError, passwordError, formError } = useAction()
 
   if (sent) {
     return (
@@ -148,7 +148,7 @@ function SignupCurtain() {
         className="flex flex-col gap-8"
         onSubmit={(e) =>
           run(e, async () => {
-            if (password.length < 8) throw new Error('Password must be at least 8 characters.')
+            if (password.length < 8) throw new FieldError('password', 'Password must be at least 8 characters.')
             const { error } = await supabase.auth.signUp({
               email,
               password,
@@ -159,9 +159,9 @@ function SignupCurtain() {
           })
         }
       >
-        <Field label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" />
-        <PasswordField value={password} onChange={setPassword} autoComplete="new-password" hint="At least 8 characters" />
-        <ErrorText error={error} />
+        <Field label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" error={emailError} />
+        <PasswordField value={password} onChange={setPassword} autoComplete="new-password" hint="At least 8 characters" error={passwordError} />
+        <ErrorText error={formError} />
         <SubmitButton busy={busy}>Create account</SubmitButton>
       </form>
     </AuthCurtain>
@@ -171,7 +171,7 @@ function SignupCurtain() {
 // Новий пароль — після переходу за посиланням із листа «Reset password».
 export function NewPasswordScreen({ onDone }: { onDone: () => void }) {
   const [password, setPassword] = useState('')
-  const { busy, error, run } = useAction()
+  const { busy, run, passwordError, formError } = useAction()
 
   return (
     <main className="flex h-full bg-strip">
@@ -180,15 +180,15 @@ export function NewPasswordScreen({ onDone }: { onDone: () => void }) {
           className="flex flex-col gap-8"
           onSubmit={(e) =>
             run(e, async () => {
-              if (password.length < 8) throw new Error('Password must be at least 8 characters.')
+              if (password.length < 8) throw new FieldError('password', 'Password must be at least 8 characters.')
               const { error } = await supabase.auth.updateUser({ password })
               if (error) throw error
               onDone()
             })
           }
         >
-          <PasswordField value={password} onChange={setPassword} autoComplete="new-password" hint="At least 8 characters" />
-          <ErrorText error={error} />
+          <PasswordField value={password} onChange={setPassword} autoComplete="new-password" hint="At least 8 characters" error={passwordError} />
+          <ErrorText error={formError} />
           <SubmitButton busy={busy}>Save password</SubmitButton>
         </form>
       </AuthCurtain>
@@ -198,9 +198,38 @@ export function NewPasswordScreen({ onDone }: { onDone: () => void }) {
 
 // ——— дрібні частини ———
 
+// Помилка прив'язана до поля: підсвічується саме воно, текст — під ним.
+// 'both' — коли сервер не каже, що саме не так (пошта чи пароль): червоні обидва, текст під паролем.
+type ErrorField = 'email' | 'password' | 'both' | 'form'
+interface FormError {
+  field: ErrorField
+  message: string
+}
+
+class FieldError extends Error {
+  field: ErrorField
+  constructor(field: ErrorField, message: string) {
+    super(message)
+    this.field = field
+  }
+}
+
+// Відповіді Supabase → поле і зрозумілий текст.
+function toFormError(err: unknown): FormError {
+  if (err instanceof FieldError) return { field: err.field, message: err.message }
+  const raw = err instanceof Error ? err.message : String(err)
+  const m = raw.toLowerCase()
+  if (m.includes('invalid login credentials')) return { field: 'both', message: 'Wrong email or password.' }
+  if (m.includes('email not confirmed')) return { field: 'email', message: 'Email not confirmed yet — open the link we sent you.' }
+  if (m.includes('already registered')) return { field: 'email', message: 'This email is already registered. Log in instead.' }
+  if (m.includes('email')) return { field: 'email', message: raw }
+  if (m.includes('password')) return { field: 'password', message: raw }
+  return { field: 'form', message: raw }
+}
+
 function useAction() {
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<FormError | null>(null)
   const run = async (e: FormEvent, fn: () => Promise<void>) => {
     e.preventDefault()
     setBusy(true)
@@ -208,12 +237,27 @@ function useAction() {
     try {
       await fn()
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
+      setError(toFormError(err))
     } finally {
       setBusy(false)
     }
   }
-  return { busy, error, run }
+  // Для поля: { invalid, message } — message лише там, де текст має стояти.
+  const emailError = {
+    invalid: error?.field === 'email' || error?.field === 'both',
+    message: error?.field === 'email' ? error.message : undefined,
+  }
+  const passwordError = {
+    invalid: error?.field === 'password' || error?.field === 'both',
+    message: error?.field === 'password' || error?.field === 'both' ? error.message : undefined,
+  }
+  const formError = error?.field === 'form' ? error.message : null
+  return { busy, run, emailError, passwordError, formError }
+}
+
+interface FieldErrorState {
+  invalid: boolean
+  message?: string
 }
 
 // Поле — як рядок календаря: підпис дрібно зверху, значення великим, чорна лінія знизу.
@@ -225,6 +269,7 @@ function Field({
   autoComplete,
   hint,
   suffix,
+  error,
 }: {
   label: string
   type: string
@@ -233,15 +278,18 @@ function Field({
   autoComplete?: string
   hint?: string
   suffix?: ReactNode
+  error?: FieldErrorState
 }) {
+  const invalid = error?.invalid ?? false
   return (
     <label className="flex flex-col gap-1">
-      <span className="flex justify-between text-xs">
+      <span className={`flex justify-between text-xs ${invalid ? 'text-error' : ''}`}>
         <span>{label}</span>
-        {hint && <span className="text-muted">{hint}</span>}
+        {hint && <span className={invalid ? '' : 'text-muted'}>{hint}</span>}
       </span>
-      <span className="flex items-center gap-2 border-b border-ink">
+      <span className={`flex items-center gap-2 border-b ${invalid ? 'border-error' : 'border-ink'}`}>
         <input
+          aria-invalid={invalid}
           type={type}
           value={value}
           onChange={(e) => onChange(e.target.value)}
@@ -251,6 +299,7 @@ function Field({
         />
         {suffix}
       </span>
+      {error?.message && <span className="text-xs text-error">{error.message}</span>}
     </label>
   )
 }
@@ -260,11 +309,13 @@ function PasswordField({
   onChange,
   autoComplete,
   hint,
+  error,
 }: {
   value: string
   onChange: (v: string) => void
   autoComplete: string
   hint?: string
+  error?: FieldErrorState
 }) {
   const [shown, setShown] = useState(false)
   return (
@@ -275,6 +326,7 @@ function PasswordField({
       onChange={onChange}
       autoComplete={autoComplete}
       hint={hint}
+      error={error}
       suffix={
         <button
           type="button"
@@ -316,5 +368,5 @@ function Note({ children }: { children: ReactNode }) {
 
 function ErrorText({ error }: { error: string | null }) {
   if (!error) return null
-  return <p className="bg-ink/5 p-2 text-sm">{error}</p>
+  return <p className="text-xs text-error">{error}</p>
 }
