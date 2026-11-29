@@ -10,12 +10,15 @@ import {
   User,
 } from 'pixelarticons/react'
 import { AuthScreen, NewPasswordScreen } from './Auth'
-import { countLessons, packs, type LessonStatus, type Pack } from './data'
+import { NewPackForm } from './NewPack'
+import { countLessons, loadPacks, type LessonStatus, type Pack } from './data'
 import { supabase } from './supabase'
 
 // Розкладка — за макетом у Figma (Fashion, кадр «1», 157:795).
 
 const ALL_ID = 'all'
+// Остання шторка — «+ New»: у ній форма нового календаря.
+const NEW_ID = 'new'
 
 interface Curtain {
   id: string
@@ -24,10 +27,13 @@ interface Curtain {
 }
 
 // Окремий календар «All» збирає всі пакети разом; далі — по шторці на кожен пакет.
-const curtains: Curtain[] = [
-  { id: ALL_ID, name: 'All', packs },
-  ...packs.map((p) => ({ id: p.id, name: p.name, packs: [p] })),
-]
+function toCurtains(packs: Pack[]): Curtain[] {
+  return [
+    { id: ALL_ID, name: 'All', packs },
+    ...packs.map((p) => ({ id: p.id, name: p.name, packs: [p] })),
+    { id: NEW_ID, name: '+ New', packs: [] },
+  ]
+}
 
 // Без входу — екран входу; після входу — календар.
 export default function App() {
@@ -52,14 +58,34 @@ export default function App() {
 }
 
 function Calendars() {
-  const [openId, setOpenId] = useState(curtains[curtains.length - 1].id)
+  // undefined — ще вантажимо; помилку показуємо текстом замість календаря.
+  const [packs, setPacks] = useState<Pack[] | undefined>(undefined)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [openId, setOpenId] = useState<string | null>(null)
+
+  const reload = () =>
+    loadPacks()
+      .then(setPacks)
+      .catch((e: unknown) => setLoadError(e instanceof Error ? e.message : String(e)))
+
+  useEffect(() => {
+    reload()
+  }, [])
+
+  if (loadError) return <p className="p-6 text-sm text-error">{loadError}</p>
+  if (!packs) return null
+
+  const curtains = toCurtains(packs)
+  // Поки нічого не вибрано: є календарі — відкритий останній з них; немає — «+ New».
+  const fallbackId = packs.length ? packs[packs.length - 1].id : NEW_ID
+  const currentId = curtains.some((c) => c.id === openId) ? openId : fallbackId
 
   return (
     // Десктоп: шторки в ряд, кожна на своєму місці — згорнуті стоять і зліва, і справа
     // від відкритої. Телефон: шторки лягають одна над одною.
     <main className="flex h-full flex-col md:flex-row">
       {curtains.map((c, i) => {
-        const open = c.id === openId
+        const open = c.id === currentId
         const bg = i % 2 === 0 ? 'bg-strip' : 'bg-paper'
         return (
           <section
@@ -69,7 +95,19 @@ function Calendars() {
             }`}
             onClick={open ? undefined : () => setOpenId(c.id)}
           >
-            {open ? <CurtainBody curtain={c} /> : <CurtainLabel name={c.name} />}
+            {!open ? (
+              <CurtainLabel name={c.name} />
+            ) : c.id === NEW_ID ? (
+              <NewCurtainBody
+                existingNames={packs.map((p) => p.name)}
+                onCreated={async (id) => {
+                  await reload()
+                  setOpenId(id)
+                }}
+              />
+            ) : (
+              <CurtainBody curtain={c} />
+            )}
           </section>
         )
       })}
@@ -88,6 +126,43 @@ function CurtainLabel({ name }: { name: string }) {
   )
 }
 
+// Верхній рядок: лого зліва, налаштування / вихід / профіль справа.
+function TopBar() {
+  return (
+    <div className="flex items-center justify-between py-2">
+      <span className="text-xs">Stillgot</span>
+      <div className="flex items-center gap-4">
+        <SettingsCog aria-label="Settings" />
+        <button type="button" onClick={() => supabase.auth.signOut()} aria-label="Log out">
+          <Logout />
+        </button>
+        <User aria-label="Profile" />
+      </div>
+    </div>
+  )
+}
+
+// Шторка «+ New»: та сама шапка, що в календаря, під лінією — форма.
+function NewCurtainBody({
+  existingNames,
+  onCreated,
+}: {
+  existingNames: string[]
+  onCreated: (id: string) => void
+}) {
+  return (
+    <div className="flex min-h-0 min-w-[320px] flex-1 flex-col overflow-auto px-6 pb-6">
+      <TopBar />
+      <header className="flex justify-end py-1">
+        <h1 className="text-right text-6xl leading-[1.15] md:text-8xl md:leading-[1.15]">New calendar</h1>
+      </header>
+      <div className="border-t border-ink pt-10">
+        <NewPackForm existingNames={existingNames} onCreated={onCreated} />
+      </div>
+    </div>
+  )
+}
+
 function CurtainBody({ curtain }: { curtain: Curtain }) {
   const totals = curtain.packs.map(countLessons).reduce(
     (s, c) => ({ done: s.done + c.done, planned: s.planned + c.planned, unscheduled: s.unscheduled + c.unscheduled }),
@@ -99,17 +174,7 @@ function CurtainBody({ curtain }: { curtain: Curtain }) {
   return (
     // Усе вміщається в екран: скролу немає, календар забирає висоту, що лишилась.
     <div className="flex min-h-0 min-w-[320px] flex-1 flex-col overflow-hidden px-6 pb-6">
-      {/* Верхній рядок: лого зліва, налаштування / вихід / профіль справа. */}
-      <div className="flex items-center justify-between py-2">
-        <span className="text-xs">Stillgot</span>
-        <div className="flex items-center gap-4">
-          <SettingsCog aria-label="Settings" />
-          <button type="button" onClick={() => supabase.auth.signOut()} aria-label="Log out">
-            <Logout />
-          </button>
-          <User aria-label="Profile" />
-        </div>
-      </div>
+      <TopBar />
 
       {/* На вузькому екрані назва переноситься під плашку, щоб не обрізатись. */}
       {/* Відступ під шапкою дорівнює відступу над нею (від рядка з лого). */}

@@ -255,13 +255,13 @@ function useAction() {
   return { busy, run, emailError, passwordError, formError }
 }
 
-interface FieldErrorState {
+export interface FieldErrorState {
   invalid: boolean
   message?: string
 }
 
 // Поле — як рядок календаря: підпис дрібно зверху, значення великим, чорна лінія знизу.
-function Field({
+export function Field({
   label,
   type,
   value,
@@ -270,7 +270,11 @@ function Field({
   hint,
   suffix,
   error,
+  required = true,
+  inputMode,
 }: {
+  required?: boolean
+  inputMode?: 'numeric' | 'decimal'
   label: string
   type: string
   value: string
@@ -294,7 +298,8 @@ function Field({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           autoComplete={autoComplete}
-          required
+          required={required}
+          inputMode={inputMode}
           className="min-w-0 flex-1 bg-transparent py-1 text-2xl outline-none"
         />
         {suffix}
@@ -341,7 +346,7 @@ function PasswordField({
 }
 
 // Кнопка — та сама чорна плашка, що «8 Paid» у календарі.
-function SubmitButton({ busy, children }: { busy: boolean; children: ReactNode }) {
+export function SubmitButton({ busy, children }: { busy: boolean; children: ReactNode }) {
   return (
     <button
       type="submit"
@@ -366,7 +371,7 @@ function Note({ children }: { children: ReactNode }) {
   return <p className="text-lg">{children}</p>
 }
 
-function ErrorText({ error }: { error: string | null }) {
+export function ErrorText({ error }: { error: string | null }) {
   if (!error) return null
   return <p className="text-xs text-error">{error}</p>
 }

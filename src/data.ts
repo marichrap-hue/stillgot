@@ -1,5 +1,7 @@
-// Заглушки для показу механіки шторок. Пізніше дані приходитимуть із Supabase,
-// а на старті в нового користувача тут буде порожньо.
+import { supabase } from './supabase'
+
+// Дані користувача — з Supabase (таблиці packs і lessons, кожен бачить лише своє).
+// У нового користувача тут порожньо: усе вносить він сам.
 
 export type LessonStatus = 'done' | 'planned'
 
@@ -16,47 +18,30 @@ export interface Pack {
   lessons: Lesson[]
 }
 
-export const packs: Pack[] = [
-  {
-    id: 'yoga',
-    name: 'Yoga',
-    paidOn: '2026-10-28',
-    total: 10,
-    lessons: [
-      { date: '2026-11-03', status: 'done' },
-      { date: '2026-11-06', status: 'done' },
-      { date: '2026-11-10', status: 'done' },
-      { date: '2026-11-13', status: 'done' },
-      { date: '2026-11-24', status: 'planned' },
-      { date: '2026-11-27', status: 'planned' },
-    ],
-  },
-  {
-    id: 'english',
-    name: 'English',
-    paidOn: '2026-10-30',
-    total: 8,
-    lessons: [
-      { date: '2026-11-04', status: 'done' },
-      { date: '2026-11-11', status: 'done' },
-      { date: '2026-11-18', status: 'done' },
-      { date: '2026-11-25', status: 'planned' },
-    ],
-  },
-  {
-    id: 'swimming',
-    name: 'Swimming',
-    paidOn: '2026-10-02',
-    total: 12,
-    lessons: [
-      { date: '2026-11-02', status: 'done' },
-      { date: '2026-11-09', status: 'done' },
-      { date: '2026-11-16', status: 'done' },
-      { date: '2026-11-23', status: 'planned' },
-      { date: '2026-11-30', status: 'planned' },
-    ],
-  },
-]
+interface PackRow {
+  id: string
+  name: string
+  total: number
+  paid_on: string
+  lessons: Lesson[]
+}
+
+// Пакети разом із заняттями; порядок шторок — за датою оплати, старіші лівіше.
+export async function loadPacks(): Promise<Pack[]> {
+  const { data, error } = await supabase
+    .from('packs')
+    .select('id, name, total, paid_on, lessons(date, status)')
+    .order('paid_on')
+    .order('created_at')
+  if (error) throw error
+  return (data as PackRow[]).map((r) => ({
+    id: r.id,
+    name: r.name,
+    total: r.total,
+    paidOn: r.paid_on,
+    lessons: r.lessons,
+  }))
+}
 
 export function countLessons(pack: Pack) {
   const done = pack.lessons.filter((l) => l.status === 'done').length
