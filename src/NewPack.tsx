@@ -2,13 +2,16 @@ import { useState, type FormEvent } from 'react'
 import { ErrorText, Field, SubmitButton, type FieldErrorState } from './Auth'
 import { supabase } from './supabase'
 
-// Новий календар = новий пакет занять: назва, скільки занять оплачено, коли, за скільки.
+// Новий календар = новий пакет занять: назва, ціна заняття, сума, кількість, коли оплачено.
 // Форма в тому ж стилі, що вхід: поля з лінією знизу, чорна плашка-кнопка.
-
+//
+// Ціна заняття, сума й кількість рахуються одна від одної: сума = кількість × ціна.
+// Ціну вводить людина, сама вона не перераховується ніколи:
+//   ціна 75, сума 750 → кількість 10; кількість змінили на 12 → сума стала 900.
 
 const CURRENCIES = ['EUR', 'USD', 'UAH', 'GBP', 'PLN', 'CHF', 'CAD']
 
-type FieldName = 'name' | 'total' | 'amount' | 'form'
+type FieldName = 'name' | 'price' | 'amount' | 'total' | 'form'
 
 export function NewPackForm({
   existingNames,
@@ -18,13 +21,39 @@ export function NewPackForm({
   onCreated: (id: string) => void
 }) {
   const [name, setName] = useState('')
+  const [price, setPrice] = useState('')
+  const [amount, setAmount] = useState('')
   const [total, setTotal] = useState('')
+  const [currency, setCurrency] = useState('EUR')
   // Дата оплати необов'язкова: наступний пакет часто платять, коли закінчились оплачені.
   const [paidOn, setPaidOn] = useState('')
-  const [amount, setAmount] = useState('')
-  const [currency, setCurrency] = useState('EUR')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<{ field: FieldName; message: string } | null>(null)
+
+  // Ціна змінилась: є кількість — рахуємо суму; немає — з суми рахуємо кількість.
+  const onPrice = (v: string) => {
+    setPrice(v)
+    const p = num(v)
+    if (p === null || p <= 0) return
+    const n = num(total)
+    const a = num(amount)
+    if (n !== null) setAmount(fmt(n * p))
+    else if (a !== null) setTotal(fmt(a / p))
+  }
+  // Сума змінилась → кількість = сума / ціна.
+  const onAmount = (v: string) => {
+    setAmount(v)
+    const p = num(price)
+    const a = num(v)
+    if (p !== null && p > 0 && a !== null) setTotal(fmt(a / p))
+  }
+  // Кількість змінилась → сума = кількість × ціна.
+  const onTotal = (v: string) => {
+    setTotal(v)
+    const p = num(price)
+    const n = num(v)
+    if (p !== null && p > 0 && n !== null) setAmount(fmt(n * p))
+  }
 
   const errorFor = (f: FieldName): FieldErrorState => ({
     invalid: error?.field === f,
@@ -35,27 +64,22 @@ export function NewPackForm({
     e.preventDefault()
     setError(null)
     const trimmed = name.trim()
-    const count = Number(total)
-    const money = amount.trim() === '' ? null : Number(amount.replace(',', '.'))
+    const p = num(price)
+    const a = num(amount)
+    const n = num(total)
 
     if (!trimmed) return setError({ field: 'name', message: 'Give the calendar a name.' })
-    if (existingNames.some((n) => n.toLowerCase() === trimmed.toLowerCase()))
+    if (existingNames.some((x) => x.toLowerCase() === trimmed.toLowerCase()))
       return setError({ field: 'name', message: 'You already have a calendar with this name.' })
-    if (!Number.isInteger(count) || count < 1)
-      return setError({ field: 'total', message: 'Enter how many classes you paid for — a whole number.' })
-    if (money !== null && (Number.isNaN(money) || money < 0))
-      return setError({ field: 'amount', message: 'Enter the amount as a number, e.g. 120 or 120.50.' })
+    if (p === null || p <= 0) return setError({ field: 'price', message: 'Enter the price of one class, e.g. 75.' })
+    if (a === null || a <= 0) return setError({ field: 'amount', message: 'Enter the amount, e.g. 750.' })
+    if (n === null || !Number.isInteger(n) || n < 1)
+      return setError({ field: 'total', message: 'The amount does not split into whole classes at this price.' })
 
     setBusy(true)
     const { data, error: dbError } = await supabase
       .from('packs')
-      .insert({
-        name: trimmed,
-        total: count,
-        paid_on: paidOn || null,
-        amount: money,
-        currency: money === null ? null : currency,
-      })
+      .insert({ name: trimmed, total: n, amount: a, currency, paid_on: paidOn || null })
       .select('id')
       .single()
     setBusy(false)
@@ -67,14 +91,14 @@ export function NewPackForm({
     <form className="flex w-full max-w-md flex-col gap-8" onSubmit={submit}>
       <Field label="Name" type="text" value={name} onChange={setName} hint="Yoga, English…" error={errorFor('name')} />
       <Field
-        label="Classes paid"
+        label="Price per class"
         type="text"
-        inputMode="numeric"
-        value={total}
-        onChange={setTotal}
-        error={errorFor('total')}
+        inputMode="decimal"
+        value={price}
+        onChange={onPrice}
+        error={errorFor('price')}
       />
-      {/* Сума й валюта — поруч, валюта своя в кожного пакета. */}
+      {/* Сума, кількість і валюта — одним рядком. */}
       <div className="flex items-start gap-6">
         <div className="min-w-0 flex-1">
           <Field
@@ -82,10 +106,18 @@ export function NewPackForm({
             type="text"
             inputMode="decimal"
             value={amount}
-            onChange={setAmount}
-            hint="Optional"
-            required={false}
+            onChange={onAmount}
             error={errorFor('amount')}
+          />
+        </div>
+        <div className="w-24 min-w-0">
+          <Field
+            label="Classes"
+            type="text"
+            inputMode="numeric"
+            value={total}
+            onChange={onTotal}
+            error={errorFor('total')}
           />
         </div>
         <label className="flex w-24 flex-col gap-1">
@@ -107,4 +139,16 @@ export function NewPackForm({
       <SubmitButton busy={busy}>Create calendar</SubmitButton>
     </form>
   )
+}
+
+// Число з поля: кома як крапка; порожнє чи не число — null.
+function num(v: string): number | null {
+  if (v.trim() === '') return null
+  const n = Number(v.replace(',', '.'))
+  return Number.isFinite(n) ? n : null
+}
+
+// Без хвоста нулів: 750, 37.5, 12.33.
+function fmt(n: number) {
+  return String(Math.round(n * 100) / 100)
 }
