@@ -28,8 +28,9 @@ interface Curtain {
 
 // Окремий календар «All» збирає всі пакети разом; далі — по шторці на кожен пакет.
 function toCurtains(packs: Pack[]): Curtain[] {
+  // «All» — лише коли є хоч один календар: до першого збирати нічого.
   return [
-    { id: ALL_ID, name: 'All', packs },
+    ...(packs.length ? [{ id: ALL_ID, name: 'All', packs }] : []),
     ...packs.map((p) => ({ id: p.id, name: p.name, packs: [p] })),
     { id: NEW_ID, name: '+ New', packs: [] },
   ]
