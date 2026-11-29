@@ -28,9 +28,9 @@ interface Curtain {
 
 // Окремий календар «All» збирає всі пакети разом; далі — по шторці на кожен пакет.
 function toCurtains(packs: Pack[]): Curtain[] {
-  // «All» — лише коли є хоч один календар: до першого збирати нічого.
+  // «All» — лише з двох календарів: з одним він повторює єдиний календар.
   return [
-    ...(packs.length ? [{ id: ALL_ID, name: 'All', packs }] : []),
+    ...(packs.length >= 2 ? [{ id: ALL_ID, name: 'All', packs }] : []),
     ...packs.map((p) => ({ id: p.id, name: p.name, packs: [p] })),
     { id: NEW_ID, name: '+ New', packs: [] },
   ]
@@ -77,8 +77,8 @@ function Calendars() {
   if (!packs) return null
 
   const curtains = toCurtains(packs)
-  // Поки нічого не вибрано: є календарі — відкритий останній з них; немає — «+ New».
-  const fallbackId = packs.length ? packs[packs.length - 1].id : NEW_ID
+  // Поки нічого не вибрано: є календарі — відкритий найновіший (крайній зліва); немає — «+ New».
+  const fallbackId = packs.length ? packs[0].id : NEW_ID
   const currentId = curtains.some((c) => c.id === openId) ? openId : fallbackId
 
   return (

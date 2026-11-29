@@ -26,13 +26,12 @@ interface PackRow {
   lessons: Lesson[]
 }
 
-// Пакети разом із заняттями; порядок шторок — за датою оплати, старіші лівіше.
+// Пакети разом із заняттями; нові — зліва (порядок створення, від нового до старого).
 export async function loadPacks(): Promise<Pack[]> {
   const { data, error } = await supabase
     .from('packs')
     .select('id, name, total, paid_on, lessons(date, status)')
-    .order('paid_on', { nullsFirst: false })
-    .order('created_at')
+    .order('created_at', { ascending: false })
   if (error) throw error
   return (data as PackRow[]).map((r) => ({
     id: r.id,
