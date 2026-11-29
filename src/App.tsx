@@ -17,7 +17,7 @@ import { supabase } from './supabase'
 // Розкладка — за макетом у Figma (Fashion, кадр «1», 157:795).
 
 const ALL_ID = 'all'
-// Остання шторка — «+ New»: у ній форма нового календаря.
+// Перша шторка — «+ New»: у ній форма нового календаря.
 const NEW_ID = 'new'
 
 interface Curtain {
@@ -28,11 +28,11 @@ interface Curtain {
 
 // Окремий календар «All» збирає всі пакети разом; далі — по шторці на кожен пакет.
 function toCurtains(packs: Pack[]): Curtain[] {
-  // «All» — лише з двох календарів: з одним він повторює єдиний календар.
+  // «+ New» — крайня зліва. «All» — лише з двох календарів: з одним він повторює єдиний календар.
   return [
+    { id: NEW_ID, name: '+ New', packs: [] },
     ...(packs.length >= 2 ? [{ id: ALL_ID, name: 'All', packs }] : []),
     ...packs.map((p) => ({ id: p.id, name: p.name, packs: [p] })),
-    { id: NEW_ID, name: '+ New', packs: [] },
   ]
 }
 
@@ -77,8 +77,8 @@ function Calendars() {
   if (!packs) return null
 
   const curtains = toCurtains(packs)
-  // Поки нічого не вибрано: є календарі — відкритий найновіший (крайній зліва); немає — «+ New».
-  const fallbackId = packs.length ? packs[0].id : NEW_ID
+  // Поки нічого не вибрано: є календарі — відкритий останній з них; немає — «+ New».
+  const fallbackId = packs.length ? packs[packs.length - 1].id : NEW_ID
   const currentId = curtains.some((c) => c.id === openId) ? openId : fallbackId
 
   return (
