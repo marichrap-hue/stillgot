@@ -73,6 +73,12 @@ export async function scheduleLessons(packId: string, dates: string[], startTime
   if (error) throw error
 }
 
+// Змінити час заняття (порожній — без часу).
+export async function updateLessonTime(id: string, startTime: string | null, endTime: string | null) {
+  const { error } = await supabase.from('lessons').update({ start_time: startTime, end_time: endTime }).eq('id', id)
+  if (error) throw error
+}
+
 // Скасувати (видалити) заняття.
 export async function cancelLesson(id: string) {
   const { error } = await supabase.from('lessons').delete().eq('id', id)

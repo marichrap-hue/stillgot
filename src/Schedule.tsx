@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowRight, Close } from 'pixelarticons/react'
-import { cancelLesson, countLessons, scheduleLessons, type Lesson, type Pack } from './data'
+import { cancelLesson, countLessons, scheduleLessons, updateLessonTime, type Lesson, type Pack } from './data'
 
 // Вікно «Schedule class» біля дня, на який клікнули: зверху — заняття, що вже є цього дня
-// (кожне можна скасувати), нижче — запланувати ще одне, за бажанням із часом. Занять на день
+// (кожному можна змінити час або скасувати), нижче — запланувати ще одне, за бажанням із часом. Занять на день
 // може бути кілька. Без повторень (рішення 30.11.2026: по одному).
 // Стиль наш: біле, чорна рамка, без заокруглень; поля з лінією знизу; кнопка — чорна плашка.
 // Вікно стоїть поруч із днем і не виходить за межі екрана.
@@ -111,7 +111,7 @@ export function SchedulePanel({
               key={lesson.id}
               lesson={lesson}
               packName={packs.length > 1 ? packName : null}
-              onCancelled={onChanged}
+              onChanged={onChanged}
             />
           ))}
         </ul>
@@ -161,64 +161,111 @@ export function SchedulePanel({
   )
 }
 
-// Заняття, що вже є цього дня: час (або «No time»), стан, календар (в «All»), «Cancel».
-// Скасування — у два кроки: «Cancel» → «Cancel class?» з червоним «Yes» і «Keep».
+// Заняття, що вже є цього дня: час (або «No time»), стан, календар (в «All»), дії Edit і Cancel.
+// Edit — змінити час просто в рядку (From – To, Save / Keep as is).
+// Cancel — у два кроки: «Cancel class?» з червоним «Yes» і «Keep».
 function ExistingClass({
   lesson,
   packName,
-  onCancelled,
+  onChanged,
 }: {
   lesson: Lesson
   packName: string | null
-  onCancelled: () => Promise<void>
+  onChanged: () => Promise<void>
 }) {
-  const [asking, setAsking] = useState(false)
+  const [step, setStep] = useState<'view' | 'edit' | 'cancel'>('view')
+  const [from, setFrom] = useState(lesson.startTime ?? '')
+  const [to, setTo] = useState(lesson.endTime ?? '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const time = lesson.startTime ? `${lesson.startTime}${lesson.endTime ? `–${lesson.endTime}` : ''}` : 'No time'
+  const timeError = from && to && to <= from ? 'End time must be after start time.' : null
 
-  const cancel = async () => {
+  const run = async (fn: () => Promise<void>) => {
     setBusy(true)
     setError(null)
     try {
-      await cancelLesson(lesson.id)
-      await onCancelled()
+      await fn()
+      await onChanged()
+      setStep('view')
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
+    } finally {
       setBusy(false)
     }
   }
 
+  const startEdit = () => {
+    setFrom(lesson.startTime ?? '')
+    setTo(lesson.endTime ?? '')
+    setError(null)
+    setStep('edit')
+  }
+
   return (
-    <li className="flex flex-col gap-1 border-b border-line px-3 py-2 last:border-b-0">
+    <li className="flex flex-col gap-2 border-b border-line px-3 py-2 last:border-b-0">
       <div className="flex items-center gap-3 text-sm">
         <span className="tabular-nums">{time}</span>
         <span className="flex-1 truncate text-muted">
           {packName ? `${packName} · ` : ''}
           {lesson.status === 'done' ? 'Passed' : 'Planned'}
         </span>
-        {!asking ? (
-          <button type="button" onClick={() => setAsking(true)} className="text-xs underline underline-offset-4">
-            Cancel
-          </button>
-        ) : (
+        {step === 'view' && (
+          <span className="flex items-center gap-3 text-xs">
+            <button type="button" onClick={startEdit} className="underline underline-offset-4">
+              Edit
+            </button>
+            <button type="button" onClick={() => setStep('cancel')} className="underline underline-offset-4">
+              Cancel
+            </button>
+          </span>
+        )}
+        {step === 'cancel' && (
           <span className="flex items-center gap-3 text-xs">
             <span>Cancel class?</span>
             <button
               type="button"
-              onClick={cancel}
+              onClick={() => run(() => cancelLesson(lesson.id))}
               disabled={busy}
               className="bg-error px-2 py-1 text-paper disabled:opacity-60"
             >
               {busy ? '…' : 'Yes'}
             </button>
-            <button type="button" onClick={() => setAsking(false)} className="underline underline-offset-4">
+            <button type="button" onClick={() => setStep('view')} className="underline underline-offset-4">
               Keep
             </button>
           </span>
         )}
       </div>
+
+      {step === 'edit' && (
+        <div className="flex flex-col gap-3 pb-1">
+          <div className="flex items-end gap-4">
+            <Mini label="From">
+              <input type="time" value={from} onChange={(e) => setFrom(e.target.value)} className={inputCls} />
+            </Mini>
+            <Mini label="To">
+              <input type="time" value={to} onChange={(e) => setTo(e.target.value)} className={inputCls} />
+            </Mini>
+          </div>
+          {timeError && <p className="text-xs text-error">{timeError}</p>}
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => run(() => updateLessonTime(lesson.id, from || null, to || null))}
+              disabled={busy || !!timeError}
+              className="flex flex-1 items-center justify-between bg-ink p-2 text-left text-sm text-paper disabled:bg-passed disabled:text-muted"
+            >
+              <span>{busy ? 'Wait…' : 'Save time'}</span>
+              <ArrowRight />
+            </button>
+            <button type="button" onClick={() => setStep('view')} className="text-xs underline underline-offset-4">
+              Keep as is
+            </button>
+          </div>
+        </div>
+      )}
       {error && <p className="text-xs text-error">{error}</p>}
     </li>
   )
