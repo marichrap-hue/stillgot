@@ -8,6 +8,8 @@ export type LessonStatus = 'done' | 'planned'
 export interface Lesson {
   date: string // YYYY-MM-DD
   status: LessonStatus
+  startTime: string | null // HH:MM
+  endTime: string | null // HH:MM
 }
 
 export interface Pack {
@@ -23,14 +25,14 @@ interface PackRow {
   name: string
   total: number
   paid_on: string | null
-  lessons: Lesson[]
+  lessons: { date: string; status: LessonStatus; start_time: string | null; end_time: string | null }[]
 }
 
 // Пакети разом із заняттями; порядок шторок — за датою оплати, старіші лівіше.
 export async function loadPacks(): Promise<Pack[]> {
   const { data, error } = await supabase
     .from('packs')
-    .select('id, name, total, paid_on, lessons(date, status)')
+    .select('id, name, total, paid_on, lessons(date, status, start_time, end_time)')
     .order('paid_on', { nullsFirst: false })
     .order('created_at')
   if (error) throw error
@@ -39,7 +41,12 @@ export async function loadPacks(): Promise<Pack[]> {
     name: r.name,
     total: r.total,
     paidOn: r.paid_on,
-    lessons: r.lessons,
+    lessons: r.lessons.map((l) => ({
+      date: l.date,
+      status: l.status,
+      startTime: l.start_time?.slice(0, 5) ?? null,
+      endTime: l.end_time?.slice(0, 5) ?? null,
+    })),
   }))
 }
 
@@ -49,11 +56,18 @@ export function countLessons(pack: Pack) {
   return { done, planned, unscheduled: Math.max(pack.total - done - planned, 0) }
 }
 
-// Запланувати заняття пакета на дату. Дата в минулому — заняття вже пройшло (done),
-// сьогодні й далі — заплановане (planned).
-export async function scheduleLesson(packId: string, date: string) {
-  const status: LessonStatus = date < todayKey() ? 'done' : 'planned'
-  const { error } = await supabase.from('lessons').insert({ pack_id: packId, date, status })
+// Запланувати заняття пакета на кілька дат (одна — без повторення). Дата в минулому — заняття
+// вже пройшло (done), сьогодні й далі — заплановане (planned). Час необов'язковий.
+export async function scheduleLessons(packId: string, dates: string[], startTime: string | null, endTime: string | null) {
+  const today = todayKey()
+  const rows = dates.map((date) => ({
+    pack_id: packId,
+    date,
+    status: (date < today ? 'done' : 'planned') as LessonStatus,
+    start_time: startTime,
+    end_time: endTime,
+  }))
+  const { error } = await supabase.from('lessons').insert(rows)
   if (error) throw error
 }
 

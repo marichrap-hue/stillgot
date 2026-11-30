@@ -1,11 +1,9 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import type { Session, User as AuthUser } from '@supabase/supabase-js'
 import {
-  ArrowRight,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Close,
   Logout,
   Pencil,
   SettingsCog,
@@ -15,7 +13,8 @@ import { AuthScreen, NewPasswordScreen } from './Auth'
 import { CurtainRow, type CurtainItem } from './Curtains'
 import { NewPackForm } from './NewPack'
 import { ProfileMenu } from './Profile'
-import { countLessons, loadPacks, scheduleLesson, type LessonStatus, type Pack } from './data'
+import { countLessons, loadPacks, type LessonStatus, type Pack } from './data'
+import { SchedulePanel } from './Schedule'
 import { supabase } from './supabase'
 
 // Розкладка — за макетом у Figma (Fashion, кадр «1», 157:795).
@@ -238,6 +237,7 @@ const MONTHS = [
 interface DayLesson {
   pack: string
   status: LessonStatus
+  time: string | null
 }
 
 // Календар місяця: тиждень з понеділка.
@@ -262,7 +262,7 @@ function MonthCalendar({
   const byDate = new Map<string, DayLesson[]>()
   for (const p of packs) {
     for (const l of p.lessons) {
-      byDate.set(l.date, [...(byDate.get(l.date) ?? []), { pack: p.name, status: l.status }])
+      byDate.set(l.date, [...(byDate.get(l.date) ?? []), { pack: p.name, status: l.status, time: l.startTime }])
     }
   }
 
@@ -321,9 +321,6 @@ function MonthCalendar({
           const planned = lessons.some((l) => l.status === 'planned')
           const passed = lessons.length > 0 && !planned
           const cell = planned ? 'bg-ink text-paper' : passed ? 'bg-passed text-muted' : ''
-          const col = i % 7
-          const row = Math.floor(i / 7)
-          const lastRows = row >= cells.length / 7 - 2
           return (
             // Обгортка без overflow-hidden — щоб спливаюче вікно могло вийти за межі клітинки.
             <div key={i} className="relative min-h-0">
@@ -338,6 +335,7 @@ function MonthCalendar({
                   <span className="text-base md:text-lg">{day}</span>
                   {lessons.map((l) => (
                     <span key={l.pack} className="truncate px-1">
+                      {l.time && <span className="tabular-nums">{l.time} </span>}
                       {showPackNames ? l.pack : l.status === 'done' ? 'Passed' : 'Planned'}
                     </span>
                   ))}
@@ -345,11 +343,9 @@ function MonthCalendar({
                 {planned && <Pencil className="hidden shrink-0 md:block" aria-label="Edit lesson" />}
               </button>
               {picked === key && (
-                <SchedulePopover
+                <SchedulePanel
                   date={key}
                   packs={packs}
-                  // Біля правого краю — вирівнюємо вправо, у двох нижніх тижнях — відкриваємо вгору.
-                  className={`${col >= 5 ? 'right-0' : 'left-0'} ${lastRows ? 'bottom-full mb-1' : 'top-full mt-1'}`}
                   onClose={() => setPicked(null)}
                   onDone={async () => {
                     setPicked(null)
@@ -361,89 +357,6 @@ function MonthCalendar({
           )
         })}
       </div>
-    </div>
-  )
-}
-
-// Спливаюче біля дня: дата і кнопки «Schedule class» — по одній на календар, якому ще можна.
-function SchedulePopover({
-  date,
-  packs,
-  className,
-  onClose,
-  onDone,
-}: {
-  date: string
-  packs: Pack[]
-  className: string
-  onClose: () => void
-  onDone: () => Promise<void>
-}) {
-  const ref = useRef<HTMLDivElement>(null)
-  const [busy, setBusy] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    const onDown = (e: MouseEvent) => {
-      const t = e.target as Node
-      // Клік по самій клітинці дня обробляє вона (закриває/відкриває).
-      if (ref.current?.parentElement?.contains(t)) return
-      onClose()
-    }
-    document.addEventListener('keydown', onKey)
-    document.addEventListener('mousedown', onDown)
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      document.removeEventListener('mousedown', onDown)
-    }
-  }, [onClose])
-
-  const [y, m, d] = date.split('-')
-  const options = packs.map((p) => {
-    const c = countLessons(p)
-    const full = c.unscheduled === 0
-    const taken = p.lessons.some((l) => l.date === date)
-    return { pack: p, disabled: full || taken, note: taken ? 'Already on this day' : full ? 'All classes scheduled' : null }
-  })
-
-  const schedule = async (packId: string) => {
-    setBusy(packId)
-    setError(null)
-    try {
-      await scheduleLesson(packId, date)
-      await onDone()
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
-      setBusy(null)
-    }
-  }
-
-  return (
-    <div ref={ref} className={`absolute z-20 w-64 border border-ink bg-paper text-ink ${className}`}>
-      <div className="flex items-center justify-between gap-2 px-3 py-2">
-        <span className="text-sm tabular-nums">
-          {d}.{m}.{y.slice(2)}
-        </span>
-        <button type="button" onClick={onClose} aria-label="Close">
-          <Close />
-        </button>
-      </div>
-      {options.map(({ pack, disabled, note }) => (
-        <div key={pack.id} className="border-t border-ink p-2">
-          <button
-            type="button"
-            disabled={disabled || busy !== null}
-            onClick={() => schedule(pack.id)}
-            className="flex w-full items-center justify-between bg-ink p-2 text-left text-sm text-paper disabled:bg-passed disabled:text-muted"
-          >
-            <span className="truncate">{busy === pack.id ? 'Wait…' : packs.length > 1 ? `Schedule ${pack.name}` : 'Schedule class'}</span>
-            <ArrowRight />
-          </button>
-          {note && <p className="pt-1 text-xs text-muted">{note}</p>}
-        </div>
-      ))}
-      {error && <p className="border-t border-ink p-2 text-xs text-error">{error}</p>}
     </div>
   )
 }
