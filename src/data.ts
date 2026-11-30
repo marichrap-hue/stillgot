@@ -6,6 +6,7 @@ import { supabase } from './supabase'
 export type LessonStatus = 'done' | 'planned'
 
 export interface Lesson {
+  id: string
   date: string // YYYY-MM-DD
   status: LessonStatus
   startTime: string | null // HH:MM
@@ -25,14 +26,14 @@ interface PackRow {
   name: string
   total: number
   paid_on: string | null
-  lessons: { date: string; status: LessonStatus; start_time: string | null; end_time: string | null }[]
+  lessons: { id: string; date: string; status: LessonStatus; start_time: string | null; end_time: string | null }[]
 }
 
 // Пакети разом із заняттями; порядок шторок — за датою оплати, старіші лівіше.
 export async function loadPacks(): Promise<Pack[]> {
   const { data, error } = await supabase
     .from('packs')
-    .select('id, name, total, paid_on, lessons(date, status, start_time, end_time)')
+    .select('id, name, total, paid_on, lessons(id, date, status, start_time, end_time)')
     .order('paid_on', { nullsFirst: false })
     .order('created_at')
   if (error) throw error
@@ -42,6 +43,7 @@ export async function loadPacks(): Promise<Pack[]> {
     total: r.total,
     paidOn: r.paid_on,
     lessons: r.lessons.map((l) => ({
+      id: l.id,
       date: l.date,
       status: l.status,
       startTime: l.start_time?.slice(0, 5) ?? null,
@@ -68,6 +70,12 @@ export async function scheduleLessons(packId: string, dates: string[], startTime
     end_time: endTime,
   }))
   const { error } = await supabase.from('lessons').insert(rows)
+  if (error) throw error
+}
+
+// Скасувати (видалити) заняття.
+export async function cancelLesson(id: string) {
+  const { error } = await supabase.from('lessons').delete().eq('id', id)
   if (error) throw error
 }
 

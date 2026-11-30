@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowRight, Close } from 'pixelarticons/react'
-import { countLessons, scheduleLessons, type Pack } from './data'
+import { cancelLesson, countLessons, scheduleLessons, type Lesson, type Pack } from './data'
 
-// Вікно «Schedule class» біля дня, на який клікнули: одне заняття на цей день,
-// за бажанням — час. Без повторень (рішення 30.11.2026: по одному).
+// Вікно «Schedule class» біля дня, на який клікнули: зверху — заняття, що вже є цього дня
+// (кожне можна скасувати), нижче — запланувати ще одне, за бажанням із часом. Занять на день
+// може бути кілька. Без повторень (рішення 30.11.2026: по одному).
 // Стиль наш: біле, чорна рамка, без заокруглень; поля з лінією знизу; кнопка — чорна плашка.
 // Вікно стоїть поруч із днем і не виходить за межі екрана.
 
@@ -15,11 +16,13 @@ export function SchedulePanel({
   packs,
   onClose,
   onDone,
+  onChanged,
 }: {
   date: string
   packs: Pack[]
   onClose: () => void
-  onDone: () => Promise<void>
+  onDone: () => Promise<void> // заплановано — закрити й оновити
+  onChanged: () => Promise<void> // скасовано — оновити, вікно лишається
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null)
@@ -46,8 +49,9 @@ export function SchedulePanel({
     if (left + box.width > vw - 8) left = anchor.left - box.width - gap
     left = Math.max(8, Math.min(left, vw - box.width - 8))
     const top = Math.max(8, Math.min(anchor.top, vh - box.height - 8))
-    setPos({ left, top })
-  }, [])
+    // Перераховуємо після кожної зміни вмісту (скасували заняття — вікно стало нижчим).
+    setPos((p) => (p && p.left === left && p.top === top ? p : { left, top }))
+  })
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -65,13 +69,17 @@ export function SchedulePanel({
     }
   }, [onClose])
 
-  // Цього дня заняття цього календаря вже є — вдруге не плануємо.
-  const taken = !!pack?.lessons.some((l) => l.date === date)
+  // Заняття цього дня — у календарі пакета його власні, в «All» — усіх календарів.
+  const existing = packs.flatMap((p) =>
+    p.lessons.filter((l) => l.date === date).map((l) => ({ lesson: l, packName: p.name })),
+  )
+  // За часом; заняття без часу — в кінці.
+  existing.sort((a, b) => (a.lesson.startTime ?? '99:99').localeCompare(b.lesson.startTime ?? '99:99'))
 
   const timeError = from && to && to <= from ? 'End time must be after start time.' : null
 
   const submit = async () => {
-    if (!pack || taken || timeError) return
+    if (!pack || timeError) return
     setBusy(true)
     setError(null)
     try {
@@ -95,6 +103,19 @@ export function SchedulePanel({
           <Close />
         </button>
       </div>
+
+      {existing.length > 0 && (
+        <ul className="border-t border-ink">
+          {existing.map(({ lesson, packName }) => (
+            <ExistingClass
+              key={lesson.id}
+              lesson={lesson}
+              packName={packs.length > 1 ? packName : null}
+              onCancelled={onChanged}
+            />
+          ))}
+        </ul>
+      )}
 
       {!pack ? (
         <p className="border-t border-ink px-3 py-3 text-sm text-muted">All paid classes are scheduled.</p>
@@ -123,14 +144,12 @@ export function SchedulePanel({
           </div>
           {timeError && <p className="-mt-3 text-xs text-error">{timeError}</p>}
 
-          {taken && <p className="text-xs text-muted">{pack.name} already has a class on this day.</p>}
-
           {error && <p className="text-xs text-error">{error}</p>}
 
           <button
             type="button"
             onClick={submit}
-            disabled={busy || taken || !!timeError}
+            disabled={busy || !!timeError}
             className="flex items-center justify-between bg-ink p-2 text-left text-sm text-paper disabled:bg-passed disabled:text-muted"
           >
             <span>{busy ? 'Wait…' : 'Schedule class'}</span>
@@ -139,6 +158,69 @@ export function SchedulePanel({
         </div>
       )}
     </div>
+  )
+}
+
+// Заняття, що вже є цього дня: час (або «No time»), стан, календар (в «All»), «Cancel».
+// Скасування — у два кроки: «Cancel» → «Cancel class?» з червоним «Yes» і «Keep».
+function ExistingClass({
+  lesson,
+  packName,
+  onCancelled,
+}: {
+  lesson: Lesson
+  packName: string | null
+  onCancelled: () => Promise<void>
+}) {
+  const [asking, setAsking] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const time = lesson.startTime ? `${lesson.startTime}${lesson.endTime ? `–${lesson.endTime}` : ''}` : 'No time'
+
+  const cancel = async () => {
+    setBusy(true)
+    setError(null)
+    try {
+      await cancelLesson(lesson.id)
+      await onCancelled()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+      setBusy(false)
+    }
+  }
+
+  return (
+    <li className="flex flex-col gap-1 border-b border-line px-3 py-2 last:border-b-0">
+      <div className="flex items-center gap-3 text-sm">
+        <span className="tabular-nums">{time}</span>
+        <span className="flex-1 truncate text-muted">
+          {packName ? `${packName} · ` : ''}
+          {lesson.status === 'done' ? 'Passed' : 'Planned'}
+        </span>
+        {!asking ? (
+          <button type="button" onClick={() => setAsking(true)} className="text-xs underline underline-offset-4">
+            Cancel
+          </button>
+        ) : (
+          <span className="flex items-center gap-3 text-xs">
+            <span>Cancel class?</span>
+            <button
+              type="button"
+              onClick={cancel}
+              disabled={busy}
+              className="bg-error px-2 py-1 text-paper disabled:opacity-60"
+            >
+              {busy ? '…' : 'Yes'}
+            </button>
+            <button type="button" onClick={() => setAsking(false)} className="underline underline-offset-4">
+              Keep
+            </button>
+          </span>
+        )}
+      </div>
+      {error && <p className="text-xs text-error">{error}</p>}
+    </li>
   )
 }
 

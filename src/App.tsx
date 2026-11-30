@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { Session, User as AuthUser } from '@supabase/supabase-js'
 import {
   ChevronDown,
@@ -235,6 +235,7 @@ const MONTHS = [
 ]
 
 interface DayLesson {
+  id: string
   pack: string
   status: LessonStatus
   time: string | null
@@ -262,7 +263,7 @@ function MonthCalendar({
   const byDate = new Map<string, DayLesson[]>()
   for (const p of packs) {
     for (const l of p.lessons) {
-      byDate.set(l.date, [...(byDate.get(l.date) ?? []), { pack: p.name, status: l.status, time: l.startTime }])
+      byDate.set(l.date, [...(byDate.get(l.date) ?? []), { id: l.id, pack: p.name, status: l.status, time: l.startTime }])
     }
   }
 
@@ -295,12 +296,14 @@ function MonthCalendar({
             <ChevronRight />
           </button>
         </div>
-        {/* Вибір виду (Month) і налаштування календаря — з макета, поки без дії. */}
+        {/* Вибір виду (Month) — з макета, поки без дії; налаштування календаря — «Coming soon». */}
         <div className="flex flex-1 items-center justify-end gap-2">
           <span className="text-base md:text-lg">Month</span>
           <ChevronDown />
         </div>
-        <SettingsCog aria-label="Calendar settings" />
+        <ComingSoon label="Calendar settings">
+          <SettingsCog />
+        </ComingSoon>
       </div>
 
       {/* Рядки тижнів ділять висоту, що лишилась, порівну — скільки б тижнів не було в місяці. */}
@@ -327,14 +330,14 @@ function MonthCalendar({
               <button
                 type="button"
                 onClick={() => setPicked(picked === key ? null : key)}
-                className={`flex h-full w-full min-h-0 gap-1 overflow-hidden border-t border-line p-1 text-left md:p-2 ${
+                className={`flex h-full w-full min-h-0 gap-1 overflow-hidden border-t border-line p-1 text-left outline-none focus-visible:outline-1 focus-visible:outline-ink md:p-2 ${
                   cell || 'hover:bg-ink/5'
                 }`}
               >
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className="text-base md:text-lg">{day}</span>
                   {lessons.map((l) => (
-                    <span key={l.pack} className="truncate px-1">
+                    <span key={l.id} className="truncate px-1">
                       {l.time && <span className="tabular-nums">{l.time} </span>}
                       {showPackNames ? l.pack : l.status === 'done' ? 'Passed' : 'Planned'}
                     </span>
@@ -351,11 +354,45 @@ function MonthCalendar({
                     setPicked(null)
                     await onChanged()
                   }}
+                  onChanged={onChanged}
                 />
               )}
             </div>
           )
         })}
+      </div>
+    </div>
+  )
+}
+
+// Кнопка, за якою функції ще немає: по кліку — маленьке вікно «Coming soon» під нею.
+// Закривається кліком будь-де або Esc.
+function ComingSoon({ label, children }: { label: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    if (!open) return
+    const close = () => setOpen(false)
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close()
+    // Наступний клік будь-де закриває (сам клік по кнопці перемикає через onClick).
+    const t = setTimeout(() => document.addEventListener('click', close), 0)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      clearTimeout(t)
+      document.removeEventListener('click', close)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+  return (
+    <div className="relative flex">
+      <button type="button" aria-label={label} onClick={() => setOpen((o) => !o)}>
+        {children}
+      </button>
+      <div
+        className={`absolute top-full right-0 z-20 mt-2 border border-ink bg-paper px-3 py-2 text-sm whitespace-nowrap transition-[opacity,translate] duration-200 ${
+          open ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-1 opacity-0'
+        }`}
+      >
+        Coming soon
       </div>
     </div>
   )
