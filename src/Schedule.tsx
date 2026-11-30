@@ -1,15 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowRight, Close } from 'pixelarticons/react'
 import { countLessons, scheduleLessons, type Pack } from './data'
-import { parse, repeatDates, weekday, type EndMode, type RepeatMode } from './repeat'
 
-// Вікно «Schedule class» біля дня, на який клікнули. Налаштування — за зразком створення
-// події в Google Calendar: час, повторення (один раз / щотижня / свої дні), коли закінчити.
+// Вікно «Schedule class» біля дня, на який клікнули: одне заняття на цей день,
+// за бажанням — час. Без повторень (рішення 30.11.2026: по одному).
 // Стиль наш: біле, чорна рамка, без заокруглень; поля з лінією знизу; кнопка — чорна плашка.
 // Вікно стоїть поруч із днем і не виходить за межі екрана.
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-const DAY_SHORT = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
 export function SchedulePanel({
@@ -31,15 +29,8 @@ export function SchedulePanel({
   const [packId, setPackId] = useState(eligible[0]?.id ?? '')
   const pack = eligible.find((p) => p.id === packId) ?? eligible[0]
 
-  const clickedDay = weekday(parse(date))
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
-  const [mode, setMode] = useState<RepeatMode>('once')
-  const [every, setEvery] = useState('1')
-  const [days, setDays] = useState<number[]>([clickedDay])
-  const [end, setEnd] = useState<EndMode>('runout')
-  const [until, setUntil] = useState('')
-  const [count, setCount] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -56,7 +47,7 @@ export function SchedulePanel({
     left = Math.max(8, Math.min(left, vw - box.width - 8))
     const top = Math.max(8, Math.min(anchor.top, vh - box.height - 8))
     setPos({ left, top })
-  }, [mode, end])
+  }, [])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -74,35 +65,23 @@ export function SchedulePanel({
     }
   }, [onClose])
 
-  const remaining = pack ? countLessons(pack).unscheduled : 0
-  const taken = new Set(pack?.lessons.map((l) => l.date) ?? [])
-  const dates = pack
-    ? repeatDates(
-        date,
-        { mode, every: Number(every), days, end, until, count: Number(count) },
-        remaining,
-        taken,
-      )
-    : []
-  const wantedMore = end === 'after' && mode !== 'once' && Number(count) > remaining
+  // Цього дня заняття цього календаря вже є — вдруге не плануємо.
+  const taken = !!pack?.lessons.some((l) => l.date === date)
 
   const timeError = from && to && to <= from ? 'End time must be after start time.' : null
 
   const submit = async () => {
-    if (!pack || !dates.length || timeError) return
+    if (!pack || taken || timeError) return
     setBusy(true)
     setError(null)
     try {
-      await scheduleLessons(pack.id, dates, from || null, to || null)
+      await scheduleLessons(pack.id, [date], from || null, to || null)
       await onDone()
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
       setBusy(false)
     }
   }
-
-  const toggleDay = (d: number) =>
-    setDays((cur) => (cur.includes(d) ? cur.filter((x) => x !== d) : [...cur, d]))
 
   return (
     <div
@@ -144,103 +123,17 @@ export function SchedulePanel({
           </div>
           {timeError && <p className="-mt-3 text-xs text-error">{timeError}</p>}
 
-          <Mini label="Repeat">
-            <select value={mode} onChange={(e) => setMode(e.target.value as RepeatMode)} className={inputCls}>
-              <option value="once">Does not repeat</option>
-              <option value="weekly">Weekly on {DAYS[clickedDay]}</option>
-              <option value="custom">Custom…</option>
-            </select>
-          </Mini>
-
-          {mode === 'custom' && (
-            <>
-              <div className="flex items-baseline gap-2 text-sm">
-                <span>Every</span>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  value={every}
-                  onChange={(e) => setEvery(e.target.value)}
-                  className="w-10 border-b border-ink bg-transparent text-center text-lg outline-none"
-                />
-                <span>{Number(every) === 1 ? 'week' : 'weeks'} on</span>
-              </div>
-              <div className="flex gap-1">
-                {DAY_SHORT.map((d, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    onClick={() => toggleDay(i)}
-                    aria-pressed={days.includes(i)}
-                    aria-label={DAYS[i]}
-                    className={`h-8 flex-1 border border-ink text-sm ${days.includes(i) ? 'bg-ink text-paper' : ''}`}
-                  >
-                    {d}
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-
-          {mode !== 'once' && (
-            <fieldset className="flex flex-col gap-2 text-sm">
-              <legend className="pb-2 text-xs">Ends</legend>
-              <Radio checked={end === 'runout'} onChange={() => setEnd('runout')}>
-                When paid classes run out
-              </Radio>
-              <Radio checked={end === 'on'} onChange={() => setEnd('on')}>
-                On
-                <input
-                  type="date"
-                  value={until}
-                  min={date}
-                  onChange={(e) => {
-                    setUntil(e.target.value)
-                    setEnd('on')
-                  }}
-                  className="ml-2 border-b border-ink bg-transparent outline-none"
-                />
-              </Radio>
-              <Radio checked={end === 'after'} onChange={() => setEnd('after')}>
-                After
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  value={count}
-                  onChange={(e) => {
-                    setCount(e.target.value)
-                    setEnd('after')
-                  }}
-                  className="mx-2 w-10 border-b border-ink bg-transparent text-center outline-none"
-                />
-                classes
-              </Radio>
-            </fieldset>
-          )}
-
-          {/* Підсумок — що саме буде заплановано. */}
-          <p className="text-xs text-muted">
-            {dates.length === 0
-              ? mode === 'custom' && !days.length
-                ? 'Pick at least one day.'
-                : 'Nothing to schedule for these settings.'
-              : `${dates.length} ${dates.length === 1 ? 'class' : 'classes'} · ${shortDate(dates[0])}${
-                  dates.length > 1 ? ` – ${shortDate(dates[dates.length - 1])}` : ''
-                }`}
-            {wantedMore && ` · only ${remaining} left in ${pack.name}`}
-          </p>
+          {taken && <p className="text-xs text-muted">{pack.name} already has a class on this day.</p>}
 
           {error && <p className="text-xs text-error">{error}</p>}
 
           <button
             type="button"
             onClick={submit}
-            disabled={busy || !dates.length || !!timeError}
+            disabled={busy || taken || !!timeError}
             className="flex items-center justify-between bg-ink p-2 text-left text-sm text-paper disabled:bg-passed disabled:text-muted"
           >
-            <span>
-              {busy ? 'Wait…' : dates.length > 1 ? `Schedule ${dates.length} classes` : 'Schedule class'}
-            </span>
+            <span>{busy ? 'Wait…' : 'Schedule class'}</span>
             <ArrowRight />
           </button>
         </div>
@@ -263,21 +156,16 @@ function Mini({ label, hint, children }: { label: string; hint?: string; childre
   )
 }
 
-function Radio({ checked, onChange, children }: { checked: boolean; onChange: () => void; children: ReactNode }) {
-  return (
-    <label className="flex items-center gap-2">
-      <input type="radio" checked={checked} onChange={onChange} className="accent-ink" />
-      <span className="flex items-center">{children}</span>
-    </label>
-  )
-}
-
 function longDate(key: string) {
   const d = parse(key)
   return `${DAYS[weekday(d)]}, ${d.getDate()} ${MONTHS_SHORT[d.getMonth()]} ${d.getFullYear()}`
 }
 
-function shortDate(key: string) {
-  const d = parse(key)
-  return `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}`
+function parse(key: string) {
+  const [y, m, d] = key.split('-').map(Number)
+  return new Date(y, m - 1, d)
+}
+
+function weekday(d: Date) {
+  return (d.getDay() + 6) % 7 // 0 = Mon
 }
