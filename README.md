@@ -31,8 +31,13 @@ Vercel не зв'язаний з репозиторієм (інший облік
 
 ```bash
 git push
-vercel deploy --prod
+npm run deploy
 ```
+
+`npm run deploy` збирає сайт локально і відправляє готову збірку (`vercel deploy --prebuilt`).
+`vercel build` інколи лишає стару збірку в `.vercel/output`, тому скрипт кладе туди свіжий `dist`.
+Потрібен `.vercel/output/config.json` — з'являється після першого `vercel build`.
+Коміти — з особистою поштою (`git config user.email`), інакше Vercel Hobby блокує деплой.
 
 Ключі для збірки (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`) уже вписані у Vercel
 (Production).
