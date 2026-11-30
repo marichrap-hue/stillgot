@@ -48,3 +48,16 @@ export function countLessons(pack: Pack) {
   const planned = pack.lessons.filter((l) => l.status === 'planned').length
   return { done, planned, unscheduled: Math.max(pack.total - done - planned, 0) }
 }
+
+// Запланувати заняття пакета на дату. Дата в минулому — заняття вже пройшло (done),
+// сьогодні й далі — заплановане (planned).
+export async function scheduleLesson(packId: string, date: string) {
+  const status: LessonStatus = date < todayKey() ? 'done' : 'planned'
+  const { error } = await supabase.from('lessons').insert({ pack_id: packId, date, status })
+  if (error) throw error
+}
+
+export function todayKey() {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}

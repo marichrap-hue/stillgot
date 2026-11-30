@@ -1,9 +1,11 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import type { Session, User as AuthUser } from '@supabase/supabase-js'
 import {
+  ArrowRight,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Close,
   Logout,
   Pencil,
   SettingsCog,
@@ -13,7 +15,7 @@ import { AuthScreen, NewPasswordScreen } from './Auth'
 import { CurtainRow, type CurtainItem } from './Curtains'
 import { NewPackForm } from './NewPack'
 import { ProfileMenu } from './Profile'
-import { countLessons, loadPacks, type LessonStatus, type Pack } from './data'
+import { countLessons, loadPacks, scheduleLesson, type LessonStatus, type Pack } from './data'
 import { supabase } from './supabase'
 
 // Розкладка — за макетом у Figma (Fashion, кадр «1», 157:795).
@@ -113,7 +115,7 @@ function Calendars({ defaultCurrency }: { defaultCurrency: string }) {
           }}
         />
       ) : (
-        <CurtainBody curtain={c} />
+        <CurtainBody curtain={c} onChanged={reload} />
       ),
   }))
 
@@ -167,7 +169,7 @@ function NewCurtainBody({
   )
 }
 
-function CurtainBody({ curtain }: { curtain: Curtain }) {
+function CurtainBody({ curtain, onChanged }: { curtain: Curtain; onChanged: () => Promise<void> }) {
   const totals = curtain.packs.map(countLessons).reduce(
     (s, c) => ({ done: s.done + c.done, planned: s.planned + c.planned, unscheduled: s.unscheduled + c.unscheduled }),
     { done: 0, planned: 0, unscheduled: 0 },
@@ -194,7 +196,7 @@ function CurtainBody({ curtain }: { curtain: Curtain }) {
         <Counter label="Not scheduled" value={totals.unscheduled} align="items-end" />
       </div>
 
-      <MonthCalendar packs={curtain.packs} showPackNames={curtain.id === ALL_ID} />
+      <MonthCalendar packs={curtain.packs} showPackNames={curtain.id === ALL_ID} onChanged={onChanged} />
     </div>
   )
 }
@@ -241,9 +243,21 @@ interface DayLesson {
 // Календар місяця: тиждень з понеділка.
 // День із пройденим заняттям — теплий сірий фон, сірий текст.
 // День із запланованим — чорний фон, білий текст і олівець (правка).
-function MonthCalendar({ packs, showPackNames }: { packs: Pack[]; showPackNames: boolean }) {
+//
+// Клік по дню — спливаюче «Schedule class» біля дня: у календарі пакета одна кнопка,
+// в «All» — по кнопці на кожен календар, у якого ще є вільні заняття й немає заняття цього дня.
+function MonthCalendar({
+  packs,
+  showPackNames,
+  onChanged,
+}: {
+  packs: Pack[]
+  showPackNames: boolean
+  onChanged: () => Promise<void>
+}) {
   const today = new Date()
   const [month, setMonth] = useState({ y: today.getFullYear(), m: today.getMonth() })
+  const [picked, setPicked] = useState<string | null>(null)
 
   const byDate = new Map<string, DayLesson[]>()
   for (const p of packs) {
@@ -307,24 +321,129 @@ function MonthCalendar({ packs, showPackNames }: { packs: Pack[]; showPackNames:
           const planned = lessons.some((l) => l.status === 'planned')
           const passed = lessons.length > 0 && !planned
           const cell = planned ? 'bg-ink text-paper' : passed ? 'bg-passed text-muted' : ''
+          const col = i % 7
+          const row = Math.floor(i / 7)
+          const lastRows = row >= cells.length / 7 - 2
           return (
-            <div
-              key={i}
-              className={`flex min-h-0 gap-1 overflow-hidden border-t border-line p-1 md:p-2 ${cell}`}
-            >
-              <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <span className="text-base md:text-lg">{day}</span>
-                {lessons.map((l) => (
-                  <span key={l.pack} className="truncate px-1">
-                    {showPackNames ? l.pack : l.status === 'done' ? 'Passed' : 'Planned'}
-                  </span>
-                ))}
-              </div>
-              {planned && <Pencil className="hidden shrink-0 md:block" aria-label="Edit lesson" />}
+            // Обгортка без overflow-hidden — щоб спливаюче вікно могло вийти за межі клітинки.
+            <div key={i} className="relative min-h-0">
+              <button
+                type="button"
+                onClick={() => setPicked(picked === key ? null : key)}
+                className={`flex h-full w-full min-h-0 gap-1 overflow-hidden border-t border-line p-1 text-left md:p-2 ${
+                  cell || 'hover:bg-ink/5'
+                }`}
+              >
+                <span className="flex min-w-0 flex-1 flex-col gap-1">
+                  <span className="text-base md:text-lg">{day}</span>
+                  {lessons.map((l) => (
+                    <span key={l.pack} className="truncate px-1">
+                      {showPackNames ? l.pack : l.status === 'done' ? 'Passed' : 'Planned'}
+                    </span>
+                  ))}
+                </span>
+                {planned && <Pencil className="hidden shrink-0 md:block" aria-label="Edit lesson" />}
+              </button>
+              {picked === key && (
+                <SchedulePopover
+                  date={key}
+                  packs={packs}
+                  // Біля правого краю — вирівнюємо вправо, у двох нижніх тижнях — відкриваємо вгору.
+                  className={`${col >= 5 ? 'right-0' : 'left-0'} ${lastRows ? 'bottom-full mb-1' : 'top-full mt-1'}`}
+                  onClose={() => setPicked(null)}
+                  onDone={async () => {
+                    setPicked(null)
+                    await onChanged()
+                  }}
+                />
+              )}
             </div>
           )
         })}
       </div>
+    </div>
+  )
+}
+
+// Спливаюче біля дня: дата і кнопки «Schedule class» — по одній на календар, якому ще можна.
+function SchedulePopover({
+  date,
+  packs,
+  className,
+  onClose,
+  onDone,
+}: {
+  date: string
+  packs: Pack[]
+  className: string
+  onClose: () => void
+  onDone: () => Promise<void>
+}) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [busy, setBusy] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const onDown = (e: MouseEvent) => {
+      const t = e.target as Node
+      // Клік по самій клітинці дня обробляє вона (закриває/відкриває).
+      if (ref.current?.parentElement?.contains(t)) return
+      onClose()
+    }
+    document.addEventListener('keydown', onKey)
+    document.addEventListener('mousedown', onDown)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('mousedown', onDown)
+    }
+  }, [onClose])
+
+  const [y, m, d] = date.split('-')
+  const options = packs.map((p) => {
+    const c = countLessons(p)
+    const full = c.unscheduled === 0
+    const taken = p.lessons.some((l) => l.date === date)
+    return { pack: p, disabled: full || taken, note: taken ? 'Already on this day' : full ? 'All classes scheduled' : null }
+  })
+
+  const schedule = async (packId: string) => {
+    setBusy(packId)
+    setError(null)
+    try {
+      await scheduleLesson(packId, date)
+      await onDone()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+      setBusy(null)
+    }
+  }
+
+  return (
+    <div ref={ref} className={`absolute z-20 w-64 border border-ink bg-paper text-ink ${className}`}>
+      <div className="flex items-center justify-between gap-2 px-3 py-2">
+        <span className="text-sm tabular-nums">
+          {d}.{m}.{y.slice(2)}
+        </span>
+        <button type="button" onClick={onClose} aria-label="Close">
+          <Close />
+        </button>
+      </div>
+      {options.map(({ pack, disabled, note }) => (
+        <div key={pack.id} className="border-t border-ink p-2">
+          <button
+            type="button"
+            disabled={disabled || busy !== null}
+            onClick={() => schedule(pack.id)}
+            className="flex w-full items-center justify-between bg-ink p-2 text-left text-sm text-paper disabled:bg-passed disabled:text-muted"
+          >
+            <span className="truncate">{busy === pack.id ? 'Wait…' : packs.length > 1 ? `Schedule ${pack.name}` : 'Schedule class'}</span>
+            <ArrowRight />
+          </button>
+          {note && <p className="pt-1 text-xs text-muted">{note}</p>}
+        </div>
+      ))}
+      {error && <p className="border-t border-ink p-2 text-xs text-error">{error}</p>}
     </div>
   )
 }
