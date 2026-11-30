@@ -9,14 +9,16 @@ import { supabase } from './supabase'
 // Ціну вводить людина, сама вона не перераховується ніколи:
 //   ціна 75, сума 750 → кількість 10; кількість змінили на 12 → сума стала 900.
 
-const CURRENCIES = ['EUR', 'USD', 'UAH', 'GBP', 'PLN', 'CHF', 'CAD']
+export const CURRENCIES = ['EUR', 'USD', 'UAH', 'GBP', 'PLN', 'CHF', 'CAD']
 
 type FieldName = 'name' | 'price' | 'amount' | 'total' | 'form'
 
 export function NewPackForm({
   existingNames,
   onCreated,
+  defaultCurrency,
 }: {
+  defaultCurrency: string
   existingNames: string[]
   onCreated: (id: string) => void
 }) {
@@ -24,7 +26,13 @@ export function NewPackForm({
   const [price, setPrice] = useState('')
   const [amount, setAmount] = useState('')
   const [total, setTotal] = useState('')
-  const [currency, setCurrency] = useState('EUR')
+  // Валюта за замовчуванням — з профілю; змінили в профілі — форма підхоплює.
+  const [currency, setCurrency] = useState(defaultCurrency)
+  const [lastDefault, setLastDefault] = useState(defaultCurrency)
+  if (defaultCurrency !== lastDefault) {
+    setLastDefault(defaultCurrency)
+    setCurrency(defaultCurrency)
+  }
   // Дата оплати необов'язкова: наступний пакет часто платять, коли закінчились оплачені.
   const [paidOn, setPaidOn] = useState('')
   const [busy, setBusy] = useState(false)

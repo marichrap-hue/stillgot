@@ -294,7 +294,7 @@ export function Field({
   )
 }
 
-function PasswordField({
+export function PasswordField({
   value,
   onChange,
   autoComplete,

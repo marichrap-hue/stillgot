@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import {
   ChevronDown,
@@ -12,6 +12,7 @@ import {
 import { AuthScreen, NewPasswordScreen } from './Auth'
 import { CurtainRow, type CurtainItem } from './Curtains'
 import { NewPackForm } from './NewPack'
+import { ProfileScreen } from './Profile'
 import { countLessons, loadPacks, type LessonStatus, type Pack } from './data'
 import { supabase } from './supabase'
 
@@ -20,6 +21,9 @@ import { supabase } from './supabase'
 const ALL_ID = 'all'
 // Перша шторка — «+ New»: у ній форма нового календаря.
 const NEW_ID = 'new'
+
+// Іконка профілю у верхньому рядку кожної шторки відкриває профіль.
+const OpenProfile = createContext<() => void>(() => {})
 
 interface Curtain {
   id: string
@@ -56,10 +60,22 @@ export default function App() {
   if (session === undefined) return null
   if (recovery) return <NewPasswordScreen onDone={() => setRecovery(false)} />
   if (!session) return <AuthScreen />
-  return <Calendars />
+  return <SignedIn session={session} />
 }
 
-function Calendars() {
+// Календарі весь час на місці; профіль виїжджає поверх них і від'їжджає назад.
+function SignedIn({ session }: { session: Session }) {
+  const [profileOpen, setProfileOpen] = useState(false)
+  const defaultCurrency = (session.user.user_metadata?.currency as string | undefined) ?? 'EUR'
+  return (
+    <OpenProfile.Provider value={() => setProfileOpen(true)}>
+      <Calendars defaultCurrency={defaultCurrency} />
+      <ProfileScreen user={session.user} open={profileOpen} onClose={() => setProfileOpen(false)} />
+    </OpenProfile.Provider>
+  )
+}
+
+function Calendars({ defaultCurrency }: { defaultCurrency: string }) {
   // undefined — ще вантажимо; помилку показуємо текстом замість календаря.
   const [packs, setPacks] = useState<Pack[] | undefined>(undefined)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -92,6 +108,7 @@ function Calendars() {
     body:
       c.id === NEW_ID ? (
         <NewCurtainBody
+          defaultCurrency={defaultCurrency}
           existingNames={packs.map((p) => p.name)}
           onCreated={async (id) => {
             await reload()
@@ -108,6 +125,7 @@ function Calendars() {
 
 // Верхній рядок: лого зліва, вихід і профіль справа (загальні налаштування — у профілі).
 function TopBar() {
+  const openProfile = useContext(OpenProfile)
   return (
     <div className="flex items-center justify-between py-2">
       <span className="text-xs">Stillgot</span>
@@ -115,7 +133,9 @@ function TopBar() {
         <button type="button" onClick={() => supabase.auth.signOut()} aria-label="Log out">
           <Logout />
         </button>
-        <User aria-label="Profile" />
+        <button type="button" onClick={openProfile} aria-label="Profile">
+          <User />
+        </button>
       </div>
     </div>
   )
@@ -123,9 +143,11 @@ function TopBar() {
 
 // Шторка «+ New»: та сама шапка, що в календаря, під лінією — форма.
 function NewCurtainBody({
+  defaultCurrency,
   existingNames,
   onCreated,
 }: {
+  defaultCurrency: string
   existingNames: string[]
   onCreated: (id: string) => void
 }) {
@@ -136,7 +158,7 @@ function NewCurtainBody({
         <h1 className="text-right text-6xl leading-[1.15] md:text-8xl md:leading-[1.15]">New calendar</h1>
       </header>
       <div className="border-t border-ink pt-10">
-        <NewPackForm existingNames={existingNames} onCreated={onCreated} />
+        <NewPackForm defaultCurrency={defaultCurrency} existingNames={existingNames} onCreated={onCreated} />
       </div>
     </div>
   )
