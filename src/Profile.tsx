@@ -37,16 +37,16 @@ export function ProfileScreen({ user, open, onClose }: { user: User; open: boole
 
         {/* Блоки по два в ряд, кожен під своєю чорною лінією. */}
         <div className="grid gap-x-10 md:grid-cols-2">
-          <Block title="Email">
+          <Block>
             <EmailForm current={user.email ?? ''} />
           </Block>
-          <Block title="Password">
+          <Block>
             <PasswordForm />
           </Block>
-          <Block title="Default currency">
+          <Block>
             <CurrencyForm current={(user.user_metadata?.currency as string | undefined) ?? 'EUR'} />
           </Block>
-          <Block title="Delete account">
+          <Block>
             <DeleteAccount />
           </Block>
         </div>
@@ -55,10 +55,10 @@ export function ProfileScreen({ user, open, onClose }: { user: User; open: boole
   )
 }
 
-function Block({ title, children }: { title: string; children: ReactNode }) {
+// Блок без власного заголовка: підпис поля вже каже, що це (Email, Password…).
+function Block({ children }: { children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-6 border-t border-ink pt-4 pb-10">
-      <h2 className="text-xs">{title}</h2>
+    <section className="border-t border-ink pt-4 pb-10">
       <div className="w-full max-w-md">{children}</div>
     </section>
   )
@@ -159,7 +159,7 @@ function CurrencyForm({ current }: { current: string }) {
   return (
     <form className="flex flex-col gap-8" onSubmit={submit}>
       <label className="flex flex-col gap-1">
-        <span className="text-xs">Currency for new calendars</span>
+        <span className="text-xs">Default currency</span>
         <select
           value={currency}
           onChange={(e) => {
