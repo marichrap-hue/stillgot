@@ -56,9 +56,11 @@ export function CurtainRow({
         return (
           <section
             key={c.id}
-            className={`${c.bg} relative flex min-h-0 min-w-0 flex-col overflow-hidden transition-[flex-grow,flex-basis] duration-500 ease-in-out md:flex-row ${
+            // Анімуємо саму ширину (на телефоні — висоту), а не flex: flex-basis між auto і 0%
+            // не інтерполюється й перескакує, і шторка на мить стискалась до нуля.
+            className={`${c.bg} relative flex min-h-0 min-w-0 flex-none flex-col overflow-hidden transition-[width,height] duration-500 ease-in-out md:h-auto md:flex-row ${
               toEnd ? 'justify-end' : 'justify-start'
-            } ${open ? 'flex-1' : 'h-14 flex-none cursor-pointer md:h-auto md:w-14'}`}
+            } ${open ? 'h-[var(--open-h)] md:w-[var(--open-w)]' : 'h-14 cursor-pointer md:w-14'}`}
             onClick={open ? undefined : () => onOpen(c.id)}
           >
             <div
