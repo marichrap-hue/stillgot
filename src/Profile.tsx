@@ -1,66 +1,94 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import type { User } from '@supabase/supabase-js'
-import { Close, Logout } from 'pixelarticons/react'
+import { ChevronDown, ChevronUp, Close } from 'pixelarticons/react'
 import { ErrorText, Field, PasswordField, SubmitButton } from './Auth'
 import { CURRENCIES } from './NewPack'
 import { supabase } from './supabase'
 
-// Профіль — загальні налаштування облікового запису. Виїжджає справа поверх календарів
-// (календарі під ним лишаються як були) і так само від'їжджає.
-// Стиль — як у календаря: лого зліва, велика назва справа, блоки під чорними лініями.
+// Профіль — спливаюче вікно під іконкою профілю (як меню облікового запису Google),
+// у нашому стилі: біле, чорна рамка, рядки під чорними лініями, без заокруглень і тіней.
+// Рядок розгортає свою форму просто у вікні; відкритий лише один. Закривається ✕,
+// клавішею Esc або кліком поза вікном. З'являється й зникає плавно.
 
-export function ProfileScreen({ user, open, onClose }: { user: User; open: boolean; onClose: () => void }) {
+type Row = 'email' | 'password' | 'currency' | 'delete'
+
+export function ProfileMenu({ user, open, onClose }: { user: User; open: boolean; onClose: () => void }) {
+  const [row, setRow] = useState<Row | null>(null)
+  const ref = useRef<HTMLDivElement>(null)
+  const currency = (user.user_metadata?.currency as string | undefined) ?? 'EUR'
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    // Клік поза вікном закриває; клік по самій іконці профілю обробляє вона сама.
+    const onDown = (e: MouseEvent) => {
+      const t = e.target as Node
+      if (ref.current?.contains(t) || ref.current?.parentElement?.contains(t)) return
+      onClose()
+    }
+    document.addEventListener('keydown', onKey)
+    document.addEventListener('mousedown', onDown)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('mousedown', onDown)
+    }
+  }, [open, onClose])
+
+  const toggle = (r: Row) => setRow((cur) => (cur === r ? null : r))
+
   return (
     <div
+      ref={ref}
       inert={!open}
-      className={`fixed inset-0 z-10 flex bg-paper transition-transform duration-500 ease-in-out ${
-        open ? 'translate-x-0' : 'translate-x-full'
+      className={`absolute top-full right-0 z-20 mt-2 w-[24rem] max-w-[calc(100vw-3rem)] border border-ink bg-paper text-ink transition-[opacity,translate] duration-200 ease-out ${
+        open ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-2 opacity-0'
       }`}
     >
-      <div className="flex min-h-0 min-w-[320px] flex-1 flex-col overflow-auto px-6 pb-6">
-        <div className="flex items-center justify-between py-2">
-          <button type="button" onClick={onClose} className="text-xs">
-            Stillgot
-          </button>
-          <div className="flex items-center gap-4">
-            <button type="button" onClick={() => supabase.auth.signOut()} aria-label="Log out">
-              <Logout />
-            </button>
-            <button type="button" onClick={onClose} aria-label="Close profile">
-              <Close />
-            </button>
-          </div>
-        </div>
-        <header className="flex justify-end py-1">
-          <h1 className="text-right text-6xl leading-[1.15] md:text-8xl md:leading-[1.15]">Profile</h1>
-        </header>
-
-        {/* Блоки по два в ряд, кожен під своєю чорною лінією. */}
-        <div className="grid gap-x-10 md:grid-cols-2">
-          <Block>
-            <EmailForm current={user.email ?? ''} />
-          </Block>
-          <Block>
-            <PasswordForm />
-          </Block>
-          <Block>
-            <CurrencyForm current={(user.user_metadata?.currency as string | undefined) ?? 'EUR'} />
-          </Block>
-          <Block>
-            <DeleteAccount />
-          </Block>
-        </div>
+      <div className="flex items-center justify-between gap-4 px-4 py-3">
+        <span className="truncate text-sm">{user.email}</span>
+        <button type="button" onClick={onClose} aria-label="Close profile">
+          <Close />
+        </button>
       </div>
+      <MenuRow label="Change email" open={row === 'email'} onToggle={() => toggle('email')}>
+        <EmailForm current={user.email ?? ''} />
+      </MenuRow>
+      <MenuRow label="Change password" open={row === 'password'} onToggle={() => toggle('password')}>
+        <PasswordForm />
+      </MenuRow>
+      <MenuRow label="Default currency" value={currency} open={row === 'currency'} onToggle={() => toggle('currency')}>
+        <CurrencyForm current={currency} />
+      </MenuRow>
+      <MenuRow label="Delete account" open={row === 'delete'} onToggle={() => toggle('delete')}>
+        <DeleteAccount />
+      </MenuRow>
     </div>
   )
 }
 
-// Блок без власного заголовка: підпис поля вже каже, що це (Email, Password…).
-function Block({ children }: { children: ReactNode }) {
+// Рядок меню: підпис зліва, значення справа (сіре), шеврон; під ним — розгорнута форма.
+function MenuRow({
+  label,
+  value,
+  open,
+  onToggle,
+  children,
+}: {
+  label: string
+  value?: string
+  open: boolean
+  onToggle: () => void
+  children: ReactNode
+}) {
   return (
-    <section className="border-t border-ink pt-4 pb-10">
-      <div className="w-full max-w-md">{children}</div>
-    </section>
+    <div className="border-t border-ink">
+      <button type="button" onClick={onToggle} className="flex w-full items-center gap-3 px-4 py-3 text-left text-lg">
+        <span className="flex-1">{label}</span>
+        {value && <span className="text-sm text-muted">{value}</span>}
+        {open ? <ChevronUp /> : <ChevronDown />}
+      </button>
+      {open && <div className="px-4 pt-2 pb-6">{children}</div>}
+    </div>
   )
 }
 
@@ -70,7 +98,7 @@ function Done({ children }: { children: ReactNode }) {
 
 // Нова пошта змінюється лише після підтвердження за посиланням із листа.
 function EmailForm({ current }: { current: string }) {
-  const [email, setEmail] = useState(current)
+  const [email, setEmail] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [sentTo, setSentTo] = useState<string | null>(null)
@@ -91,7 +119,7 @@ function EmailForm({ current }: { current: string }) {
   return (
     <form className="flex flex-col gap-8" onSubmit={submit}>
       <Field
-        label="Email"
+        label="New email"
         type="email"
         value={email}
         onChange={setEmail}
@@ -200,7 +228,7 @@ function DeleteAccount() {
 
   return (
     <div className="flex flex-col gap-8">
-      <p className="text-lg">All your calendars and classes are deleted with the account. This can't be undone.</p>
+      <p className="text-sm">All your calendars and classes are deleted with the account. This can't be undone.</p>
       {!asking ? (
         <button type="button" onClick={() => setAsking(true)} className="self-start text-sm underline underline-offset-4">
           Delete account

@@ -1,5 +1,5 @@
-import { createContext, useContext, useEffect, useState } from 'react'
-import type { Session } from '@supabase/supabase-js'
+import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import type { Session, User as AuthUser } from '@supabase/supabase-js'
 import {
   ChevronDown,
   ChevronLeft,
@@ -12,7 +12,7 @@ import {
 import { AuthScreen, NewPasswordScreen } from './Auth'
 import { CurtainRow, type CurtainItem } from './Curtains'
 import { NewPackForm } from './NewPack'
-import { ProfileScreen } from './Profile'
+import { ProfileMenu } from './Profile'
 import { countLessons, loadPacks, type LessonStatus, type Pack } from './data'
 import { supabase } from './supabase'
 
@@ -22,8 +22,8 @@ const ALL_ID = 'all'
 // Перша шторка — «+ New»: у ній форма нового календаря.
 const NEW_ID = 'new'
 
-// Іконка профілю у верхньому рядку кожної шторки відкриває профіль.
-const OpenProfile = createContext<() => void>(() => {})
+// Користувач — для спливаючого профілю у верхньому рядку кожної шторки.
+const CurrentUser = createContext<AuthUser | null>(null)
 
 interface Curtain {
   id: string
@@ -63,15 +63,12 @@ export default function App() {
   return <SignedIn session={session} />
 }
 
-// Календарі весь час на місці; профіль виїжджає поверх них і від'їжджає назад.
 function SignedIn({ session }: { session: Session }) {
-  const [profileOpen, setProfileOpen] = useState(false)
   const defaultCurrency = (session.user.user_metadata?.currency as string | undefined) ?? 'EUR'
   return (
-    <OpenProfile.Provider value={() => setProfileOpen(true)}>
+    <CurrentUser.Provider value={session.user}>
       <Calendars defaultCurrency={defaultCurrency} />
-      <ProfileScreen user={session.user} open={profileOpen} onClose={() => setProfileOpen(false)} />
-    </OpenProfile.Provider>
+    </CurrentUser.Provider>
   )
 }
 
@@ -125,7 +122,9 @@ function Calendars({ defaultCurrency }: { defaultCurrency: string }) {
 
 // Верхній рядок: лого зліва, вихід і профіль справа (загальні налаштування — у профілі).
 function TopBar() {
-  const openProfile = useContext(OpenProfile)
+  const user = useContext(CurrentUser)
+  const [profileOpen, setProfileOpen] = useState(false)
+  const closeProfile = useCallback(() => setProfileOpen(false), [])
   return (
     <div className="flex items-center justify-between py-2">
       <span className="text-xs">Stillgot</span>
@@ -133,9 +132,13 @@ function TopBar() {
         <button type="button" onClick={() => supabase.auth.signOut()} aria-label="Log out">
           <Logout />
         </button>
-        <button type="button" onClick={openProfile} aria-label="Profile">
-          <User />
-        </button>
+        {/* Профіль — спливаюче вікно під іконкою. */}
+        <div className="relative flex">
+          <button type="button" onClick={() => setProfileOpen((o) => !o)} aria-label="Profile">
+            <User />
+          </button>
+          {user && <ProfileMenu user={user} open={profileOpen} onClose={closeProfile} />}
+        </div>
       </div>
     </div>
   )
