@@ -106,13 +106,12 @@ function Calendars() {
   return <CurtainRow items={items} openId={currentId ?? fallbackId} onOpen={setOpenId} />
 }
 
-// Верхній рядок: лого зліва, налаштування / вихід / профіль справа.
+// Верхній рядок: лого зліва, вихід і профіль справа (загальні налаштування — у профілі).
 function TopBar() {
   return (
     <div className="flex items-center justify-between py-2">
       <span className="text-xs">Stillgot</span>
       <div className="flex items-center gap-4">
-        <SettingsCog aria-label="Settings" />
         <button type="button" onClick={() => supabase.auth.signOut()} aria-label="Log out">
           <Logout />
         </button>
