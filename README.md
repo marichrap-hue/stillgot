@@ -1,47 +1,41 @@
 # Stillgot
 
-Трекер оплачених пакетів занять і підписок: скільки занять оплачено, де використано,
-скільки лишилось, коли купувати наступний пакет.
+**Live:** https://stillgot.vercel.app
 
-Vite + React + TypeScript + Tailwind 4, дані й вхід — Supabase.
+A tracker for prepaid class packs: how many classes you paid for, how many have passed,
+how many are planned, how many are left — and when it's time to buy the next pack.
 
-## Локально
+Design and product by Maryna Petrenko (UI/UX designer). Brutalist visual style:
+black and white with warm grey, no rounded corners or shadows, black dividers.
+
+## Features
+
+- Sign up / log in / password reset by email
+- Calendars as a horizontal "curtain" accordion — one per class pack, plus "All" once there are two or more
+- New calendar: price per class, amount and number of classes are calculated from each other
+- Month view that fits the screen: passed, planned and free days at a glance
+- Click a day to schedule a class (optional time), several classes per day, edit time or cancel
+- Profile popover: change email or password, default currency, delete account
+
+## Stack
+
+- Vite, React 19, TypeScript, Tailwind CSS 4, Pixelarticons, Inter
+- Supabase: auth, Postgres tables `packs` and `lessons`, row-level security (each user sees only their own data)
+- Hosted on Vercel
+
+## Run locally
 
 ```bash
 npm install
-npm run dev        # http://localhost:3100
+cp .env.example .env.local   # add your Supabase URL and publishable key
+npm run dev                  # http://localhost:3100
 ```
 
-Ключі Supabase — у `.env.local` (поза git), шаблон — `.env.example`.
+Database schema: run `supabase/migrations/*.sql` in order in the Supabase SQL Editor.
 
-## Де живе
-
-| Що | Де |
-|---|---|
-| Сайт | https://stillgot.vercel.app (Vercel, обліковий запис petrenkomarryna-del) |
-| Код | https://github.com/marichrap-hue/stillgot (приватний) |
-| База і вхід | Supabase, проєкт `zwpcsbnzleygcobvobvq` |
-
-Supabase → Authentication → URL Configuration: Site URL = `https://stillgot.vercel.app`,
-Redirect URLs = `http://localhost:3100`.
-
-## Оновити сайт
-
-Vercel не зв'язаний з репозиторієм (інший обліковий запис GitHub), тож пуш сам не викладає:
+## Deploy
 
 ```bash
 git push
-npm run deploy
+npm run deploy   # builds locally and uploads the build to Vercel (vercel deploy --prebuilt --prod)
 ```
-
-`npm run deploy` збирає сайт локально і відправляє готову збірку (`vercel deploy --prebuilt`).
-`vercel build` інколи лишає стару збірку в `.vercel/output`, тому скрипт кладе туди свіжий `dist`.
-Потрібен `.vercel/output/config.json` — з'являється після першого `vercel build`.
-Коміти — з особистою поштою (`git config user.email`), інакше Vercel Hobby блокує деплой.
-
-Ключі для збірки (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`) уже вписані у Vercel
-(Production).
-
-## Схема бази
-
-`supabase/migrations/*.sql` — запускаються вручну в Supabase → SQL Editor, по порядку.
