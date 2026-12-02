@@ -39,8 +39,16 @@ export function NewPackForm({
   const [error, setError] = useState<{ field: FieldName; message: string } | null>(null)
 
   // Ціна змінилась: є кількість — рахуємо суму; немає — з суми рахуємо кількість.
+  // Ціну, введену руками, ніколи не міняємо. Якщо ціну не вводили, а є сума і кількість,
+  // ціна рахується з них (сума / кількість) і далі йде за ними, поки її не перепишуть руками.
+  const [priceAuto, setPriceAuto] = useState(true)
+  const autoPrice = (a: number | null, n: number | null) => {
+    if (a !== null && n !== null && n > 0) setPrice(fmt(a / n))
+    else setPrice('')
+  }
   const onPrice = (v: string) => {
     setPrice(v)
+    setPriceAuto(v.trim() === '')
     const p = num(v)
     if (p === null || p <= 0) return
     const n = num(total)
@@ -48,18 +56,18 @@ export function NewPackForm({
     if (n !== null) setAmount(fmt(n * p))
     else if (a !== null) setTotal(fmt(a / p))
   }
-  // Сума змінилась → кількість = сума / ціна.
   const onAmount = (v: string) => {
     setAmount(v)
-    const p = num(price)
     const a = num(v)
+    if (priceAuto) return autoPrice(a, num(total))
+    const p = num(price)
     if (p !== null && p > 0 && a !== null) setTotal(fmt(a / p))
   }
-  // Кількість змінилась → сума = кількість × ціна.
   const onTotal = (v: string) => {
     setTotal(v)
-    const p = num(price)
     const n = num(v)
+    if (priceAuto) return autoPrice(num(amount), n)
+    const p = num(price)
     if (p !== null && p > 0 && n !== null) setAmount(fmt(n * p))
   }
 
