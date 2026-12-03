@@ -13,8 +13,9 @@ import { AuthScreen, NewPasswordScreen } from './Auth'
 import { CurtainRow, type CurtainItem } from './Curtains'
 import { NewPackForm } from './NewPack'
 import { ProfileMenu } from './Profile'
-import { countLessons, loadPacks, type LessonStatus, type Pack } from './data'
+import { countLessons, loadPacks, loadSharedPack, type LessonStatus, type Pack } from './data'
 import { SchedulePanel } from './Schedule'
+import { ShareButton } from './Share'
 import { supabase } from './supabase'
 
 // Розкладка — за макетом у Figma (Fashion, кадр «1», 157:795).
@@ -57,6 +58,10 @@ export default function App() {
     })
     return () => data.subscription.unsubscribe()
   }, [])
+
+  // Посилання «для перегляду» (?view=…) відкривається без входу — і для гостя, і для власниці.
+  const viewToken = new URLSearchParams(window.location.search).get('view')
+  if (viewToken) return <SharedView token={viewToken} />
 
   if (session === undefined) return null
   if (recovery) return <NewPasswordScreen onDone={() => setRecovery(false)} />
@@ -121,6 +126,34 @@ function Calendars({ defaultCurrency }: { defaultCurrency: string }) {
   return <CurtainRow items={items} openId={currentId ?? fallbackId} onOpen={setOpenId} />
 }
 
+// Календар за посиланням: та сама шторка, лише для перегляду — дні не клікаються,
+// немає профілю, налаштувань і «поділитися».
+function SharedView({ token }: { token: string }) {
+  // undefined — вантажимо; null — посилання вимкнули або воно хибне.
+  const [pack, setPack] = useState<Pack | null | undefined>(undefined)
+  const [error, setError] = useState<string | null>(null)
+  useEffect(() => {
+    loadSharedPack(token)
+      .then(setPack)
+      .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)))
+  }, [token])
+
+  if (error) return <p className="p-6 text-sm text-error">{error}</p>
+  if (pack === undefined) return null
+  if (pack === null)
+    return (
+      <div className="flex h-dvh flex-col bg-strip px-6">
+        <div className="py-2 text-xs">Stillgot</div>
+        <p className="border-t border-ink pt-6 text-lg">This link no longer works.</p>
+      </div>
+    )
+  return (
+    <div className="flex h-dvh bg-strip">
+      <CurtainBody curtain={{ id: pack.id, name: pack.name, packs: [pack] }} readOnly />
+    </div>
+  )
+}
+
 // Верхній рядок: лого зліва, вихід і профіль справа (загальні налаштування — у профілі).
 function TopBar() {
   const user = useContext(CurrentUser)
@@ -168,7 +201,15 @@ function NewCurtainBody({
   )
 }
 
-function CurtainBody({ curtain, onChanged }: { curtain: Curtain; onChanged: () => Promise<void> }) {
+function CurtainBody({
+  curtain,
+  onChanged,
+  readOnly,
+}: {
+  curtain: Curtain
+  onChanged?: () => Promise<void>
+  readOnly?: boolean
+}) {
   const totals = curtain.packs.map(countLessons).reduce(
     (s, c) => ({ done: s.done + c.done, planned: s.planned + c.planned, unscheduled: s.unscheduled + c.unscheduled }),
     { done: 0, planned: 0, unscheduled: 0 },
@@ -179,7 +220,14 @@ function CurtainBody({ curtain, onChanged }: { curtain: Curtain; onChanged: () =
   return (
     // Усе вміщається в екран: скролу немає, календар забирає висоту, що лишилась.
     <div className="flex min-h-0 min-w-[320px] flex-1 flex-col overflow-hidden px-6 pb-6">
-      <TopBar />
+      {readOnly ? (
+        <div className="flex items-center justify-between py-2 text-xs">
+          <span>Stillgot</span>
+          <span className="text-muted">View only</span>
+        </div>
+      ) : (
+        <TopBar />
+      )}
 
       {/* На вузькому екрані назва переноситься під плашку, щоб не обрізатись. */}
       {/* Відступ під шапкою дорівнює відступу над нею (від рядка з лого). */}
@@ -195,7 +243,13 @@ function CurtainBody({ curtain, onChanged }: { curtain: Curtain; onChanged: () =
         <Counter label="Not scheduled" value={totals.unscheduled} align="items-end" />
       </div>
 
-      <MonthCalendar packs={curtain.packs} showPackNames={curtain.id === ALL_ID} onChanged={onChanged} />
+      <MonthCalendar
+        packs={curtain.packs}
+        showPackNames={curtain.id === ALL_ID}
+        sharePack={pack}
+        readOnly={readOnly}
+        onChanged={onChanged ?? (async () => {})}
+      />
     </div>
   )
 }
@@ -250,10 +304,14 @@ interface DayLesson {
 function MonthCalendar({
   packs,
   showPackNames,
+  sharePack,
+  readOnly,
   onChanged,
 }: {
   packs: Pack[]
   showPackNames: boolean
+  sharePack: Pack | null // календар одного пакета — ним можна поділитися; в «All» — null
+  readOnly?: boolean // перегляд за посиланням: дні не клікаються, без налаштувань і «поділитися»
   onChanged: () => Promise<void>
 }) {
   const today = new Date()
@@ -301,9 +359,12 @@ function MonthCalendar({
           <span className="text-base md:text-lg">Month</span>
           <ChevronDown />
         </div>
-        <ComingSoon label="Calendar settings">
-          <SettingsCog />
-        </ComingSoon>
+        {!readOnly && sharePack && <ShareButton pack={sharePack} onChanged={onChanged} />}
+        {!readOnly && (
+          <ComingSoon label="Calendar settings">
+            <SettingsCog />
+          </ComingSoon>
+        )}
       </div>
 
       {/* Рядки тижнів ділять висоту, що лишилась, порівну — скільки б тижнів не було в місяці. */}
@@ -329,9 +390,10 @@ function MonthCalendar({
             <div key={i} className="relative min-h-0">
               <button
                 type="button"
+                disabled={readOnly}
                 onClick={() => setPicked(picked === key ? null : key)}
                 className={`flex h-full w-full min-h-0 gap-1 overflow-hidden border-t border-line p-1 text-left outline-none focus-visible:outline-1 focus-visible:outline-ink md:p-2 ${
-                  cell || 'hover:bg-ink/5'
+                  cell || (readOnly ? '' : 'hover:bg-ink/5')
                 }`}
               >
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
@@ -343,7 +405,7 @@ function MonthCalendar({
                     </span>
                   ))}
                 </span>
-                {planned && <Pencil className="hidden shrink-0 md:block" aria-label="Edit lesson" />}
+                {planned && !readOnly && <Pencil className="hidden shrink-0 md:block" aria-label="Edit lesson" />}
               </button>
               {picked === key && (
                 <SchedulePanel

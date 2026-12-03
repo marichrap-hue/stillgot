@@ -18,6 +18,7 @@ export interface Pack {
   name: string
   total: number // скільки занять куплено (оплачено)
   paidOn: string | null // YYYY-MM-DD — коли оплачено пакет; null — ще не оплачено / не вказано
+  shareToken: string | null // є — календар відкритий для перегляду за посиланням
   lessons: Lesson[]
 }
 
@@ -26,6 +27,7 @@ interface PackRow {
   name: string
   total: number
   paid_on: string | null
+  share_token?: string | null
   lessons: { id: string; date: string; status: LessonStatus; start_time: string | null; end_time: string | null }[]
 }
 
@@ -33,15 +35,20 @@ interface PackRow {
 export async function loadPacks(): Promise<Pack[]> {
   const { data, error } = await supabase
     .from('packs')
-    .select('id, name, total, paid_on, lessons(id, date, status, start_time, end_time)')
+    .select('id, name, total, paid_on, share_token, lessons(id, date, status, start_time, end_time)')
     .order('paid_on', { nullsFirst: false })
     .order('created_at')
   if (error) throw error
-  return (data as PackRow[]).map((r) => ({
+  return (data as PackRow[]).map(toPack)
+}
+
+function toPack(r: PackRow): Pack {
+  return {
     id: r.id,
     name: r.name,
     total: r.total,
     paidOn: r.paid_on,
+    shareToken: r.share_token ?? null,
     lessons: r.lessons.map((l) => ({
       id: l.id,
       date: l.date,
@@ -49,7 +56,24 @@ export async function loadPacks(): Promise<Pack[]> {
       startTime: l.start_time?.slice(0, 5) ?? null,
       endTime: l.end_time?.slice(0, 5) ?? null,
     })),
-  }))
+  }
+}
+
+// Календар за посиланням «для перегляду» — без входу. null — посилання вимкнули або воно хибне.
+export async function loadSharedPack(token: string): Promise<Pack | null> {
+  const { data, error } = await supabase.rpc('get_shared_pack', { token })
+  if (error) throw error
+  return data ? toPack(data as PackRow) : null
+}
+
+// Увімкнути перегляд за посиланням (новий токен) або вимкнути (null — старе посилання перестає працювати).
+export async function setShareToken(packId: string, token: string | null) {
+  const { error } = await supabase.from('packs').update({ share_token: token }).eq('id', packId)
+  if (error) throw error
+}
+
+export function shareUrl(token: string) {
+  return `${window.location.origin}/?view=${token}`
 }
 
 export function countLessons(pack: Pack) {
