@@ -13,7 +13,9 @@ import { AuthScreen, NewPasswordScreen } from './Auth'
 import { CurtainRow, type CurtainItem } from './Curtains'
 import { NewPackForm } from './NewPack'
 import { ProfileMenu } from './Profile'
-import { countLessons, loadPacks, loadSharedPack, type LessonStatus, type Pack } from './data'
+import { countSessions, loadPacks, loadSharedPack, type Pack, type SessionStatus } from './data'
+import { friendlyError } from './errors'
+import { t } from './i18n'
 import { SchedulePanel } from './Schedule'
 import { ShareButton } from './Share'
 import { supabase } from './supabase'
@@ -87,7 +89,7 @@ function Calendars({ defaultCurrency }: { defaultCurrency: string }) {
   const reload = () =>
     loadPacks()
       .then(setPacks)
-      .catch((e: unknown) => setLoadError(e instanceof Error ? e.message : String(e)))
+      .catch((e: unknown) => setLoadError(friendlyError(e)))
 
   useEffect(() => {
     reload()
@@ -135,7 +137,7 @@ function SharedView({ token }: { token: string }) {
   useEffect(() => {
     loadSharedPack(token)
       .then(setPack)
-      .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)))
+      .catch((e: unknown) => setError(friendlyError(e)))
   }, [token])
 
   if (error) return <p className="p-6 text-sm text-error">{error}</p>
@@ -210,7 +212,7 @@ function CurtainBody({
   onChanged?: () => Promise<void>
   readOnly?: boolean
 }) {
-  const totals = curtain.packs.map(countLessons).reduce(
+  const totals = curtain.packs.map(countSessions).reduce(
     (s, c) => ({ done: s.done + c.done, planned: s.planned + c.planned, unscheduled: s.unscheduled + c.unscheduled }),
     { done: 0, planned: 0, unscheduled: 0 },
   )
@@ -288,10 +290,10 @@ const MONTHS = [
   'July', 'August', 'September', 'October', 'November', 'December',
 ]
 
-interface DayLesson {
+interface DaySession {
   id: string
   pack: string
-  status: LessonStatus
+  status: SessionStatus
   time: string | null
 }
 
@@ -299,7 +301,7 @@ interface DayLesson {
 // День із пройденим заняттям — теплий сірий фон, сірий текст.
 // День із запланованим — чорний фон, білий текст і олівець (правка).
 //
-// Клік по дню — спливаюче «Schedule class» біля дня: у календарі пакета одна кнопка,
+// Клік по дню — спливаюче «Schedule session» біля дня: у календарі пакета одна кнопка,
 // в «All» — по кнопці на кожен календар, у якого ще є вільні заняття й немає заняття цього дня.
 function MonthCalendar({
   packs,
@@ -321,10 +323,10 @@ function MonthCalendar({
   })
   const [picked, setPicked] = useState<string | null>(null)
 
-  const byDate = new Map<string, DayLesson[]>()
+  const byDate = new Map<string, DaySession[]>()
   for (const p of packs) {
-    for (const l of p.lessons) {
-      byDate.set(l.date, [...(byDate.get(l.date) ?? []), { id: l.id, pack: p.name, status: l.status, time: l.startTime }])
+    for (const s of p.sessions) {
+      byDate.set(s.date, [...(byDate.get(s.date) ?? []), { id: s.id, pack: p.name, status: s.status, time: s.startTime }])
     }
   }
 
@@ -384,9 +386,9 @@ function MonthCalendar({
           // Лінія між тижнями — у кожної клітинки, і порожньої, і зафарбованої, тож не переривається.
           if (day === null) return <div key={i} className="border-t border-line" />
           const key = toKey(month.y, month.m, day)
-          const lessons = byDate.get(key) ?? []
-          const planned = lessons.some((l) => l.status === 'planned')
-          const passed = lessons.length > 0 && !planned
+          const daySessions = byDate.get(key) ?? []
+          const planned = daySessions.some((s) => s.status === 'planned')
+          const passed = daySessions.length > 0 && !planned
           const cell = planned ? 'bg-ink text-paper' : passed ? 'bg-passed text-muted' : ''
           return (
             // Обгортка без overflow-hidden — щоб спливаюче вікно могло вийти за межі клітинки.
@@ -401,14 +403,14 @@ function MonthCalendar({
               >
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className="text-base md:text-lg">{day}</span>
-                  {lessons.map((l) => (
-                    <span key={l.id} className="truncate px-1">
-                      {l.time && <span className="tabular-nums">{l.time} </span>}
-                      {showPackNames ? l.pack : l.status === 'done' ? 'Passed' : 'Planned'}
+                  {daySessions.map((s) => (
+                    <span key={s.id} className="truncate px-1">
+                      {s.time && <span className="tabular-nums">{s.time} </span>}
+                      {showPackNames ? s.pack : s.status === 'done' ? 'Passed' : 'Planned'}
                     </span>
                   ))}
                 </span>
-                {planned && !readOnly && <Pencil className="hidden shrink-0 md:block" aria-label="Edit lesson" />}
+                {planned && !readOnly && <Pencil className="hidden shrink-0 md:block" aria-label={t('grid.editSession')} />}
               </button>
               {picked === key && (
                 <SchedulePanel

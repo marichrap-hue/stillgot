@@ -1,0 +1,21 @@
+{
+  "newCalendar.pricePerSession": "Preis pro Einheit",
+  "newCalendar.sessions": "Einheiten",
+  "schedule.scheduleSession": "Einheit planen",
+  "schedule.cancelSessionQuestion": "Einheit absagen?",
+  "schedule.allScheduled": "Alle bezahlten Einheiten sind geplant.",
+  "grid.editSession": "Einheit bearbeiten",
+  "profile.deleteWarning": "Alle deine Kalender und Einheiten werden mit dem Konto gelöscht. Das lässt sich nicht rückgängig machen.",
+  "errors.wrongCredentials": "Falsche E-Mail oder falsches Passwort.",
+  "errors.emailNotConfirmed": "Hoppla, deine E-Mail ist noch nicht bestätigt. Schau in dein Postfach und bestätige sie.",
+  "errors.emailTaken": "Für diese E-Mail gibt es schon ein Konto. Melde dich damit an.",
+  "errors.passwordTooShort": "Sicherheit braucht ein längeres Passwort.",
+  "errors.calendarNameMissing": "Wie soll dieser Kalender heißen?",
+  "errors.calendarNameTaken": "Oh, ein Duplikat? Diesen Kalender gibt es schon.",
+  "errors.priceMissing": "Wie viel kostet eine Einheit?",
+  "errors.amountMissing": "Wie viel hast du für das Paket bezahlt?",
+  "errors.sessionsNotWhole": "Einheiten müssen eine ganze Zahl sein — eine halbe Einheit zählt nicht 🙂",
+  "errors.timeBackwards": "Bist du Benjamin Button und lebst rückwärts in der Zeit? Sorry, hier läuft die Zeit nur vorwärts.",
+  "errors.sameEmail": "Das ist schon deine aktuelle E-Mail. Wenn du sie ändern willst, gib eine andere ein.",
+  "errors.generic": "Etwas ist schiefgelaufen. Versuch es noch einmal."
+}

@@ -31,8 +31,9 @@ Renamed objects (same content):
 | policy «lessons: own rows» | «sessions: own rows» |
 | key `lessons` in the result of `get_shared_pack(token)` | key `sessions` |
 
-The exact generated constraint names are confirmed in the database before the migration is written
-(quickstart, step 1).
+The migration renames every constraint and index whose name starts with `lessons`, so it does not
+depend on the exact names Postgres generated; the old-names query in quickstart.md «Release» confirms
+none is left.
 
 ## Calendar (table `public.packs`) — unchanged
 

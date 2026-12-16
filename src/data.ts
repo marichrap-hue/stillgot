@@ -1,14 +1,14 @@
 import { supabase } from './supabase'
 
-// Дані користувача — з Supabase (таблиці packs і lessons, кожен бачить лише своє).
+// Дані користувача — з Supabase (таблиці packs і sessions, кожен бачить лише своє).
 // У нового користувача тут порожньо: усе вносить він сам.
 
-export type LessonStatus = 'done' | 'planned'
+export type SessionStatus = 'done' | 'planned'
 
-export interface Lesson {
+export interface Session {
   id: string
   date: string // YYYY-MM-DD
-  status: LessonStatus
+  status: SessionStatus
   startTime: string | null // HH:MM
   endTime: string | null // HH:MM
 }
@@ -19,7 +19,7 @@ export interface Pack {
   total: number // скільки занять куплено (оплачено)
   paidOn: string | null // YYYY-MM-DD — коли оплачено пакет; null — ще не оплачено / не вказано
   shareToken: string | null // є — календар відкритий для перегляду за посиланням
-  lessons: Lesson[]
+  sessions: Session[]
 }
 
 interface PackRow {
@@ -28,14 +28,14 @@ interface PackRow {
   total: number
   paid_on: string | null
   share_token?: string | null
-  lessons: { id: string; date: string; status: LessonStatus; start_time: string | null; end_time: string | null }[]
+  sessions: { id: string; date: string; status: SessionStatus; start_time: string | null; end_time: string | null }[]
 }
 
 // Пакети разом із заняттями; порядок шторок — за датою оплати, старіші лівіше.
 export async function loadPacks(): Promise<Pack[]> {
   const { data, error } = await supabase
     .from('packs')
-    .select('id, name, total, paid_on, share_token, lessons(id, date, status, start_time, end_time)')
+    .select('id, name, total, paid_on, share_token, sessions(id, date, status, start_time, end_time)')
     .order('paid_on', { nullsFirst: false })
     .order('created_at')
   if (error) throw error
@@ -49,12 +49,12 @@ function toPack(r: PackRow): Pack {
     total: r.total,
     paidOn: r.paid_on,
     shareToken: r.share_token ?? null,
-    lessons: r.lessons.map((l) => ({
-      id: l.id,
-      date: l.date,
-      status: l.status,
-      startTime: l.start_time?.slice(0, 5) ?? null,
-      endTime: l.end_time?.slice(0, 5) ?? null,
+    sessions: r.sessions.map((s) => ({
+      id: s.id,
+      date: s.date,
+      status: s.status,
+      startTime: s.start_time?.slice(0, 5) ?? null,
+      endTime: s.end_time?.slice(0, 5) ?? null,
     })),
   }
 }
@@ -76,36 +76,36 @@ export function shareUrl(token: string) {
   return `${window.location.origin}/?view=${token}`
 }
 
-export function countLessons(pack: Pack) {
-  const done = pack.lessons.filter((l) => l.status === 'done').length
-  const planned = pack.lessons.filter((l) => l.status === 'planned').length
+export function countSessions(pack: Pack) {
+  const done = pack.sessions.filter((s) => s.status === 'done').length
+  const planned = pack.sessions.filter((s) => s.status === 'planned').length
   return { done, planned, unscheduled: Math.max(pack.total - done - planned, 0) }
 }
 
 // Запланувати заняття пакета на кілька дат (одна — без повторення). Дата в минулому — заняття
 // вже пройшло (done), сьогодні й далі — заплановане (planned). Час необов'язковий.
-export async function scheduleLessons(packId: string, dates: string[], startTime: string | null, endTime: string | null) {
+export async function scheduleSessions(packId: string, dates: string[], startTime: string | null, endTime: string | null) {
   const today = todayKey()
   const rows = dates.map((date) => ({
     pack_id: packId,
     date,
-    status: (date < today ? 'done' : 'planned') as LessonStatus,
+    status: (date < today ? 'done' : 'planned') as SessionStatus,
     start_time: startTime,
     end_time: endTime,
   }))
-  const { error } = await supabase.from('lessons').insert(rows)
+  const { error } = await supabase.from('sessions').insert(rows)
   if (error) throw error
 }
 
 // Змінити час заняття (порожній — без часу).
-export async function updateLessonTime(id: string, startTime: string | null, endTime: string | null) {
-  const { error } = await supabase.from('lessons').update({ start_time: startTime, end_time: endTime }).eq('id', id)
+export async function updateSessionTime(id: string, startTime: string | null, endTime: string | null) {
+  const { error } = await supabase.from('sessions').update({ start_time: startTime, end_time: endTime }).eq('id', id)
   if (error) throw error
 }
 
 // Скасувати (видалити) заняття.
-export async function cancelLesson(id: string) {
-  const { error } = await supabase.from('lessons').delete().eq('id', id)
+export async function cancelSession(id: string) {
+  const { error } = await supabase.from('sessions').delete().eq('id', id)
   if (error) throw error
 }
 

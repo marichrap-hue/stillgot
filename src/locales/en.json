@@ -1,0 +1,21 @@
+{
+  "newCalendar.pricePerSession": "Price per session",
+  "newCalendar.sessions": "Sessions",
+  "schedule.scheduleSession": "Schedule session",
+  "schedule.cancelSessionQuestion": "Cancel session?",
+  "schedule.allScheduled": "All paid sessions are scheduled.",
+  "grid.editSession": "Edit session",
+  "profile.deleteWarning": "All your calendars and sessions are deleted with the account. This can't be undone.",
+  "errors.wrongCredentials": "Wrong email or password.",
+  "errors.emailNotConfirmed": "Oops, your email isn't confirmed yet. Check your inbox and confirm it.",
+  "errors.emailTaken": "Looks like this email already has an account. Log in with it instead.",
+  "errors.passwordTooShort": "Security needs a longer password.",
+  "errors.calendarNameMissing": "What shall we call this calendar?",
+  "errors.calendarNameTaken": "Oh, trying to make a duplicate? This calendar already exists.",
+  "errors.priceMissing": "How much is one session?",
+  "errors.amountMissing": "How much did you pay for the pack?",
+  "errors.sessionsNotWhole": "Sessions must be a whole number — half a session won't count 🙂",
+  "errors.timeBackwards": "Are you Benjamin Button, living backwards in time? Sorry, here time only moves forward.",
+  "errors.sameEmail": "This is already your current email. To change it, enter a different one.",
+  "errors.generic": "Something went wrong. Try again."
+}

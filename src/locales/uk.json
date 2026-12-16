@@ -1,0 +1,21 @@
+{
+  "newCalendar.pricePerSession": "Ціна за заняття",
+  "newCalendar.sessions": "Заняття",
+  "schedule.scheduleSession": "Запланувати заняття",
+  "schedule.cancelSessionQuestion": "Скасувати заняття?",
+  "schedule.allScheduled": "Усі оплачені заняття заплановано.",
+  "grid.editSession": "Редагувати заняття",
+  "profile.deleteWarning": "Усі ваші календарі та заняття буде видалено разом з акаунтом. Цю дію не можна скасувати.",
+  "errors.wrongCredentials": "Невірний пароль або пошта.",
+  "errors.emailNotConfirmed": "Упс, пошта ще не підтверджена. Загляньте в пошту й підтвердьте її.",
+  "errors.emailTaken": "Схоже, ця пошта вже має акаунт. Увійдіть з нею.",
+  "errors.passwordTooShort": "Безпека вимагає довшого пароля.",
+  "errors.calendarNameMissing": "Як назвемо календар?",
+  "errors.calendarNameTaken": "Ой, ви намагаєтесь створити дубль? Такий календар уже існує.",
+  "errors.priceMissing": "Скільки коштує одне заняття?",
+  "errors.amountMissing": "Яку суму ви сплатили за пакет занять?",
+  "errors.sessionsNotWhole": "Занять має бути ціле число — половинку не зарахують 🙂",
+  "errors.timeBackwards": "Ой, ви Бенджамін Баттон і живете в часі навпаки? На жаль, у нас час іде вперед.",
+  "errors.sameEmail": "Це і є ваша поточна пошта. Якщо необхідно змінити пошту, введіть іншу.",
+  "errors.generic": "Щось пішло не так. Спробуйте ще раз."
+}

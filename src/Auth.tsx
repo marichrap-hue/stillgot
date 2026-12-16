@@ -1,6 +1,8 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { ArrowRight, Eye, EyeOff } from 'pixelarticons/react'
 import { CurtainRow } from './Curtains'
+import { FieldError, toFormError, type FormError } from './errors'
+import { t } from './i18n'
 import { supabase } from './supabase'
 
 // Вхід і реєстрація — у стилі календаря: ті самі шторки (сіра / біла, підпис боком),
@@ -133,7 +135,7 @@ function SignupCurtain() {
         className="flex flex-col gap-8"
         onSubmit={(e) =>
           run(e, async () => {
-            if (password.length < 8) throw new FieldError('password', 'Password must be at least 8 characters.')
+            if (password.length < 8) throw new FieldError('password', t('errors.passwordTooShort'))
             const { error } = await supabase.auth.signUp({
               email,
               password,
@@ -165,7 +167,7 @@ export function NewPasswordScreen({ onDone }: { onDone: () => void }) {
           className="flex flex-col gap-8"
           onSubmit={(e) =>
             run(e, async () => {
-              if (password.length < 8) throw new FieldError('password', 'Password must be at least 8 characters.')
+              if (password.length < 8) throw new FieldError('password', t('errors.passwordTooShort'))
               const { error } = await supabase.auth.updateUser({ password })
               if (error) throw error
               onDone()
@@ -183,35 +185,8 @@ export function NewPasswordScreen({ onDone }: { onDone: () => void }) {
 
 // ——— дрібні частини ———
 
-// Помилка прив'язана до поля: підсвічується саме воно, текст — під ним.
-// 'both' — коли сервер не каже, що саме не так (пошта чи пароль): червоні обидва, текст під паролем.
-type ErrorField = 'email' | 'password' | 'both' | 'form'
-interface FormError {
-  field: ErrorField
-  message: string
-}
-
-class FieldError extends Error {
-  field: ErrorField
-  constructor(field: ErrorField, message: string) {
-    super(message)
-    this.field = field
-  }
-}
-
-// Відповіді Supabase → поле і зрозумілий текст.
-function toFormError(err: unknown): FormError {
-  if (err instanceof FieldError) return { field: err.field, message: err.message }
-  const raw = err instanceof Error ? err.message : String(err)
-  const m = raw.toLowerCase()
-  if (m.includes('invalid login credentials')) return { field: 'both', message: 'Wrong email or password.' }
-  if (m.includes('email not confirmed')) return { field: 'email', message: 'Email not confirmed yet — open the link we sent you.' }
-  if (m.includes('already registered')) return { field: 'email', message: 'This email is already registered. Log in instead.' }
-  if (m.includes('email')) return { field: 'email', message: raw }
-  if (m.includes('password')) return { field: 'password', message: raw }
-  return { field: 'form', message: raw }
-}
-
+// Відправка форми: зайнято, поки чекаємо сервер; помилка — біля свого поля або над кнопкою
+// (куди саме — вирішує toFormError у errors.ts).
 function useAction() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<FormError | null>(null)

@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Close, Share } from 'pixelarticons/react'
 import { setShareToken, shareUrl, type Pack } from './data'
+import { friendlyError } from './errors'
 
 // Іконка «поділитися» біля налаштувань календаря. По кліку — вікно під нею:
 // немає посилання — «Create link»; є — посилання, «Copy link» і «Stop sharing»
 // (старе посилання перестає працювати). За посиланням календар видно без входу і лише для перегляду.
-// Стиль — як у вікна «Schedule class»: біле, чорна рамка, без заокруглень.
+// Стиль — як у вікна «Schedule session»: біле, чорна рамка, без заокруглень.
 export function ShareButton({ pack, onChanged }: { pack: Pack; onChanged: () => Promise<void> }) {
   const ref = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
@@ -35,7 +36,7 @@ export function ShareButton({ pack, onChanged }: { pack: Pack; onChanged: () => 
       await setShareToken(pack.id, token)
       await onChanged()
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(friendlyError(e))
     } finally {
       setBusy(false)
     }
