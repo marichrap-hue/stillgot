@@ -76,3 +76,12 @@ Popovers in the app: Schedule class (on a day), Share for viewing, Profile.
 - Text actions (Edit, Cancel, Stop sharing) are black and underlined.
 - Calendars alternate grey / white, starting with grey; «+ New» is white (grey while there are no calendars).
 - The calendar always fits the screen: no page scroll.
+
+## Voice and tone
+
+- Friendly, with humour: talk to the person, not at them.
+  «Are you Benjamin Button, living backwards in time? Sorry, here time only moves forward.»
+- Errors say what to do next, never blame: «How much is one session?» rather than «Invalid price».
+- One neutral word for what is paid for: **session** (UK заняття, DE Einheit) — a lesson, a training,
+  a consultation.
+- Every text exists in English, Ukrainian and German.

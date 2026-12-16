@@ -597,3 +597,44 @@ only if you want it different.
 - Q: How should a class with «To» but no «From» be shown? → A: As «–11:00». Today it shows «No
   time»: recorded as a known defect, to be fixed in a separate spec.
 - Q: Should «All» be part of the grey/white alternation? → A: Yes, as it works today.
+
+### Designer review 2026-12-16
+
+Decisions on the «Notes for the designer». This spec still describes today's behaviour; each
+change below is backlog for its own spec.
+
+| Note | Decision |
+|---|---|
+| 1. Day with passed and planned classes looks planned | OK, keep |
+| 2. Amount and currency never shown | Show them to the owner |
+| 3. «+ New» keeps typed values after creating | After creating, the form is fully empty the next time it opens |
+| 4. Malformed share link shows a raw error | Design an error page |
+| 5. Copy link failure shows nothing | Notify about success and failure of actions (design needed) |
+| 6. No loading indicator | Show loading: a standard indicator first, own design later |
+| 7. Log out without asking | Ask for confirmation |
+| 8. Page language Ukrainian, text English | Page language must match the interface language |
+| 9. Two classes of one calendar on one day | OK, keep |
+| 10. «To» without «From» shows «No time» | Show «–11:00» (already decided) |
+
+**Terminology.** «Class» is replaced by a neutral word across the product: English **session**,
+Ukrainian **заняття**, German **Einheit** («Schedule session», «Sessions», «Price per session»).
+
+**Voice and tone.** Interface texts are friendly, with humour. Recorded in `docs/design-system.md`.
+
+**New error texts** (English / Ukrainian; German to be proposed and approved):
+
+| # | English | Ukrainian |
+|---|---|---|
+| E1 | Wrong email or password. | Невірний пароль або пошта. |
+| E2 | Oops, your email isn't confirmed yet. Check your inbox and confirm it. | Упс, пошта ще не підтверджена. Загляньте в пошту й підтвердьте її. |
+| E3 | Looks like this email already has an account. Log in with it instead. | Схоже, ця пошта вже має акаунт. Увійдіть з нею. |
+| E4 | Security needs a longer password. | Безпека вимагає довшого пароля. |
+| E8 | What shall we call this calendar? | Як назвемо календар? |
+| E9 | Oh, trying to make a duplicate? This calendar already exists. | Ой, ви намагаєтесь створити дубль? Такий календар уже існує. |
+| E10 | How much is one session? | Скільки коштує одне заняття? |
+| E11 | How much did you pay for the pack? | Яку суму ви сплатили за пакет занять? |
+| E12 | Sessions must be a whole number — half a session won't count 🙂 | Занять має бути ціле число — половинку не зарахують 🙂 |
+| E14 | Are you Benjamin Button, living backwards in time? Sorry, here time only moves forward. | Ой, ви Бенджамін Баттон і живете в часі навпаки? На жаль, у нас час іде вперед. |
+| E18 | This is already your current email. To change it, enter a different one. | Це і є ваша поточна пошта. Якщо необхідно змінити пошту, введіть іншу. |
+| All raw server messages (E5–E7, E13, E15–E17, E19–E23) | Something went wrong. Try again. | Щось пішло не так. Спробуйте ще раз. |
+

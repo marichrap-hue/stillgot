@@ -187,7 +187,7 @@ close the popup.
 | Where | Text |
 |---|---|
 | Popup title | Check the numbers |
-| Question | <A> / <P> = <result> classes — not a whole number. Is everything entered correctly? |
+| Question | Sadly, maths isn't on your side: <A> ÷ <P> = <result> sessions. We rounded to <N>. Keep it, or enter your own? (UK: На жаль, математика не на вашому боці: <A> ÷ <P> = <result> занять. Ми округлили до <N>. Залишити так чи у вас свій варіант?) |
 | Inputs | Amount · Price per class · Classes |
 | Option 1 | Keep amount <A> — price becomes <A ÷ C> |
 | Option 2 | Keep price <P> — amount becomes <C × P> |
@@ -247,3 +247,13 @@ close the popup.
   choice shown), invalid popup input (error under it, Apply disabled), rounding to at least 1
   class, clearing a field clears the calculated one, a fraction typed directly into Classes shows
   the existing Classes error on «Create calendar».
+
+### Designer review 2026-12-16
+
+- The popup question uses the friendly text above (decided by the designer), replacing «… — not a
+  whole number. Is everything entered correctly?» in User Story 3 and FR-007.
+- A fraction typed directly into Classes shows under the field: «Sessions must be a whole number —
+  half a session won't count 🙂».
+- «Class» is renamed to **session** across the product (see 001, Designer review); texts of this
+  feature use the new word.
+
