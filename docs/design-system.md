@@ -68,7 +68,7 @@ Logout, User, Eye, EyeOff.
 | Popover | — | white, 1px black border; header row: title + Close; body under a black line |
 | Tooltip | — | «Coming soon» under a button whose feature isn't built yet |
 
-Popovers in the app: Schedule class (on a day), Share for viewing, Profile.
+Popovers in the app: Schedule session (on a day), Share for viewing, Profile.
 
 ## Rules
 

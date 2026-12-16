@@ -3,6 +3,8 @@ import type { User } from '@supabase/supabase-js'
 import { ChevronDown, ChevronUp, Close } from 'pixelarticons/react'
 import { ErrorText, Field, PasswordField, SubmitButton } from './Auth'
 import { CURRENCIES } from './currencies'
+import { friendlyError } from './errors'
+import { t } from './i18n'
 import { supabase } from './supabase'
 
 // Профіль — спливаюче вікно під іконкою профілю (як меню облікового запису Google),
@@ -97,22 +99,25 @@ function Done({ children }: { children: ReactNode }) {
 }
 
 // Нова пошта змінюється лише після підтвердження за посиланням із листа.
+// Помилка введення (та сама пошта) — під полем; помилка сервера — над кнопкою, поле не червоне.
 function EmailForm({ current }: { current: string }) {
   const [email, setEmail] = useState('')
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [fieldError, setFieldError] = useState<string | null>(null)
+  const [formError, setFormError] = useState<string | null>(null)
   const [sentTo, setSentTo] = useState<string | null>(null)
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
-    setError(null)
+    setFieldError(null)
+    setFormError(null)
     setSentTo(null)
     const next = email.trim()
-    if (next.toLowerCase() === current.toLowerCase()) return setError('This is already your email.')
+    if (next.toLowerCase() === current.toLowerCase()) return setFieldError(t('errors.sameEmail'))
     setBusy(true)
     const { error } = await supabase.auth.updateUser({ email: next }, { emailRedirectTo: window.location.origin })
     setBusy(false)
-    if (error) return setError(error.message)
+    if (error) return setFormError(friendlyError(error))
     setSentTo(next)
   }
 
@@ -124,8 +129,9 @@ function EmailForm({ current }: { current: string }) {
         value={email}
         onChange={setEmail}
         autoComplete="email"
-        error={{ invalid: !!error, message: error ?? undefined }}
+        error={{ invalid: !!fieldError, message: fieldError ?? undefined }}
       />
+      <ErrorText error={formError} />
       <SubmitButton busy={busy}>Change email</SubmitButton>
       {sentTo && <Done>We sent a confirmation link to {sentTo}. Your email changes once you open it.</Done>}
     </form>
@@ -135,18 +141,20 @@ function EmailForm({ current }: { current: string }) {
 function PasswordForm() {
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [fieldError, setFieldError] = useState<string | null>(null)
+  const [formError, setFormError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
-    setError(null)
+    setFieldError(null)
+    setFormError(null)
     setSaved(false)
-    if (password.length < 8) return setError('Password must be at least 8 characters.')
+    if (password.length < 8) return setFieldError(t('errors.passwordTooShort'))
     setBusy(true)
     const { error } = await supabase.auth.updateUser({ password })
     setBusy(false)
-    if (error) return setError(error.message)
+    if (error) return setFormError(friendlyError(error))
     setPassword('')
     setSaved(true)
   }
@@ -158,8 +166,9 @@ function PasswordForm() {
         onChange={setPassword}
         autoComplete="new-password"
         hint="At least 8 characters"
-        error={{ invalid: !!error, message: error ?? undefined }}
+        error={{ invalid: !!fieldError, message: fieldError ?? undefined }}
       />
+      <ErrorText error={formError} />
       <SubmitButton busy={busy}>Save password</SubmitButton>
       {saved && <Done>Password changed.</Done>}
     </form>
@@ -180,7 +189,7 @@ function CurrencyForm({ current }: { current: string }) {
     setBusy(true)
     const { error } = await supabase.auth.updateUser({ data: { currency } })
     setBusy(false)
-    if (error) return setError(error.message)
+    if (error) return setError(friendlyError(error))
     setSaved(true)
   }
 
@@ -220,7 +229,7 @@ function DeleteAccount() {
     const { error } = await supabase.rpc('delete_my_account')
     if (error) {
       setBusy(false)
-      return setError(error.message)
+      return setError(friendlyError(error))
     }
     // Обліковий запис видалено — прибираємо сесію з браузера, з'явиться екран входу.
     await supabase.auth.signOut({ scope: 'local' })
@@ -228,7 +237,7 @@ function DeleteAccount() {
 
   return (
     <div className="flex flex-col gap-8">
-      <p className="text-sm">All your calendars and classes are deleted with the account. This can't be undone.</p>
+      <p className="text-sm">{t('profile.deleteWarning')}</p>
       {!asking ? (
         <button type="button" onClick={() => setAsking(true)} className="self-start text-sm underline underline-offset-4">
           Delete account

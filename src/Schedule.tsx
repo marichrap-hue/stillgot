@@ -1,8 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowRight, Close } from 'pixelarticons/react'
-import { cancelLesson, countLessons, scheduleLessons, updateLessonTime, type Lesson, type Pack } from './data'
+import { cancelSession, countSessions, scheduleSessions, updateSessionTime, type Pack, type Session } from './data'
+import { friendlyError } from './errors'
+import { t } from './i18n'
 
-// Вікно «Schedule class» біля дня, на який клікнули: зверху — заняття, що вже є цього дня
+// Вікно «Schedule session» біля дня, на який клікнули: зверху — заняття, що вже є цього дня
 // (кожному можна змінити час або скасувати), нижче — запланувати ще одне, за бажанням із часом. Занять на день
 // може бути кілька. Без повторень (рішення 30.11.2026: по одному).
 // Стиль наш: біле, чорна рамка, без заокруглень; поля з лінією знизу; кнопка — чорна плашка.
@@ -28,7 +30,7 @@ export function SchedulePanel({
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null)
 
   // Календарі, у яких ще є вільні заняття.
-  const eligible = packs.filter((p) => countLessons(p).unscheduled > 0)
+  const eligible = packs.filter((p) => countSessions(p).unscheduled > 0)
   const [packId, setPackId] = useState(eligible[0]?.id ?? '')
   const pack = eligible.find((p) => p.id === packId) ?? eligible[0]
 
@@ -79,22 +81,22 @@ export function SchedulePanel({
 
   // Заняття цього дня — у календарі пакета його власні, в «All» — усіх календарів.
   const existing = packs.flatMap((p) =>
-    p.lessons.filter((l) => l.date === date).map((l) => ({ lesson: l, packName: p.name })),
+    p.sessions.filter((s) => s.date === date).map((s) => ({ session: s, packName: p.name })),
   )
   // За часом; заняття без часу — в кінці.
-  existing.sort((a, b) => (a.lesson.startTime ?? '99:99').localeCompare(b.lesson.startTime ?? '99:99'))
+  existing.sort((a, b) => (a.session.startTime ?? '99:99').localeCompare(b.session.startTime ?? '99:99'))
 
-  const timeError = from && to && to <= from ? 'End time must be after start time.' : null
+  const timeError = from && to && to <= from ? t('errors.timeBackwards') : null
 
   const submit = async () => {
     if (!pack || timeError) return
     setBusy(true)
     setError(null)
     try {
-      await scheduleLessons(pack.id, [date], from || null, to || null)
+      await scheduleSessions(pack.id, [date], from || null, to || null)
       await onDone()
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(friendlyError(e))
       setBusy(false)
     }
   }
@@ -114,10 +116,10 @@ export function SchedulePanel({
 
       {existing.length > 0 && (
         <ul className="border-t border-ink">
-          {existing.map(({ lesson, packName }) => (
-            <ExistingClass
-              key={lesson.id}
-              lesson={lesson}
+          {existing.map(({ session, packName }) => (
+            <ExistingSession
+              key={session.id}
+              session={session}
               packName={packs.length > 1 ? packName : null}
               onChanged={onChanged}
             />
@@ -126,7 +128,7 @@ export function SchedulePanel({
       )}
 
       {!pack ? (
-        <p className="border-t border-ink px-3 py-3 text-sm text-muted">All paid classes are scheduled.</p>
+        <p className="border-t border-ink px-3 py-3 text-sm text-muted">{t('schedule.allScheduled')}</p>
       ) : (
         <div className="flex flex-col gap-5 border-t border-ink px-3 pt-4 pb-3">
           {/* У «All» — вибір календаря; у календарі пакета він один. */}
@@ -135,7 +137,7 @@ export function SchedulePanel({
               <select value={pack.id} onChange={(e) => setPackId(e.target.value)} className={inputCls}>
                 {eligible.map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.name} · {countLessons(p).unscheduled} left
+                    {p.name} · {countSessions(p).unscheduled} left
                   </option>
                 ))}
               </select>
@@ -160,7 +162,7 @@ export function SchedulePanel({
             disabled={busy || !!timeError}
             className="flex items-center justify-between bg-ink p-2 text-left text-sm text-paper disabled:bg-passed disabled:text-muted"
           >
-            <span>{busy ? 'Wait…' : 'Schedule class'}</span>
+            <span>{busy ? 'Wait…' : t('schedule.scheduleSession')}</span>
             <ArrowRight />
           </button>
         </div>
@@ -171,24 +173,24 @@ export function SchedulePanel({
 
 // Заняття, що вже є цього дня: час (або «No time»), стан, календар (в «All»), дії Edit і Cancel.
 // Edit — змінити час просто в рядку (From – To, Save / Keep as is).
-// Cancel — у два кроки: «Cancel class?» з червоним «Yes» і «Keep».
-function ExistingClass({
-  lesson,
+// Cancel — у два кроки: «Cancel session?» з червоним «Yes» і «Keep».
+function ExistingSession({
+  session,
   packName,
   onChanged,
 }: {
-  lesson: Lesson
+  session: Session
   packName: string | null
   onChanged: () => Promise<void>
 }) {
   const [step, setStep] = useState<'view' | 'edit' | 'cancel'>('view')
-  const [from, setFrom] = useState(lesson.startTime ?? '')
-  const [to, setTo] = useState(lesson.endTime ?? '')
+  const [from, setFrom] = useState(session.startTime ?? '')
+  const [to, setTo] = useState(session.endTime ?? '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const time = lesson.startTime ? `${lesson.startTime}${lesson.endTime ? `–${lesson.endTime}` : ''}` : 'No time'
-  const timeError = from && to && to <= from ? 'End time must be after start time.' : null
+  const time = session.startTime ? `${session.startTime}${session.endTime ? `–${session.endTime}` : ''}` : 'No time'
+  const timeError = from && to && to <= from ? t('errors.timeBackwards') : null
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true)
@@ -198,15 +200,15 @@ function ExistingClass({
       await onChanged()
       setStep('view')
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(friendlyError(e))
     } finally {
       setBusy(false)
     }
   }
 
   const startEdit = () => {
-    setFrom(lesson.startTime ?? '')
-    setTo(lesson.endTime ?? '')
+    setFrom(session.startTime ?? '')
+    setTo(session.endTime ?? '')
     setError(null)
     setStep('edit')
   }
@@ -217,7 +219,7 @@ function ExistingClass({
         <span className="tabular-nums">{time}</span>
         <span className="flex-1 truncate text-muted">
           {packName ? `${packName} · ` : ''}
-          {lesson.status === 'done' ? 'Passed' : 'Planned'}
+          {session.status === 'done' ? 'Passed' : 'Planned'}
         </span>
         {step === 'view' && (
           <span className="flex items-center gap-3 text-xs">
@@ -231,10 +233,10 @@ function ExistingClass({
         )}
         {step === 'cancel' && (
           <span className="flex items-center gap-3 text-xs">
-            <span>Cancel class?</span>
+            <span>{t('schedule.cancelSessionQuestion')}</span>
             <button
               type="button"
-              onClick={() => run(() => cancelLesson(lesson.id))}
+              onClick={() => run(() => cancelSession(session.id))}
               disabled={busy}
               className="bg-error px-2 py-1 text-paper disabled:opacity-60"
             >
@@ -261,7 +263,7 @@ function ExistingClass({
           <div className="flex items-center gap-4">
             <button
               type="button"
-              onClick={() => run(() => updateLessonTime(lesson.id, from || null, to || null))}
+              onClick={() => run(() => updateSessionTime(session.id, from || null, to || null))}
               disabled={busy || !!timeError}
               className="flex flex-1 items-center justify-between bg-ink p-2 text-left text-sm text-paper disabled:bg-passed disabled:text-muted"
             >

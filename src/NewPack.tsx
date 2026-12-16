@@ -1,7 +1,10 @@
 import { useState, type FormEvent } from 'react'
 import { ErrorText, Field, SubmitButton, type FieldErrorState } from './Auth'
 import { CURRENCIES } from './currencies'
+import { friendlyError } from './errors'
+import { t } from './i18n'
 import { supabase } from './supabase'
+import { num, validateNewPack, type NewPackField } from './validateNewPack'
 
 // Новий календар = новий пакет занять: назва, ціна заняття, сума, кількість, коли оплачено.
 // Форма в тому ж стилі, що вхід: поля з лінією знизу, чорна плашка-кнопка.
@@ -10,7 +13,7 @@ import { supabase } from './supabase'
 // Ціну вводить людина, сама вона не перераховується ніколи:
 //   ціна 75, сума 750 → кількість 10; кількість змінили на 12 → сума стала 900.
 
-type FieldName = 'name' | 'price' | 'amount' | 'total' | 'form'
+type FieldName = NewPackField | 'form'
 
 export function NewPackForm({
   existingNames,
@@ -78,27 +81,17 @@ export function NewPackForm({
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     setError(null)
-    const trimmed = name.trim()
-    const p = num(price)
-    const a = num(amount)
-    const n = num(total)
-
-    if (!trimmed) return setError({ field: 'name', message: 'Give the calendar a name.' })
-    if (existingNames.some((x) => x.toLowerCase() === trimmed.toLowerCase()))
-      return setError({ field: 'name', message: 'You already have a calendar with this name.' })
-    if (p === null || p <= 0) return setError({ field: 'price', message: 'Enter the price of one class, e.g. 75.' })
-    if (a === null || a <= 0) return setError({ field: 'amount', message: 'Enter the amount, e.g. 750.' })
-    if (n === null || !Number.isInteger(n) || n < 1)
-      return setError({ field: 'total', message: 'The amount does not split into whole classes at this price.' })
+    const check = validateNewPack({ name, price, amount, total }, existingNames)
+    if (!check.ok) return setError({ field: check.field, message: check.message })
 
     setBusy(true)
     const { data, error: dbError } = await supabase
       .from('packs')
-      .insert({ name: trimmed, total: n, amount: a, currency, paid_on: paidOn || null })
+      .insert({ name: check.name, total: check.total, amount: check.amount, currency, paid_on: paidOn || null })
       .select('id')
       .single()
     setBusy(false)
-    if (dbError) return setError({ field: 'form', message: dbError.message })
+    if (dbError) return setError({ field: 'form', message: friendlyError(dbError) })
     onCreated(data.id)
   }
 
@@ -106,7 +99,7 @@ export function NewPackForm({
     <form className="flex w-full max-w-md flex-col gap-8" onSubmit={submit}>
       <Field label="Name" type="text" value={name} onChange={setName} hint="Yoga, English…" error={errorFor('name')} />
       <Field
-        label="Price per class"
+        label={t('newCalendar.pricePerSession')}
         type="text"
         inputMode="decimal"
         value={price}
@@ -127,7 +120,7 @@ export function NewPackForm({
         </div>
         <div className="w-24 min-w-0">
           <Field
-            label="Classes"
+            label={t('newCalendar.sessions')}
             type="text"
             inputMode="numeric"
             value={total}
@@ -154,13 +147,6 @@ export function NewPackForm({
       <SubmitButton busy={busy}>Create calendar</SubmitButton>
     </form>
   )
-}
-
-// Число з поля: кома як крапка; порожнє чи не число — null.
-function num(v: string): number | null {
-  if (v.trim() === '') return null
-  const n = Number(v.replace(',', '.'))
-  return Number.isFinite(n) ? n : null
 }
 
 // Без хвоста нулів: 750, 37.5, 12.33.

@@ -21,7 +21,15 @@ numbers» popup.
   Figma file «Design system». Constitution principle II: components first, then screens.
 - Then: `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement` on a new
   branch `002-new-calendar-calculation` from `main` → `/speckit-converge` → pull request.
-- First feature with tests (Vitest, Playwright) and translation files (EN / UK / DE).
+- Builds on the tests (Vitest, Playwright) and translation files (EN / UK / DE) set up in item 4.
+
+### 4. Session and friendly errors — `specs/003-session-and-friendly-errors`
+
+«Class» → «session» across the product (interface, code, database) and the designer's friendly error
+texts; texts of the feature in translation files (EN / UK / DE). First tests of the project.
+
+- Done: specify, clarify, plan, tasks, analyze; implementation on branch `003-session-and-friendly-errors`.
+- Then: pull request → database change in Supabase → `npm run deploy` (see the feature's quickstart).
 
 ## Next — agreed backlog
 
@@ -30,7 +38,6 @@ Each item becomes its own spec. «Design» means Maryna draws it first.
 | # | Feature | Source | Design needed |
 |---|---|---|---|
 | 3 | Week view (the «Month» switcher) | designer's plan | yes — mockup or a proposal to approve |
-| 4 | «Class» → «session» across the product; new friendly error texts | designer review 2026-12-16 (spec 001) | no |
 | 5 | Three languages EN / UK / DE; page language matches the interface | constitution VI, review note 8 | no |
 | 6 | Show amount and currency to the owner | review note 2 | yes |
 | 7 | «+ New» form opens empty after a calendar is created | review note 3 | no |
@@ -41,7 +48,7 @@ Each item becomes its own spec. «Design» means Maryna draws it first.
 | 12 | Planned sessions turn «Passed» once their date has passed | spec 001 clarifications (known defect) | no |
 | 13 | A session with «To» but no «From» shows as «–11:00» | spec 001 clarifications (known defect) | no |
 | 14 | Calendar settings (cog): rename, change amount / sessions / payment date, delete | designer's plan | yes |
-| 15 | Improve the mobile experience | designer's plan | yes |
+| 15 | Improve the mobile experience. Decided 2026-12-16 (phone only, desktop stays): share and settings icons in their own row on the right, above the calendar name; «+ New» form — Amount, Sessions, Currency one under another; the day, Share and Profile popovers centred on a dimmed background | designer's plan, review of item 4 | yes — dimmed background first goes into the Figma «Design system» |
 | 16 | Own favicon | cleanup 2026-12-16 | yes |
 | 17 | Anonymous, cookieless visit counts (check Vercel free limits first) | constitution VII | no |
 | 18 | Close constitution gaps in existing code: tests, keyboard use, WCAG AA | constitution, «Existing Code and Backlog» | no |

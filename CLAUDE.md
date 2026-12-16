@@ -46,10 +46,13 @@ The project follows spec-driven development with GitHub Spec Kit (installed 2026
 
 - Vite 8, React 19, TypeScript (strict), Tailwind CSS 4 (tokens in `src/index.css` `@theme`)
 - Icons: Pixelarticons (`pixelarticons/react`). Font: Inter Regular (Google Fonts)
-- Supabase: email + password auth, Postgres tables `packs` and `lessons` with row-level security
+- Supabase: email + password auth, Postgres tables `packs` and `sessions` with row-level security
   (everyone sees only their own rows), RPC `delete_my_account()` and `get_shared_pack(token)`
 - Hosting: Vercel (Hobby). Node 24 (`engines` in `package.json`)
-- Lint: oxlint. No tests yet: the first ones (Vitest, Playwright) come with «Amount, sessions and price».
+- Lint: oxlint. Tests: Vitest (`tests/unit`), Playwright (`tests/e2e`, desktop and mobile, Supabase answers
+  mocked — never the real database)
+- Texts: `src/locales/{en,uk,de}.json` through `t(key)` in `src/i18n.ts`; the site shows English until the
+  three-languages feature. New or changed texts go there, never hard-coded (constitution VI)
 
 ## Where things live
 
@@ -78,6 +81,8 @@ The project follows spec-driven development with GitHub Spec Kit (installed 2026
 npm run dev                          # http://localhost:3100
 npx tsc --noEmit -p tsconfig.app.json  # types
 npm run lint                         # oxlint
+npm test                             # Vitest
+npm run test:e2e                     # Playwright (once: npx playwright install chromium)
 npm run deploy                       # build locally and upload to Vercel (after git push)
 ```
 
@@ -94,11 +99,14 @@ npm run deploy                       # build locally and upload to Vercel (after
 | `src/App.tsx` | session, curtains of calendars, top bar, month calendar, shared view (`?view=<token>`) |
 | `src/Curtains.tsx` | horizontal accordion («curtains») with sliding animation |
 | `src/Auth.tsx` | log in, sign up, reset and new password; shared `Field`, `SubmitButton`, `ErrorText` |
-| `src/NewPack.tsx` | «+ New» form: price per class, amount and classes calculate each other |
-| `src/Schedule.tsx` | popover on a day: classes of that day (edit time, cancel) and schedule one more |
+| `src/NewPack.tsx` | «+ New» form: price per session, amount and sessions calculate each other |
+| `src/validateNewPack.ts` | checks of the «+ New» form (errors E8–E12) |
+| `src/Schedule.tsx` | popover on a day: sessions of that day (edit time, cancel) and schedule one more |
 | `src/Share.tsx` | share a calendar view-only by link |
 | `src/Profile.tsx` | profile popover: email, password, default currency, delete account |
 | `src/data.ts` | types and Supabase reads/writes |
+| `src/errors.ts` | friendly errors: `friendlyError` (generic text, details to the console), `toFormError` (log in / sign up) |
+| `src/i18n.ts`, `src/locales/` | `t(key)` and the texts in English, Ukrainian, German |
 | `src/currencies.ts` | currency list |
 
 ## Design decisions (Maryna's — don't change without her)
@@ -110,9 +118,10 @@ npm run deploy                       # build locally and upload to Vercel (after
 - Switching curtains: old content slides out, new slides in — no jumps, no blank screen.
 - Calendar fits the screen with no scroll. Passed day — warm grey fill; planned — black with white text.
 - Texts are friendly, with humour (see «Voice and tone» in `docs/design-system.md`).
-- The word for what is paid for is **session** (UK заняття, DE Einheit); the code still says «class»
-  until backlog item 4 is done.
-- Price per class: today it is never changed automatically; the new rules in spec
+- The word for what is paid for is **session** (UK заняття, DE Einheit), everywhere: interface, code,
+  database (table `sessions`).
+- Server errors: one friendly text above the main button, never a red field; details only in the console.
+- Price per session: today it is never changed automatically; the new rules in spec
   «Amount, sessions and price» replace this once implemented.
 - Scheduling: one session at a time, no repeats; several per day allowed; no more than paid.
 

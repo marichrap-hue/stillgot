@@ -3,16 +3,6 @@
 How to prove the feature works. Texts: [contracts/texts.md](contracts/texts.md). Database:
 [data-model.md](data-model.md).
 
-## Before writing the migration (once)
-
-1. Supabase → SQL Editor, run this read-only query to see the real constraint and index names of the
-   table, so the migration renames exactly those:
-
-   ```sql
-   select conname from pg_constraint where conrelid = 'public.lessons'::regclass;
-   select indexname from pg_indexes where schemaname = 'public' and tablename = 'lessons';
-   ```
-
 ## Local checks (on the feature branch)
 
 ```bash
