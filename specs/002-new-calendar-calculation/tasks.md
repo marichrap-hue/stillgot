@@ -109,7 +109,7 @@ All stories use the rules module from Phase 2; US4 checks the dialog from US3.
 - [X] T022 [P] Update CLAUDE.md: the design decision «Price per session: today it is never changed automatically…» → the new rules in short; code map rows for src/packNumbers.ts and src/CheckNumbers.tsx
 - [X] T023 [P] Check contrast of the Option states (Selected, Default, No result) and the dialog texts against WCAG 2.2 AA (SC-004) with the tokens in src/index.css; note the result in the pull request
 - [X] T024 Run everything from quickstart.md: types, lint, `npm test`, `npm run test:e2e`, build — all pass
-- [ ] T025 Mark finished tasks [X] here; after merge and `npm run deploy`, move item 2 to Done in docs/roadmap.md (on `spec-kit`, only on the designer's command)
+- [X] T025 Mark finished tasks [X] here; after merge and `npm run deploy`, move item 2 to Done in docs/roadmap.md (on `spec-kit`, only on the designer's command)
 
 ---
 

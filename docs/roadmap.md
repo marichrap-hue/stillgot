@@ -19,20 +19,16 @@ Every new feature goes through Spec Kit (see «How we work» in `CLAUDE.md`) and
   of a calendar renames it or deletes it with its sessions and share link; «All» has no cog
   ([pull request #10](https://github.com/marichrap-hue/stillgot/pull/10)); released and checked on
   the live site the same day. Extended settings stay in the backlog as item 20.
+- 2026-12-16 — 2. Amount, sessions and price (`specs/002-new-calendar-calculation`): in «+ New» any
+  two numbers give the third when the person leaves the field; Amount never changes by itself; a
+  fractional number of sessions opens the dialog «Sessions don't divide evenly» (keep the amount or
+  the price) ([pull request #13](https://github.com/marichrap-hue/stillgot/pull/13), field order fix
+  [pull request #14](https://github.com/marichrap-hue/stillgot/pull/14)); released and checked on the
+  live site the same day.
 
 ## In progress
 
-### 2. Amount, sessions and price — `specs/002-new-calendar-calculation`
-
-New rules linking Amount, Sessions and Price per session in the «+ New» form, and the «Check the
-numbers» popup.
-
-- Done: specify, clarify, designer review.
-- **Waiting for design (Maryna):** a dialog over the form and a single-choice option (radio) in the
-  Figma file «Design system». Constitution principle II: components first, then screens.
-- Then: `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement` on a new
-  branch `002-new-calendar-calculation` from `main` → `/speckit-converge` → pull request.
-- Builds on the tests (Vitest, Playwright) and translation files (EN / UK / DE) set up in item 4.
+Nothing right now: the next item comes from the backlog, in the order the designer sets.
 
 ## Next — agreed backlog
 
@@ -64,7 +60,6 @@ Order after item 2 is not fixed: Maryna decides what goes next.
 
 ## Designer's to-do (Maryna)
 
-1. Dialog over the form and radio option — Figma «Design system» (blocks item 2).
-2. Week view (item 3).
-3. Error page, notifications, loading, amount display, calendar settings, mobile experience, favicon — when
+1. Week view (item 3).
+2. Error page, notifications, loading, amount display, calendar settings, mobile experience, favicon — when
    their turn comes.
