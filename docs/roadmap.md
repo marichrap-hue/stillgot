@@ -15,6 +15,10 @@ Every new feature goes through Spec Kit (see «How we work» in `CLAUDE.md`) and
   turns «Passed» once it is over (end time, else start time, else end of day), everywhere
   ([pull request #7](https://github.com/marichrap-hue/stillgot/pull/7)); released and checked on the
   live site the same day.
+- 2026-12-16 — 14. Calendar settings, required (`specs/005-rename-delete-calendar`): the settings cog
+  of a calendar renames it or deletes it with its sessions and share link; «All» has no cog
+  ([pull request #10](https://github.com/marichrap-hue/stillgot/pull/10)); released and checked on
+  the live site the same day. Extended settings stay in the backlog as item 20.
 
 ## In progress
 
@@ -29,16 +33,6 @@ numbers» popup.
 - Then: `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement` on a new
   branch `002-new-calendar-calculation` from `main` → `/speckit-converge` → pull request.
 - Builds on the tests (Vitest, Playwright) and translation files (EN / UK / DE) set up in item 4.
-
-### 14. Calendar settings, required: rename and delete — `specs/005-rename-delete-calendar`
-
-The settings cog of a calendar opens «Calendar settings» with two rows: rename the calendar, and
-delete it with its sessions and share link (two steps). «All» has no cog. «Delete account» in the
-Profile popover gets the same button. The extended settings are item 20 in the backlog.
-
-- Done: specify, plan (texts approved), tasks, analyze.
-- Then: `/speckit-implement` on a new branch `005-rename-delete-calendar` from `main` →
-  `/speckit-converge` → pull request → deploy (no database change).
 
 ## Next — agreed backlog
 

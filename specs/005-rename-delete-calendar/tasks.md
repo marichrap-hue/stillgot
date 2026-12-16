@@ -95,8 +95,8 @@ open and unchanged.
 - [X] T018 [P] Update docs/design-system.md: popovers list gets «Calendar settings»; Tooltip «Coming soon» marked «not used at the moment» (research R5)
 - [X] T019 [P] docs/roadmap.md: item 14 split already on 2026-12-16 (14 required — in progress; 20 extended — backlog), nothing more until release; CLAUDE.md code map: `src/CalendarSettings.tsx`, `src/MenuRow.tsx`, spec name `005` = «Rename and delete a calendar»
 - [X] T020 Run all checks from quickstart.md: type check, lint, `npm test`, `npm run test:e2e` (desktop and mobile), build. Note: «only own calendars» (spec FR-009) is guaranteed by the database rule «packs: own rows» (research R2) and cannot be shown with the mocked server; it is not re-tested here
-- [ ] T021 After the designer says so: commit, push, open the pull request into `main`
-- [ ] T022 After merge, with the designer: `npm run deploy`; on the live site rename a calendar and back; create a test calendar, share it, delete it, open its link → «This link no longer works.»; roadmap item 14 «Calendar settings, required» → «Done»
+- [X] T021 After the designer says so: commit, push, open the pull request into `main`
+- [X] T022 After merge, with the designer: `npm run deploy`; on the live site rename a calendar and back; create a test calendar, share it, delete it, open its link → «This link no longer works.»; roadmap item 14 «Calendar settings, required» → «Done»
 
 ---
 
