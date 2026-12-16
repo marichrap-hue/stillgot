@@ -36,23 +36,23 @@ Each item becomes its own spec. «Design» means Maryna draws it first.
 
 | # | Feature | Source | Design needed |
 |---|---|---|---|
-| 3 | Week view (the «Month» switcher) | designer's plan | yes — mockup or a proposal to approve |
-| 5 | Three languages EN / UK / DE; page language matches the interface | constitution VI, review note 8 | no |
-| 6 | Show amount and currency to the owner | review note 2 | yes |
 | 7 | «+ New» form opens empty after a calendar is created | review note 3 | no |
-| 8 | Loading indicator: standard first, own design later | review note 6 | later |
 | 9 | Notifications about success and failure of actions | review note 5 | yes |
-| 10 | Error page for a broken share link | review note 4 | yes |
+| 8 | Loading indicator: standard first, own design later | review note 6 | later |
 | 11 | Confirm before logging out | review note 7 | no |
+| 6 | Show amount and currency to the owner | review note 2 | yes |
+| 10 | Error page for a broken share link | review note 4 | yes |
 | 13 | A session with «To» but no «From» shows as «–11:00» | spec 001 clarifications (known defect) | no |
 | 15 | Improve the mobile experience. Decided 2026-12-16 (phone only, desktop stays): share and settings icons in their own row on the right, above the calendar name; «+ New» form — Amount, Sessions, Currency one under another; the day, Share and Profile popovers centred on a dimmed background | designer's plan, review of item 4 | yes — dimmed background first goes into the Figma «Design system» |
-| 16 | Own favicon | cleanup 2026-12-16 | yes |
-| 17 | Anonymous, cookieless visit counts (check Vercel free limits first) | constitution VII | no |
 | 18 | Close constitution gaps in existing code: tests, keyboard use, WCAG AA | constitution, «Existing Code and Backlog» | no |
+| 16 | Own favicon | cleanup 2026-12-16 | yes |
+| 3 | Week view (the «Month» switcher) | designer's plan | yes — mockup or a proposal to approve |
+| 5 | Three languages EN / UK / DE; page language matches the interface | constitution VI, review note 8 | no |
+| 17 | Anonymous, cookieless visit counts (check Vercel free limits first) | constitution VII | no |
 | 19 | Subscriptions with auto-renewal; totals per currency (distant future) | designer's plan | yes |
 | 20 | Calendar settings, extended: change amount, sessions, price per session, currency, payment date (the required part is item 14) | designer's plan, split 2026-12-16 | yes |
 
-Order after item 2 is not fixed: Maryna decides what goes next.
+Order set by Maryna on 2026-12-16: top to bottom, the next item is the first row.
 
 ## Optional, later
 
