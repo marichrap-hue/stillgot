@@ -8,6 +8,9 @@ Every new feature goes through Spec Kit (see «How we work» in `CLAUDE.md`) and
 
 - 2026-12-16 — Spec Kit adopted: constitution, spec «Product description», spec «Amount,
   sessions and price», roadmap ([pull request #1](https://github.com/marichrap-hue/stillgot/pull/1)).
+- 2026-12-16 — 4. Session and friendly errors (`specs/003-session-and-friendly-errors`): «session»
+  across the product and the database, friendly error texts, translation files, first tests
+  ([pull request #5](https://github.com/marichrap-hue/stillgot/pull/5)); released the same day.
 
 ## In progress
 
@@ -23,13 +26,14 @@ numbers» popup.
   branch `002-new-calendar-calculation` from `main` → `/speckit-converge` → pull request.
 - Builds on the tests (Vitest, Playwright) and translation files (EN / UK / DE) set up in item 4.
 
-### 4. Session and friendly errors — `specs/003-session-and-friendly-errors`
+### 12. Sessions pass automatically — `specs/004-sessions-pass-automatically`
 
-«Class» → «session» across the product (interface, code, database) and the designer's friendly error
-texts; texts of the feature in translation files (EN / UK / DE). First tests of the project.
+A planned session turns «Passed» once it is over: at its end time, else its start time, else at the
+end of its day — by the device clock, everywhere (calendar, «All», shared link). No database change.
 
-- Done: specify, clarify, plan, tasks, analyze; implementation on branch `003-session-and-friendly-errors`.
-- Then: pull request → database change in Supabase → `npm run deploy` (see the feature's quickstart).
+- Done: specify, plan, tasks, analyze.
+- Then: `/speckit-implement` on branch `004-sessions-pass-automatically` from `main` → pull request →
+  `npm run deploy`.
 
 ## Next — agreed backlog
 
@@ -45,7 +49,6 @@ Each item becomes its own spec. «Design» means Maryna draws it first.
 | 9 | Notifications about success and failure of actions | review note 5 | yes |
 | 10 | Error page for a broken share link | review note 4 | yes |
 | 11 | Confirm before logging out | review note 7 | no |
-| 12 | Planned sessions turn «Passed» once their date has passed | spec 001 clarifications (known defect) | no |
 | 13 | A session with «To» but no «From» shows as «–11:00» | spec 001 clarifications (known defect) | no |
 | 14 | Calendar settings (cog): rename, change amount / sessions / payment date, delete | designer's plan | yes |
 | 15 | Improve the mobile experience. Decided 2026-12-16 (phone only, desktop stays): share and settings icons in their own row on the right, above the calendar name; «+ New» form — Amount, Sessions, Currency one under another; the day, Share and Profile popovers centred on a dimmed background | designer's plan, review of item 4 | yes — dimmed background first goes into the Figma «Design system» |
