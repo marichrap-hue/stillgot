@@ -1,3 +1,4 @@
+import { sessionStatus } from './sessionState'
 import { supabase } from './supabase'
 
 // Дані користувача — з Supabase (таблиці packs і sessions, кожен бачить лише своє).
@@ -49,13 +50,16 @@ function toPack(r: PackRow): Pack {
     total: r.total,
     paidOn: r.paid_on,
     shareToken: r.share_token ?? null,
-    sessions: r.sessions.map((s) => ({
-      id: s.id,
-      date: s.date,
-      status: s.status,
-      startTime: s.start_time?.slice(0, 5) ?? null,
-      endTime: s.end_time?.slice(0, 5) ?? null,
-    })),
+    // Стан — за датою й часом на цю мить, а не той, що записали при плануванні.
+    sessions: r.sessions.map((s) => {
+      const session = {
+        id: s.id,
+        date: s.date,
+        startTime: s.start_time?.slice(0, 5) ?? null,
+        endTime: s.end_time?.slice(0, 5) ?? null,
+      }
+      return { ...session, status: sessionStatus(session, new Date()) }
+    }),
   }
 }
 
@@ -82,14 +86,14 @@ export function countSessions(pack: Pack) {
   return { done, planned, unscheduled: Math.max(pack.total - done - planned, 0) }
 }
 
-// Запланувати заняття пакета на кілька дат (одна — без повторення). Дата в минулому — заняття
-// вже пройшло (done), сьогодні й далі — заплановане (planned). Час необов'язковий.
+// Запланувати заняття пакета на кілька дат (одна — без повторення). Час необов'язковий.
+// Записаний стан інтерфейс не читає (див. toPack), але й він — за тим самим правилом.
 export async function scheduleSessions(packId: string, dates: string[], startTime: string | null, endTime: string | null) {
-  const today = todayKey()
+  const now = new Date()
   const rows = dates.map((date) => ({
     pack_id: packId,
     date,
-    status: (date < today ? 'done' : 'planned') as SessionStatus,
+    status: sessionStatus({ date, startTime, endTime }, now),
     start_time: startTime,
     end_time: endTime,
   }))
@@ -107,9 +111,4 @@ export async function updateSessionTime(id: string, startTime: string | null, en
 export async function cancelSession(id: string) {
   const { error } = await supabase.from('sessions').delete().eq('id', id)
   if (error) throw error
-}
-
-export function todayKey() {
-  const d = new Date()
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }

@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Session, User as AuthUser } from '@supabase/supabase-js'
 import {
   ChevronDown,
@@ -14,6 +14,7 @@ import { CurtainRow, type CurtainItem } from './Curtains'
 import { NewPackForm } from './NewPack'
 import { ProfileMenu } from './Profile'
 import { countSessions, loadPacks, loadSharedPack, type Pack, type SessionStatus } from './data'
+import { withStatusesAt } from './sessionState'
 import { friendlyError } from './errors'
 import { t } from './i18n'
 import { SchedulePanel } from './Schedule'
@@ -94,6 +95,7 @@ function Calendars({ defaultCurrency }: { defaultCurrency: string }) {
   useEffect(() => {
     reload()
   }, [])
+  useOnReturn(() => setPacks((p) => p && withStatusesAt(p, new Date())))
 
   if (loadError) return <p className="p-6 text-sm text-error">{loadError}</p>
   if (!packs) return null
@@ -128,6 +130,26 @@ function Calendars({ defaultCurrency }: { defaultCurrency: string }) {
   return <CurtainRow items={items} openId={currentId ?? fallbackId} onOpen={setOpenId} />
 }
 
+// Коли людина повертається на відкриту сторінку (вкладка знову видима або вікно в фокусі), стани
+// занять рахуються наново: заняття, що тим часом минули, стають «Passed» без запиту до сервера.
+function useOnReturn(onReturn: () => void) {
+  const latest = useRef(onReturn)
+  useEffect(() => {
+    latest.current = onReturn
+  })
+  useEffect(() => {
+    const handle = () => {
+      if (document.visibilityState === 'visible') latest.current()
+    }
+    document.addEventListener('visibilitychange', handle)
+    window.addEventListener('focus', handle)
+    return () => {
+      document.removeEventListener('visibilitychange', handle)
+      window.removeEventListener('focus', handle)
+    }
+  }, [])
+}
+
 // Календар за посиланням: та сама шторка, лише для перегляду — дні не клікаються,
 // немає профілю, налаштувань і «поділитися».
 function SharedView({ token }: { token: string }) {
@@ -139,6 +161,7 @@ function SharedView({ token }: { token: string }) {
       .then(setPack)
       .catch((e: unknown) => setError(friendlyError(e)))
   }, [token])
+  useOnReturn(() => setPack((p) => p && withStatusesAt([p], new Date())[0]))
 
   if (error) return <p className="p-6 text-sm text-error">{error}</p>
   if (pack === undefined) return null

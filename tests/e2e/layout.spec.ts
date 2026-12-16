@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { mockSupabase, openCurtain, pack, todayCell } from './mock-supabase'
+import { dayCell, mockSupabase, openCurtain, pack } from './mock-supabase'
 
 // Конституція IV: календар уміщається в екран без прокрутки, на комп'ютері й на телефоні.
 // Довгі тексти помилок (E12, E14) переносяться і не виходять за межі екрана.
@@ -26,14 +26,14 @@ async function insideScreen(page: Page, el: Locator) {
 test('the month calendar fits the screen with no scroll', async ({ page }) => {
   await mockSupabase(page, { signedIn: true, packs: [pack('Yoga', 10)] })
   await page.goto('/')
-  await expect(todayCell(page)).toBeVisible()
+  await expect(dayCell(page)).toBeVisible()
   await noPageScroll(page)
 })
 
 test('E14 in the day popover wraps inside the screen; the calendar still has no scroll', async ({ page }) => {
   await mockSupabase(page, { signedIn: true, packs: [pack('Yoga', 10)] })
   await page.goto('/')
-  await todayCell(page).click()
+  await dayCell(page).click()
   const times = page.locator('input[type="time"]')
   await times.nth(0).fill('18:00')
   await times.nth(1).fill('17:00')

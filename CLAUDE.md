@@ -33,7 +33,8 @@ The project follows spec-driven development with GitHub Spec Kit (installed 2026
 - Rules: `.specify/memory/constitution.md` — every spec, plan and change is checked against it.
 - Each feature is a folder `specs/<NNN>-<name>/` with `spec.md`, later `plan.md` and `tasks.md`.
   Call specs by their name, not by number (she finds numbers meaningless):
-  `001` = «Product description», `002` = «Amount, sessions and price».
+  `001` = «Product description», `002` = «Amount, sessions and price», `003` = «Session and friendly
+  errors», `004` = «Sessions pass automatically».
 - Flow per feature: `/speckit-specify` → `/speckit-clarify` → (design in Figma if needed) →
   `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement` → `/speckit-converge`.
   Maryna types the commands herself in a session opened in this folder; explain each step to her.
@@ -105,6 +106,7 @@ npm run deploy                       # build locally and upload to Vercel (after
 | `src/Share.tsx` | share a calendar view-only by link |
 | `src/Profile.tsx` | profile popover: email, password, default currency, delete account |
 | `src/data.ts` | types and Supabase reads/writes |
+| `src/sessionState.ts` | whether a session is passed or planned, from its date and time |
 | `src/errors.ts` | friendly errors: `friendlyError` (generic text, details to the console), `toFormError` (log in / sign up) |
 | `src/i18n.ts`, `src/locales/` | `t(key)` and the texts in English, Ukrainian, German |
 | `src/currencies.ts` | currency list |
@@ -124,6 +126,8 @@ npm run deploy                       # build locally and upload to Vercel (after
 - Price per session: today it is never changed automatically; the new rules in spec
   «Amount, sessions and price» replace this once implemented.
 - Scheduling: one session at a time, no repeats; several per day allowed; no more than paid.
+- A session is «Passed» once it is over (end time, else start time, else end of its day), «Planned»
+  before that — by the device clock, worked out when shown (`src/sessionState.ts`), not stored.
 
 ## Next
 
