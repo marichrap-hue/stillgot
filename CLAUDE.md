@@ -9,7 +9,7 @@ keep code, docs and git history clean.
 
 1. Read, in this order: `.specify/memory/constitution.md` (rules) → `docs/roadmap.md` (status and
    what's next) → `docs/design-system.md` → the spec of the feature you work on (`specs/<NNN>-…/`).
-2. Check the branch: `git status -sb`. Work in progress lives on `spec-kit` until it is merged.
+2. Check the branch: `git status -sb`. `main` holds everything merged; each new feature gets its own branch.
 3. Ask Maryna what she wants to do next; don't start a backlog item on your own.
 
 ## How to work with Maryna
