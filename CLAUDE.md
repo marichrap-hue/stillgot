@@ -115,7 +115,6 @@ npm run deploy                       # build locally and upload to Vercel (after
 - Price per class: today it is never changed automatically; the new rules in spec
   «Amount, sessions and price» replace this once implemented.
 - Scheduling: one session at a time, no repeats; several per day allowed; no more than paid.
-- No reminders and no separate coach role (decided 2026-12-16).
 
 ## Next
 

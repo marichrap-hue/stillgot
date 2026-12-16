@@ -51,12 +51,6 @@ Each item becomes its own spec. «Design» means Maryna draws it first.
 
 Order after item 2 is not fixed: Maryna decides what goes next.
 
-## Not planned
-
-- Reminders («N sessions left»): removed on 2026-12-16 — the product shows facts only.
-- Separate client and coach roles: everyone creates calendars; a coach names them after clients.
-- Paid plans or a custom domain.
-
 ## Optional, later
 
 - Move Vercel to the GitHub account `marichrap-hue`, so a push to `main` deploys by itself.
