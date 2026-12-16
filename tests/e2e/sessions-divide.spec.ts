@@ -10,7 +10,8 @@ const price = (page: Page) => form(page).getByLabel('Price per session', { exact
 const sessions = (page: Page) => form(page).getByLabel('Sessions', { exact: true })
 const dialog = (page: Page) => page.getByRole('dialog', { name: "Sessions don't divide evenly" })
 // Поля вікна за порядком: з помилкою текст помилки входить у підпис, тож шукаємо не за підписом.
-const INPUTS = ['Amount', 'Price per session', 'Sessions']
+// Порядок як у формі «+ New»: ціна, сума, заняття.
+const INPUTS = ['Price per session', 'Amount', 'Sessions']
 const inDialog = (page: Page, label: string) => dialog(page).locator('input[inputmode]').nth(INPUTS.indexOf(label))
 const keepAmount = (page: Page) => dialog(page).getByRole('radio', { name: /^Keep amount/ })
 const keepPrice = (page: Page) => dialog(page).getByRole('radio', { name: /^Keep price/ })
@@ -112,8 +113,13 @@ test.describe('the dialog (US3)', () => {
     await expect(dialog(page)).toContainText(
       "Sadly, maths isn't on your side: 750 ÷ 80 = 9.375 sessions. We rounded to 9. Keep it, or enter your own?",
     )
-    await expect(inDialog(page, 'Amount')).toHaveValue('750')
+    // Порядок полів як у формі: ціна, сума, заняття.
+    const labels = dialog(page).locator('label')
+    await expect(labels.nth(0)).toContainText('Price per session')
+    await expect(labels.nth(1)).toContainText('Amount')
+    await expect(labels.nth(2)).toContainText('Sessions')
     await expect(inDialog(page, 'Price per session')).toHaveValue('80')
+    await expect(inDialog(page, 'Amount')).toHaveValue('750')
     await expect(inDialog(page, 'Sessions')).toHaveValue('9')
     await expect(keepAmount(page)).toBeChecked()
     await expect(dialog(page)).toContainText('price becomes 83.33')
@@ -203,7 +209,7 @@ test.describe('the dialog (US3)', () => {
 test.describe('keyboard and screen reader (US4)', () => {
   test('focus moves in, the question describes the dialog', async ({ page }) => {
     await openDialog(page)
-    await expect(inDialog(page, 'Amount')).toBeFocused()
+    await expect(inDialog(page, 'Price per session')).toBeFocused()
     await expect(dialog(page)).toHaveAccessibleDescription(/Sadly, maths isn't on your side/)
   })
 
