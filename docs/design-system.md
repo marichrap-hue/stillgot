@@ -67,8 +67,12 @@ Logout, User, Eye, EyeOff.
 | Curtain | Vertical / Horizontal × Grey / White | collapsed calendar: 56px strip with the name; vertical on desktop, horizontal on phone |
 | Popover | — | white, 1px black border; header row: title + Close; body under a black line |
 | Tooltip | — | «Coming soon» under a button whose feature isn't built yet. Not used at the moment: its only button, the settings cog, now opens «Calendar settings» |
+| Dialog | — | a popover centred over the page, on a Scrim; header row: title + Close; body under a black line. 448px wide, on the phone the screen width minus 48px. Focus stays inside; Esc closes |
+| Scrim | — | `ink` at 25% over the whole page while a Dialog is open; the page behind cannot be used |
+| Option | Selected, Default, No result, Focus | one row of a single choice (look B, no marker): label (Small) and result (Input) in a 1px black frame, rows share the frame. Selected — black with white text; Default — white; No result — `passed` fill, `muted` text; Focus — 1px black outline 2px around the row |
 
 Popovers in the app: Schedule session (on a day), Share for viewing, Profile, Calendar settings.
+Dialogs: Sessions don't divide evenly (over the «+ New» form, spec «Amount, sessions and price»).
 Profile and Calendar settings share the same rows (label, chevron, one open at a time); the first
 step of a delete (account or calendar) is a Button, the final one a red bar, with «Cancel» under it.
 

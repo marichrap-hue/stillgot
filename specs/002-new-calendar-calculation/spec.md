@@ -4,14 +4,14 @@
 
 **Created**: 2026-12-16
 
-**Status**: Draft
+**Status**: Ready for implementation
 
 **Input**: User description: "New calendar form: new rules linking Amount, Sessions and Price per
 session. 1. When any two of the three fields are filled, the third is calculated automatically.
 2. Changing Sessions recalculates Price per session; Amount stays. 3. Changing Price per session
 recalculates Sessions; Amount stays. 4. Price per session may be fractional, shown with up to two
 decimals (750 / 7 = 107.14), no popup. 5. Sessions must always be a whole number. If the calculation
-gives a fraction, a popup «Check the numbers» opens … one primary button Apply; a close icon.
+gives a fraction, a popup «Sessions don't divide evenly» opens … one primary button Apply; a close icon.
 Closing keeps only the field the user filled first and clears the other two. This replaces the
 current rules. Follow the constitution: design system components only, translations, keyboard and
 WCAG AA, tests."
@@ -63,14 +63,14 @@ stays, and the other number follows.
 3. **Given** Amount 750, Sessions 10, Price 75, **When** Amount is changed to 900, **Then** Price
    per session stays 75 and Sessions becomes 12.
 4. **Given** Amount 750, Sessions 10, Price 75, **When** Amount is changed to 800, **Then** the
-   «Check the numbers» popup opens (800 / 75 = 10.667 sessions).
+   «Sessions don't divide evenly» popup opens (800 / 75 = 10.667 sessions).
 
 ---
 
-### User Story 3 — «Check the numbers» when sessions would not be whole (Priority: P1)
+### User Story 3 — «Sessions don't divide evenly» when sessions would not be whole (Priority: P1)
 
 The calculation would give a fractional number of sessions (750 / 80 = 9.375). Instead of saving a
-wrong number, a popup «Check the numbers» shows the exact result, offers the nearest whole number of
+wrong number, a popup «Sessions don't divide evenly» shows the exact result, offers the nearest whole number of
 sessions and lets the person choose what to keep: the amount or the price.
 
 **Why this priority**: Sessions must always be a whole number; without this the form can't be
@@ -81,9 +81,9 @@ then close it with the close icon.
 
 **Acceptance Scenarios**:
 
-1. **Given** Amount 750, **When** Price per session 80 is entered, **Then** the popup «Check the
-   numbers» opens with the question «750 / 80 = 9.375 sessions — not a whole number. Is everything
-   entered correctly?», inputs Amount 750, Price per session 80, Sessions 9, and two options: «Keep
+1. **Given** Amount 750, **When** Price per session 80 is entered, **Then** the popup «Sessions don't
+   divide evenly» opens with the question «Sadly, maths isn't on your side: 750 ÷ 80 = 9.375
+   sessions. We rounded to 9. Keep it, or enter your own?», inputs Amount 750, Price per session 80, Sessions 9, and two options: «Keep
    amount 750 — price becomes 83.33» and «Keep price 80 — amount becomes 720».
 2. **Given** the popup, **When** Sessions is changed to 10, **Then** the options read «Keep amount
    750 — price becomes 75» and «Keep price 80 — amount becomes 800».
@@ -146,7 +146,8 @@ close the popup.
 ### Functional Requirements
 
 - **FR-001**: When exactly two of Amount, Sessions and Price per session hold a valid number, the form
-  MUST calculate the third: Amount = Sessions × Price; Price = Amount ÷ Sessions; Sessions = Amount ÷
+  MUST calculate the third when the person leaves the field they typed in (Tab, click elsewhere, or
+  pressing «Create calendar»), never while they are still typing: Amount = Sessions × Price; Price = Amount ÷ Sessions; Sessions = Amount ÷
   Price.
 - **FR-002**: When all three are filled and the person changes Sessions, the form MUST recalculate
   Price per session and keep Amount.
@@ -157,11 +158,11 @@ close the popup.
 - **FR-005**: Price per session MAY be fractional; it MUST be shown with at most two decimals, without
   trailing zeros (107.14, 62.5, 75), and MUST NOT open the popup.
 - **FR-006**: Sessions MUST always be a whole number. When a calculation gives a fractional number of
-  sessions, the form MUST NOT put the fraction into Sessions and MUST open the «Check the numbers»
+  sessions, the form MUST NOT put the fraction into Sessions and MUST open the «Sessions don't divide evenly»
   popup. The popup opens when the person leaves the field they changed (Tab, click elsewhere), never
   while they are still typing.
 - **FR-007**: The popup MUST show the question with the exact result to as many decimals as needed
-  (up to 3), e.g. «750 / 80 = 9.375 sessions — not a whole number. Is everything entered correctly?».
+  (up to 3) and the rounded number, worded as in the texts table below.
 - **FR-008**: The popup MUST show editable inputs Amount, Price per session and Sessions, prefilled
   with the entered values and Sessions rounded to the nearest whole number (half up, at least 1).
 - **FR-009**: The popup MUST offer two options, «Keep amount <A> — price becomes <A ÷ C>» and «Keep
@@ -182,17 +183,25 @@ close the popup.
 - **FR-016**: Everything else in the New calendar form MUST stay as in the baseline (Name, Currency,
   Paid on, other validation messages, saving).
 
-### New interface texts (English; Ukrainian and German to be approved by the designer)
+### New interface texts (approved by the designer 2026-12-16)
 
-| Where | Text |
-|---|---|
-| Popup title | Check the numbers |
-| Question | Sadly, maths isn't on your side: <A> ÷ <P> = <result> sessions. We rounded to <N>. Keep it, or enter your own? (UK: На жаль, математика не на вашому боці: <A> ÷ <P> = <result> занять. Ми округлили до <N>. Залишити так чи у вас свій варіант?) |
-| Inputs | Amount · Price per session · Sessions |
-| Option 1 | Keep amount <A> — price becomes <A ÷ C> |
-| Option 2 | Keep price <P> — amount becomes <C × P> |
-| Button | Apply |
-| Close icon label | Close |
+English is from the designer's review. `{…}` are numbers filled in by the form. The option text
+«Keep amount <A> — price becomes <A ÷ C>» shows on two lines: label and result.
+
+| Key | English | Ukrainian | German |
+|---|---|---|---|
+| Amount label | Amount | Сума | Betrag |
+| Popup title | Sessions don't divide evenly | Заняття не ділиться націло | Einheiten gehen nicht auf |
+| Question | Sadly, maths isn't on your side: {amount} ÷ {price} = {exact} sessions. We rounded to {sessions}. Keep it, or enter your own? | На жаль, математика не на твоєму боці: {amount} ÷ {price} = {exact} занять. Ми округлили до {sessions}. Залишити так чи в тебе свій варіант? | Leider ist die Mathematik nicht auf deiner Seite: {amount} ÷ {price} = {exact} Einheiten. Wir haben auf {sessions} gerundet. So lassen oder eigene Zahl eingeben? |
+| Option 1 label | Keep amount {amount} | Залиш суму {amount} | Betrag {amount} behalten |
+| Option 1 result | price becomes {price} | ціна стане {price} | Preis wird {price} |
+| Option 2 label | Keep price {price} | Залиш ціну {price} | Preis {price} behalten |
+| Option 2 result | amount becomes {amount} | сума стане {amount} | Betrag wird {amount} |
+| Button | Apply | Застосувати | Übernehmen |
+| Close icon label | Close | Закрити | Schließen |
+
+Input labels in the popup reuse «Price per session» and «Sessions» (spec «Session and friendly
+errors»); errors under the popup inputs reuse E10, E11, E12. A missing result shows «—».
 
 ### Key Entities
 
@@ -207,7 +216,7 @@ close the popup.
   any extra action.
 - **SC-002**: It is impossible to create a calendar with a fractional number of sessions (0 such
   calendars).
-- **SC-003**: A person can resolve «Check the numbers» in under 20 seconds with one choice and one
+- **SC-003**: A person can resolve «Sessions don't divide evenly» in under 20 seconds with one choice and one
   press of Apply.
 - **SC-004**: The whole flow, including the popup, can be completed with the keyboard only, and
   every text and control meets WCAG 2.2 AA contrast.
@@ -224,13 +233,13 @@ close the popup.
 
 ## Dependencies
 
-- **Design system** (principle II): a dialog/popup over the form and a single-choice option
-  (radio) are not in the design system yet. The designer adds them to the Figma file «Design system»
-  and `docs/design-system.md` before implementation.
-- **Translations** (principle VI): there are no translation files yet. This feature needs them at
-  least for its own new texts, in English, Ukrainian and German.
-- **Tests** (principle IX): there is no test setup yet; this feature brings the first logic and
-  screen tests.
+- **Design system** (principle II): the Dialog over a Scrim and the single-choice Option (look B)
+  were added to the Figma file «Design system» on 2026-12-16 (plugin «Stillgot Kit — Dialogs»);
+  `docs/design-system.md` describes them.
+- **Translations** (principle VI): the translation files exist since spec «Session and friendly
+  errors»; this feature adds its texts in English, Ukrainian and German.
+- **Tests** (principle IX): Vitest and Playwright exist since spec «Session and friendly errors»;
+  this feature adds its own logic and screen tests.
 - **CLAUDE.md** has the design decision «Price per session is never changed automatically; if it
   wasn't typed, it follows amount ÷ sessions». FR-002 replaces it; CLAUDE.md is updated together with
   this change.
@@ -240,9 +249,12 @@ close the popup.
 ### Session 2026-12-16
 
 - Q: When all three are filled and Amount changes, which number follows? → A: Price per session
-  stays; Sessions is recalculated (may open «Check the numbers»).
-- Q: When does «Check the numbers» open? → A: When the person leaves the field they changed.
+  stays; Sessions is recalculated (may open «Sessions don't divide evenly»).
+- Q: When does «Sessions don't divide evenly» open? → A: When the person leaves the field they changed.
 - Q: Which option is selected when the popup opens? → A: «Keep amount».
+- Q: When is the third number calculated? → A: When the person leaves the field (Tab, click
+  elsewhere); pressing «Create calendar» counts as leaving it. Nothing changes while typing
+  (research R2).
 - The designer approved the edge cases proposed in this spec: matching numbers in the popup (no
   choice shown), invalid popup input (error under it, Apply disabled), rounding to at least 1
   session, clearing a field clears the calculated one, a fraction typed directly into Sessions shows
@@ -256,4 +268,14 @@ close the popup.
   half a session won't count 🙂».
 - The paid unit is called **session** across the product (see 001, Designer review, and spec
   «Session and friendly errors»); texts of this feature use this word.
+- Look of the single choice in the popup (designer, 2026-12-16, from a draft): no round or square
+  marker. The two options are rows in one 1px black frame; the chosen row is black with white text
+  (like a planned day), the other white. No result (an input has an error): both rows `passed` fill,
+  `muted` text. Keyboard focus: 1px black outline around the row. The designer adds it and the popup
+  to the Figma «Design system» before planning. Done 2026-12-16: Option (look B), Scrim and the
+  dialog are in the Figma «Design system» (plugin «Stillgot Kit — Dialogs»).
+- The popup title is «Sessions don't divide evenly» (UK «Заняття не ділиться націло», DE «Einheiten
+  gehen nicht auf»), replacing «Check the numbers»: it says why the popup opened.
+- Ukrainian texts of the popup address the person with «ти» («Залиш суму…», «в тебе свій
+  варіант?»), like the German «du». The designer approved the UK and DE texts in the table above.
 
