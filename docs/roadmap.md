@@ -30,6 +30,16 @@ numbers» popup.
   branch `002-new-calendar-calculation` from `main` → `/speckit-converge` → pull request.
 - Builds on the tests (Vitest, Playwright) and translation files (EN / UK / DE) set up in item 4.
 
+### 14. Calendar settings, required: rename and delete — `specs/005-rename-delete-calendar`
+
+The settings cog of a calendar opens «Calendar settings» with two rows: rename the calendar, and
+delete it with its sessions and share link (two steps). «All» has no cog. «Delete account» in the
+Profile popover gets the same button. The extended settings are item 20 in the backlog.
+
+- Done: specify, plan (texts approved), tasks, analyze.
+- Then: `/speckit-implement` on a new branch `005-rename-delete-calendar` from `main` →
+  `/speckit-converge` → pull request → deploy (no database change).
+
 ## Next — agreed backlog
 
 Each item becomes its own spec. «Design» means Maryna draws it first.
@@ -45,12 +55,12 @@ Each item becomes its own spec. «Design» means Maryna draws it first.
 | 10 | Error page for a broken share link | review note 4 | yes |
 | 11 | Confirm before logging out | review note 7 | no |
 | 13 | A session with «To» but no «From» shows as «–11:00» | spec 001 clarifications (known defect) | no |
-| 14 | Calendar settings (cog): rename, change amount / sessions / payment date, delete | designer's plan | yes |
 | 15 | Improve the mobile experience. Decided 2026-12-16 (phone only, desktop stays): share and settings icons in their own row on the right, above the calendar name; «+ New» form — Amount, Sessions, Currency one under another; the day, Share and Profile popovers centred on a dimmed background | designer's plan, review of item 4 | yes — dimmed background first goes into the Figma «Design system» |
 | 16 | Own favicon | cleanup 2026-12-16 | yes |
 | 17 | Anonymous, cookieless visit counts (check Vercel free limits first) | constitution VII | no |
 | 18 | Close constitution gaps in existing code: tests, keyboard use, WCAG AA | constitution, «Existing Code and Backlog» | no |
 | 19 | Subscriptions with auto-renewal; totals per currency (distant future) | designer's plan | yes |
+| 20 | Calendar settings, extended: change amount, sessions, price per session, currency, payment date (the required part is item 14) | designer's plan, split 2026-12-16 | yes |
 
 Order after item 2 is not fixed: Maryna decides what goes next.
 
