@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test'
-import { mockSupabase, pack, today } from './mock-supabase'
+import { DAY, mockSupabase, pack } from './mock-supabase'
 
 // Календар за посиланням читає список із ключа `sessions` (contracts/get-shared-pack.md).
 
 test('a shared calendar shows its passed and planned sessions', async ({ page }) => {
   const shared = pack('Yoga', 10, [
-    { date: today(), status: 'planned', start_time: '18:00:00', end_time: null },
-    { date: today(), status: 'done', start_time: '09:00:00', end_time: null },
+    { date: DAY, status: 'planned', start_time: '18:00:00', end_time: null },
+    { date: DAY, status: 'done', start_time: '09:00:00', end_time: null },
   ])
   await mockSupabase(page, { shared })
   await page.goto('/?view=11111111-1111-4111-8111-111111111111')

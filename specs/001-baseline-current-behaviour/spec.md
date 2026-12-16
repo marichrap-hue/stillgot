@@ -215,11 +215,11 @@ log out, share or settings.
 
 ### Edge Cases
 
-- **Planned class whose date has passed**: today the class keeps its «Planned» state (black day,
-  counted as Planned) forever; only classes scheduled on a past date are saved as «Passed».
-  **Known defect** (designer, 2026-12-16): a planned class MUST become «Passed» automatically once
-  its date has passed. To be fixed in a separate spec.
-- **Today**: a class scheduled for today is «Planned», not «Passed».
+- **Planned class whose date has passed**: ~~the class kept its «Planned» state forever~~ Fixed by
+  spec «Sessions pass automatically» (`specs/004-sessions-pass-automatically`): a class is «Passed»
+  once it is over — at its end time, else its start time, else at the end of its day — by the
+  device clock, everywhere.
+- **Today**: a class today is «Planned» until it is over (see the line above), then «Passed».
 - **Day with both passed and planned classes**: the whole day is black (planned look).
 - **Time is optional** (designer, 2026-12-16): the person can enter a time or skip it and save the
   class without time.
@@ -361,7 +361,7 @@ the data arrives (there is no loading indicator anywhere).
   - Scheduling is limited to paid classes: a calendar is offered only while its Not scheduled > 0.
   - One class per press; no repeats. Several classes on one day are allowed, also from the same
     calendar.
-  - A class on a date before today is saved as passed; today or later — as planned.
+  - A class is «Passed» once it is over, «Planned» before that (spec «Sessions pass automatically»).
   - Time is optional; end must be after start when both are set.
   - «Cancel» deletes the class (it is not kept as «cancelled»); its paid class becomes free again.
   - After scheduling, the popover closes; after edit or cancel it stays open.
@@ -435,8 +435,9 @@ Classes
   and summed in «All».
 - **FR-010**: The product MUST let a person schedule one class at a time on any date, only into a
   calendar with Not scheduled > 0, with optional start and end time (end after start).
-- **FR-011**: A class scheduled on a date before today MUST be saved as Passed; on today or later as
-  Planned. Today nothing changes the state afterwards (known defect, see Edge Cases).
+- **FR-011**: A class MUST be shown as Passed once it is over (end time, else start time, else end of
+  its day), and as Planned before that; the state follows the date and time, also after edits
+  (spec «Sessions pass automatically»).
 - **FR-012**: The product MUST let a person change the time of a class or cancel (delete) it, with a
   confirmation step for cancel.
 - **FR-013**: The month grid MUST always fit the screen without scrolling and show day looks as in S7.
@@ -538,7 +539,7 @@ Errors
 | Owner | Yes (automatic) | Deleted with the account |
 | Calendar | Yes | Deleted with its calendar |
 | Date | Yes | Any date |
-| State | Yes | Passed or Planned; set once when scheduled |
+| State | Yes | Passed or Planned; worked out from date and time by the device clock (spec «Sessions pass automatically») |
 | Start time | No | Hours and minutes |
 | End time | No | Must be after start time when both are set |
 | Created at | Yes (automatic) | |

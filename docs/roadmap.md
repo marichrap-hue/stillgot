@@ -31,7 +31,7 @@ numbers» popup.
 A planned session turns «Passed» once it is over: at its end time, else its start time, else at the
 end of its day — by the device clock, everywhere (calendar, «All», shared link). No database change.
 
-- Done: specify, plan, tasks, analyze.
+- Done: specify, plan, tasks, analyze; implementation on branch `004-sessions-pass-automatically`.
 - Then: `/speckit-implement` on branch `004-sessions-pass-automatically` from `main` → pull request →
   `npm run deploy`.
 

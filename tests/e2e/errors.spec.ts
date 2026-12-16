@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { mockSupabase, openCurtain, pack, todayCell } from './mock-supabase'
+import { dayCell, mockSupabase, openCurtain, pack } from './mock-supabase'
 
 // User story 2: дружні помилки на своїх місцях; помилки сервера — один текст, без технічного
 // (spec FR-003 – FR-007).
@@ -94,7 +94,7 @@ test.describe('Schedule popover', () => {
   test('E14: To before From → Benjamin Button, button disabled', async ({ page }) => {
     await mockSupabase(page, { signedIn: true, packs: [pack('Yoga', 10)] })
     await page.goto('/')
-    await todayCell(page).click()
+    await dayCell(page).click()
     const times = page.locator('input[type="time"]')
     await times.nth(0).fill('18:00')
     await times.nth(1).fill('17:00')
@@ -108,7 +108,7 @@ test.describe('Schedule popover', () => {
     const { fail } = await mockSupabase(page, { signedIn: true, packs: [pack('Yoga', 10)] })
     await fail('/rest/v1/sessions', 500, { message: 'internal error' }, 'POST')
     await page.goto('/')
-    await todayCell(page).click()
+    await dayCell(page).click()
     await page.getByRole('button', { name: 'Schedule session' }).click()
     await expect(page.getByText(GENERIC)).toBeVisible()
     await expect(page.getByText('internal error')).toHaveCount(0)

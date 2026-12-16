@@ -6,7 +6,7 @@
   `src/sessionState.ts`. The moment a session is over is `date + endTime`, else `date + startTime`,
   else the start of the next day (00:00). `now` at or after that moment → `'done'` (shown
   «Passed»), before → `'planned'`. `now` is a device `Date`; dates and times are compared as local
-  time, the same way `todayKey()` already works.
+  time, the same way the date of a new session was checked before (`todayKey()`, now removed as unused).
 - **Rationale**: one place for the rule (spec FR-004 «everywhere»), easy to test with any clock,
   no server involved.
 - **Alternatives considered**: deciding in every component (would drift apart); a database view or
