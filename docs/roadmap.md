@@ -29,7 +29,7 @@ Each item becomes its own spec. «Design» means Maryna draws it first.
 
 | # | Feature | Source | Design needed |
 |---|---|---|---|
-| 3 | Week view (the «Month» switcher) | agreed earlier | yes — mockup or a proposal to approve |
+| 3 | Week view (the «Month» switcher) | designer's plan | yes — mockup or a proposal to approve |
 | 4 | «Class» → «session» across the product; new friendly error texts | designer review 2026-12-16 (spec 001) | no |
 | 5 | Three languages EN / UK / DE; page language matches the interface | constitution VI, review note 8 | no |
 | 6 | Show amount and currency to the owner | review note 2 | yes |
@@ -40,12 +40,12 @@ Each item becomes its own spec. «Design» means Maryna draws it first.
 | 11 | Confirm before logging out | review note 7 | no |
 | 12 | Planned sessions turn «Passed» once their date has passed | spec 001 clarifications (known defect) | no |
 | 13 | A session with «To» but no «From» shows as «–11:00» | spec 001 clarifications (known defect) | no |
-| 14 | Calendar settings (cog): rename, change amount / sessions / payment date, delete | agreed earlier | yes |
-| 15 | Subscriptions with auto-renewal; totals per currency | agreed earlier | yes |
-| 16 | Mobile design | agreed earlier | yes — from her mockup |
-| 17 | Own favicon | cleanup 2026-12-16 | yes |
-| 18 | Anonymous, cookieless visit counts (check Vercel free limits first) | constitution VII | no |
-| 19 | Close constitution gaps in existing code: tests, keyboard use, WCAG AA | constitution, «Existing Code and Backlog» | no |
+| 14 | Calendar settings (cog): rename, change amount / sessions / payment date, delete | designer's plan | yes |
+| 15 | Improve the mobile experience | designer's plan | yes |
+| 16 | Own favicon | cleanup 2026-12-16 | yes |
+| 17 | Anonymous, cookieless visit counts (check Vercel free limits first) | constitution VII | no |
+| 18 | Close constitution gaps in existing code: tests, keyboard use, WCAG AA | constitution, «Existing Code and Backlog» | no |
+| 19 | Subscriptions with auto-renewal; totals per currency (distant future) | designer's plan | yes |
 
 Order after item 2 is not fixed: Maryna decides what goes next.
 
@@ -57,5 +57,5 @@ Order after item 2 is not fixed: Maryna decides what goes next.
 
 1. Dialog over the form and radio option — Figma «Design system» (blocks item 2).
 2. Week view (item 3).
-3. Error page, notifications, loading, amount display, calendar settings, mobile, favicon — when
+3. Error page, notifications, loading, amount display, calendar settings, mobile experience, favicon — when
    their turn comes.
