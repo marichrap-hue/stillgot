@@ -1,17 +1,46 @@
 # Stillgot — notes for Claude
 
-Personal web app by Maryna Petrenko (UI/UX designer): a tracker for prepaid class packs —
-how many classes are paid, passed, planned and left, and when to buy the next pack.
-The design is hers. Code is written with Claude.
+Personal web app by Maryna Petrenko (UI/UX designer): a tracker for prepaid sessions —
+how many are used, planned and left, so it is visible when the paid ones run out.
+The design is hers. Code is written with Claude. It is also her portfolio piece for recruiters:
+keep code, docs and git history clean.
+
+## Start here (new session or new Claude account)
+
+1. Read, in this order: `.specify/memory/constitution.md` (rules) → `docs/roadmap.md` (status and
+   what's next) → `docs/design-system.md` → the spec of the feature you work on (`specs/<NNN>-…/`).
+2. Check the branch: `git status -sb`. Work in progress lives on `spec-kit` until it is merged.
+3. Ask Maryna what she wants to do next; don't start a backlog item on your own.
 
 ## How to work with Maryna
 
 - Answer in **Ukrainian**, in numbered points, in UX words rather than code words.
+- Every question must stand on its own: where in the product, how it works now, the options, an
+  example. Never ask «так?» about a fragment of an earlier message.
+- She is not a developer: tell her exactly what to click or paste, one step at a time.
+- Never state something about the project you haven't checked; say «не перевіряв» instead.
 - Take her words literally. Don't add, move or "improve" what she didn't ask for; if unclear — ask.
 - Design decisions below are hers: don't change them without asking.
 - Commit / push / deploy only when she says so.
 - This is a **personal** project: nothing from her work (Zentax, D2) and never her work email.
   Everything must stay **free**: no paid plans, no custom domain.
+- Secrets (passwords, app passwords, API keys) she enters herself; never type them for her.
+
+## How we work: Spec Kit
+
+The project follows spec-driven development with GitHub Spec Kit (installed 2026-12-16, v1.5.1).
+
+- Rules: `.specify/memory/constitution.md` — every spec, plan and change is checked against it.
+- Each feature is a folder `specs/<NNN>-<name>/` with `spec.md`, later `plan.md` and `tasks.md`.
+  Call specs by their name, not by number (she finds numbers meaningless):
+  `001` = «Product description», `002` = «Amount, sessions and price».
+- Flow per feature: `/speckit-specify` → `/speckit-clarify` → (design in Figma if needed) →
+  `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement` → `/speckit-converge`.
+  Maryna types the commands herself in a session opened in this folder; explain each step to her.
+- Branches: documents on `spec-kit`; code of each feature on its own branch from `main`
+  (`<NNN>-<name>`), merged through a pull request.
+- Setting up Spec Kit on a new computer: `brew install uv`, then `uv tool install specify-cli`.
+  The commands themselves are already in the repo (`.claude/skills/speckit-*`).
 
 ## Stack
 
@@ -20,7 +49,7 @@ The design is hers. Code is written with Claude.
 - Supabase: email + password auth, Postgres tables `packs` and `lessons` with row-level security
   (everyone sees only their own rows), RPC `delete_my_account()` and `get_shared_pack(token)`
 - Hosting: Vercel (Hobby). Node 24 (`engines` in `package.json`)
-- Lint: oxlint. No test runner.
+- Lint: oxlint. No tests yet: the first ones (Vitest, Playwright) come with «Amount, sessions and price».
 
 ## Where things live
 
@@ -31,8 +60,17 @@ The design is hers. Code is written with Claude.
 | Database and auth | Supabase project `zwpcsbnzleygcobvobvq` (account `petrenkomarryna-del`) |
 | Auth emails | Sent from `stillgotcheck@gmail.com` via Gmail SMTP (Supabase → Authentication → SMTP) |
 | Supabase keys | `.env.local` (not in git), template `.env.example` |
-| Design system | `docs/design-system.md`; in Figma — file «Design system» (variables + components) |
-| Figma kit plugin | `figma-plugin/` (local, not in git until the kit is finished) |
+| Rules, plan, specs | `.specify/memory/constitution.md`, `docs/roadmap.md`, `specs/` |
+| Design system | `docs/design-system.md`; in Figma — file «Design system» in Drafts of marichrap@gmail.com (variables + components) |
+| Figma kit plugin | `figma-plugin/` — only on Maryna's Mac, not in git until the kit is finished |
+
+## Set up on a new computer
+
+1. Node 24 (`nvm install 24`), then `npm install`.
+2. `cp .env.example .env.local` and fill in the Supabase URL and publishable key
+   (Supabase → Project Settings → API). Never the secret / service-role key.
+3. `git config user.email petrenkomarryna@gmail.com` (see the deploy note below).
+4. Deploying needs the Vercel CLI logged in to `petrenkomarryna-del` (`npx vercel login`, she logs in).
 
 ## Commands
 
@@ -71,15 +109,13 @@ npm run deploy                       # build locally and upload to Vercel (after
   then calendars by payment date, alternating grey / white starting with grey.
 - Switching curtains: old content slides out, new slides in — no jumps, no blank screen.
 - Calendar fits the screen with no scroll. Passed day — warm grey fill; planned — black with white text.
-- Errors — red, under their own field.
-- Price per class is never changed automatically; if it wasn't typed, it follows amount ÷ classes.
-- Scheduling: one class at a time, no repeats; several classes per day allowed.
+- Texts are friendly, with humour (see «Voice and tone» in `docs/design-system.md`).
+- The word for what is paid for is **session** (UK заняття, DE Einheit); the code still says «class»
+  until backlog item 4 is done.
+- Price per class: today it is never changed automatically; the new rules in spec
+  «Amount, sessions and price» replace this once implemented.
+- Scheduling: one session at a time, no repeats; several per day allowed; no more than paid.
 
-## Next (agreed)
+## Next
 
-1. Week view (the «Month» switcher).
-2. Calendar settings (cog): rename, change amount / classes / payment date, delete.
-3. Reminders: N classes or N days left — in-app, email (with consent), browser notifications.
-4. Subscriptions with auto-renewal; totals per currency.
-5. Mobile design (from her mockup).
-6. Own favicon (still the default Vite one).
+See `docs/roadmap.md`: work in progress, agreed backlog and the designer's to-do.

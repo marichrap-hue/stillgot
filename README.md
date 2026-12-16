@@ -27,6 +27,15 @@ black and white with warm grey, no rounded corners or shadows, black dividers.
 | Data and auth | Supabase: email + password auth, Postgres tables `packs` and `lessons` with row-level security — each user sees only their own data; view-only share links via an RPC |
 | Hosting | Vercel |
 
+## How it's built
+
+Spec-driven development with [GitHub Spec Kit](https://github.com/github/spec-kit):
+
+- [Constitution](.specify/memory/constitution.md) — the project's principles: design system only,
+  one primary action per screen, WCAG 2.2 AA, three languages, privacy, zero budget, tests.
+- [Specs](specs/) — one folder per feature: specification, plan, tasks.
+- [Roadmap](docs/roadmap.md) — what is done, in progress and next.
+
 ## Design system
 
 Colors, type, spacing, lines and components — [docs/design-system.md](docs/design-system.md).
