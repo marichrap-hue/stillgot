@@ -1,0 +1,249 @@
+# Feature Specification: New calendar — linking Amount, Classes and Price per class
+
+**Feature Branch**: `002-new-calendar-calculation` (to be created before implementation)
+
+**Created**: 2026-12-16
+
+**Status**: Draft
+
+**Input**: User description: "New calendar form: new rules linking Amount, Classes and Price per
+class. 1. When any two of the three fields are filled, the third is calculated automatically.
+2. Changing Classes recalculates Price per class; Amount stays. 3. Changing Price per class
+recalculates Classes; Amount stays. 4. Price per class may be fractional, shown with up to two
+decimals (750 / 7 = 107.14), no popup. 5. Classes must always be a whole number. If the calculation
+gives a fraction, a popup «Check the numbers» opens … one primary button Apply; a close icon.
+Closing keeps only the field the user filled first and clears the other two. This replaces the
+current rules. Follow the constitution: design system components only, translations, keyboard and
+WCAG AA, tests."
+
+> **Replaces** the calculation rules of the New calendar form described in
+> [001 baseline, S6](../001-baseline-current-behaviour/spec.md#s6-new-calendar-form-curtain--new).
+> Everything else in the form (Name, Currency, Paid on, the other validation messages, saving)
+> stays as it is.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 — The third number fills itself in (Priority: P1)
+
+The person creating a calendar knows two of the three numbers (for example, what they paid and how
+many classes they got). They type those two and the third appears by itself.
+
+**Why this priority**: This is the core of the change; every new calendar goes through it.
+
+**Independent Test**: In an empty form, try each pair of fields and check the third.
+
+**Acceptance Scenarios**:
+
+1. **Given** an empty form, **When** Amount 750 and Classes 10 are typed, **Then** Price per class
+   shows 75.
+2. **Given** an empty form, **When** Amount 750 and Classes 7 are typed, **Then** Price per class
+   shows 107.14 and no popup opens.
+3. **Given** an empty form, **When** Price per class 75 and Classes 10 are typed, **Then** Amount
+   shows 750.
+4. **Given** an empty form, **When** Amount 750 and Price per class 75 are typed, **Then** Classes
+   shows 10.
+
+---
+
+### User Story 2 — Changing one number keeps the amount (Priority: P1)
+
+All three fields are filled. The person corrects Classes or Price per class; the amount they paid
+stays, and the other number follows.
+
+**Why this priority**: The amount is what was really paid; it should not move by itself.
+
+**Independent Test**: With 750 / 10 / 75 filled, change Classes, then Price per class.
+
+**Acceptance Scenarios**:
+
+1. **Given** Amount 750, Classes 10, Price 75, **When** Classes is changed to 12, **Then** Price
+   per class becomes 62.5 and Amount stays 750.
+2. **Given** Amount 750, Classes 10, Price 75, **When** Price per class is changed to 50, **Then**
+   Classes becomes 15 and Amount stays 750.
+3. **Given** Amount 750, Classes 10, Price 75, **When** Amount is changed to 900, **Then** Price
+   per class stays 75 and Classes becomes 12.
+4. **Given** Amount 750, Classes 10, Price 75, **When** Amount is changed to 800, **Then** the
+   «Check the numbers» popup opens (800 / 75 = 10.667 classes).
+
+---
+
+### User Story 3 — «Check the numbers» when classes would not be whole (Priority: P1)
+
+The calculation would give a fractional number of classes (750 / 80 = 9.375). Instead of saving a
+wrong number, a popup «Check the numbers» shows the exact result, offers the nearest whole number of
+classes and lets the person choose what to keep: the amount or the price.
+
+**Why this priority**: Classes must always be a whole number; without this the form can't be
+completed for prices that don't divide the amount.
+
+**Independent Test**: Type Amount 750 and Price per class 80; complete the popup with each option;
+then close it with the close icon.
+
+**Acceptance Scenarios**:
+
+1. **Given** Amount 750, **When** Price per class 80 is entered, **Then** the popup «Check the
+   numbers» opens with the question «750 / 80 = 9.375 classes — not a whole number. Is everything
+   entered correctly?», inputs Amount 750, Price per class 80, Classes 9, and two options: «Keep
+   amount 750 — price becomes 83.33» and «Keep price 80 — amount becomes 720».
+2. **Given** the popup, **When** Classes is changed to 10, **Then** the options read «Keep amount
+   750 — price becomes 75» and «Keep price 80 — amount becomes 800».
+3. **Given** «Keep amount» is chosen, **When** Apply is pressed, **Then** the popup closes and the
+   form shows Amount 750, Classes 9, Price per class 83.33.
+4. **Given** «Keep price» is chosen, **When** Apply is pressed, **Then** the form shows Amount 720,
+   Classes 9, Price per class 80.
+5. **Given** the person first typed Amount and then Price per class, **When** the popup is closed
+   with the close icon (or Esc), **Then** the form keeps Amount 750 and Price per class and Classes
+   are empty.
+6. **Given** Amount 750, Classes 10, Price 75, **When** Price per class is changed to 80, **Then**
+   the same popup opens (rule 3 would give 9.375 classes).
+
+---
+
+### User Story 4 — Keyboard and screen reader (Priority: P2)
+
+A person who uses only the keyboard, or a screen reader, can fill the three fields and complete or
+close the popup.
+
+**Why this priority**: Constitution principle V (WCAG 2.2 AA) applies to all new work.
+
+**Independent Test**: Complete User Story 3 with the keyboard only and with a screen reader on.
+
+**Acceptance Scenarios**:
+
+1. **Given** the popup opens, **Then** focus moves into it, the question is announced, and Tab
+   stays inside the popup until it closes.
+2. **Given** the popup, **When** Esc is pressed, **Then** it behaves like the close icon.
+3. **Given** the popup closes (Apply or close), **Then** focus returns to the form field the person
+   was in.
+4. **Given** the two options, **Then** they can be chosen with the arrow keys and are announced with
+   their full text.
+
+---
+
+### Edge Cases
+
+- **Exact division**: 750 / 75 = 10 → Classes 10, no popup.
+- **Price with many decimals**: 1000 / 3 = 333.33 shown; no popup (only Classes must be whole).
+- **Rounding to nearest**: 9.375 → 9; 9.5 → 10 (half goes up).
+- **Rounding to zero**: 750 / 1000 = 0.75 → 1; 50 / 1000 = 0.05 → the pre-filled Classes is 1,
+  because a calendar has at least 1 class.
+- **Popup numbers that already match**: if in the popup Classes × Price per class equals Amount
+  (e.g. 10 × 75 = 750), there is nothing to choose: both options would give the same result, so the
+  choice is not shown and Apply takes the numbers as they are.
+- **Popup with an invalid input**: Classes not a whole number ≥ 1, or Amount / Price per class not
+  above 0 → the error shows under that input in the popup, the options show no result, and Apply is
+  disabled.
+- **Classes typed directly as a fraction** (e.g. 9.5) in the form: no calculation happened, so no
+  popup; on «Create calendar» the existing Classes error appears (baseline E12).
+- **Clearing a field**: if one of the two filled fields is emptied, the calculated third field is
+  emptied as well; nothing is calculated from one field.
+- **Decimal comma**: «37,5» is read as 37.5, as today.
+- **Which field was «filled first»**: the first of the three fields the person typed a value into
+  since the form was opened (or since the last close of the popup).
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: When exactly two of Amount, Classes and Price per class hold a valid number, the form
+  MUST calculate the third: Amount = Classes × Price; Price = Amount ÷ Classes; Classes = Amount ÷
+  Price.
+- **FR-002**: When all three are filled and the person changes Classes, the form MUST recalculate
+  Price per class and keep Amount.
+- **FR-003**: When all three are filled and the person changes Price per class, the form MUST
+  recalculate Classes and keep Amount.
+- **FR-004**: When all three are filled and the person changes Amount, the form MUST keep Price per
+  class and recalculate Classes (which can open the popup, FR-006).
+- **FR-005**: Price per class MAY be fractional; it MUST be shown with at most two decimals, without
+  trailing zeros (107.14, 62.5, 75), and MUST NOT open the popup.
+- **FR-006**: Classes MUST always be a whole number. When a calculation gives a fractional number of
+  classes, the form MUST NOT put the fraction into Classes and MUST open the «Check the numbers»
+  popup. The popup opens when the person leaves the field they changed (Tab, click elsewhere), never
+  while they are still typing.
+- **FR-007**: The popup MUST show the question with the exact result to as many decimals as needed
+  (up to 3), e.g. «750 / 80 = 9.375 classes — not a whole number. Is everything entered correctly?».
+- **FR-008**: The popup MUST show editable inputs Amount, Price per class and Classes, prefilled
+  with the entered values and Classes rounded to the nearest whole number (half up, at least 1).
+- **FR-009**: The popup MUST offer two options, «Keep amount <A> — price becomes <A ÷ C>» and «Keep
+  price <P> — amount becomes <C × P>», recalculated every time an input in the popup changes.
+  When the popup opens, «Keep amount» is selected.
+- **FR-010**: The popup MUST have one primary (black) button «Apply» and a close icon; Apply writes
+  the chosen result into the form's three fields and closes the popup.
+- **FR-011**: Closing the popup (close icon or Esc) MUST keep only the field the person filled first
+  and clear the other two.
+- **FR-012**: The popup MUST be fully usable by keyboard and screen reader as in User Story 4, and
+  meet WCAG 2.2 AA contrast.
+- **FR-013**: All new texts (popup title, question, input labels, options, Apply, close label, any
+  new error) MUST come from translation files in English, Ukrainian and German.
+- **FR-014**: The popup and the option choice MUST be built from design system components; any
+  component the design system doesn't have yet MUST be added to it first (see Dependencies).
+- **FR-015**: The calculation rules MUST be covered by logic tests, and the popup flow (open, choose,
+  apply, close) by screen tests, before merging.
+- **FR-016**: Everything else in the New calendar form MUST stay as in the baseline (Name, Currency,
+  Paid on, other validation messages, saving).
+
+### New interface texts (English; Ukrainian and German to be approved by the designer)
+
+| Where | Text |
+|---|---|
+| Popup title | Check the numbers |
+| Question | <A> / <P> = <result> classes — not a whole number. Is everything entered correctly? |
+| Inputs | Amount · Price per class · Classes |
+| Option 1 | Keep amount <A> — price becomes <A ÷ C> |
+| Option 2 | Keep price <P> — amount becomes <C × P> |
+| Button | Apply |
+| Close icon label | Close |
+
+### Key Entities
+
+- **Calendar (pack)**: unchanged. Classes and Amount are saved as today; Price per class is still
+  not saved — it only links the two in the form.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: In 100% of cases where two of the three fields are valid, the third is shown without
+  any extra action.
+- **SC-002**: It is impossible to create a calendar with a fractional number of classes (0 such
+  calendars).
+- **SC-003**: A person can resolve «Check the numbers» in under 20 seconds with one choice and one
+  press of Apply.
+- **SC-004**: The whole flow, including the popup, can be completed with the keyboard only, and
+  every text and control meets WCAG 2.2 AA contrast.
+- **SC-005**: The popup shows correctly in English, Ukrainian and German with no hard-coded text.
+
+## Assumptions
+
+- «Changing» a field means the person types a new value into a field that already had one.
+- Rules 2 and 3 apply only when all three fields are filled; with two filled, rule 1 applies.
+- Calculated Amount is shown with at most two decimals, like Price per class.
+- Option results in the popup use the same rounding as the form (two decimals for money).
+- The popup has the look of the existing popovers (white, 1px black border, header with close icon),
+  but it is a dialog over the form, not anchored to a field.
+
+## Dependencies
+
+- **Design system** (principle II): a dialog/popup over the form and a single-choice option
+  (radio) are not in the design system yet. The designer adds them to the Figma file «Design system»
+  and `docs/design-system.md` before implementation.
+- **Translations** (principle VI): there are no translation files yet. This feature needs them at
+  least for its own new texts, in English, Ukrainian and German.
+- **Tests** (principle IX): there is no test setup yet; this feature brings the first logic and
+  screen tests.
+- **CLAUDE.md** has the design decision «Price per class is never changed automatically; if it
+  wasn't typed, it follows amount ÷ classes». FR-002 replaces it; CLAUDE.md is updated together with
+  this change.
+
+## Clarifications
+
+### Session 2026-12-16
+
+- Q: When all three are filled and Amount changes, which number follows? → A: Price per class
+  stays; Classes is recalculated (may open «Check the numbers»).
+- Q: When does «Check the numbers» open? → A: When the person leaves the field they changed.
+- Q: Which option is selected when the popup opens? → A: «Keep amount».
+- The designer approved the edge cases proposed in this spec: matching numbers in the popup (no
+  choice shown), invalid popup input (error under it, Apply disabled), rounding to at least 1
+  class, clearing a field clears the calculated one, a fraction typed directly into Classes shows
+  the existing Classes error on «Create calendar».

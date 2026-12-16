@@ -79,7 +79,6 @@ npm run deploy                       # build locally and upload to Vercel (after
 
 1. Week view (the «Month» switcher).
 2. Calendar settings (cog): rename, change amount / classes / payment date, delete.
-3. Reminders: N classes or N days left — in-app, email (with consent), browser notifications.
-4. Subscriptions with auto-renewal; totals per currency.
-5. Mobile design (from her mockup).
-6. Own favicon (still the default Vite one).
+3. Subscriptions with auto-renewal; totals per currency.
+4. Mobile design (from her mockup).
+5. Own favicon (still the default Vite one).
