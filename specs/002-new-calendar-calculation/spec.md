@@ -83,7 +83,7 @@ then close it with the close icon.
 
 1. **Given** Amount 750, **When** Price per session 80 is entered, **Then** the popup «Sessions don't
    divide evenly» opens with the question «Sadly, maths isn't on your side: 750 ÷ 80 = 9.375
-   sessions. We rounded to 9. Keep it, or enter your own?», inputs Amount 750, Price per session 80, Sessions 9, and two options: «Keep
+   sessions. We rounded to 9. Keep it, or enter your own?», inputs Price per session 80, Amount 750, Sessions 9, and two options: «Keep
    amount 750 — price becomes 83.33» and «Keep price 80 — amount becomes 720».
 2. **Given** the popup, **When** Sessions is changed to 10, **Then** the options read «Keep amount
    750 — price becomes 75» and «Keep price 80 — amount becomes 800».
@@ -163,7 +163,8 @@ close the popup.
   while they are still typing.
 - **FR-007**: The popup MUST show the question with the exact result to as many decimals as needed
   (up to 3) and the rounded number, worded as in the texts table below.
-- **FR-008**: The popup MUST show editable inputs Amount, Price per session and Sessions, prefilled
+- **FR-008**: The popup MUST show editable inputs Price per session, Amount and Sessions (in the
+  order of the form), prefilled
   with the entered values and Sessions rounded to the nearest whole number (half up, at least 1).
 - **FR-009**: The popup MUST offer two options, «Keep amount <A> — price becomes <A ÷ C>» and «Keep
   price <P> — amount becomes <C × P>», recalculated every time an input in the popup changes.

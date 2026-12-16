@@ -58,7 +58,7 @@ export function CheckNumbers({
       required={false}
       value={popup[name]}
       onChange={(v) => onChange({ ...popup, [name]: v })}
-      inputRef={name === 'amount' ? firstInput : undefined}
+      inputRef={name === 'price' ? firstInput : undefined}
       error={{ invalid: view.errors[name], message: view.errors[name] ? t(ERROR_TEXT[name]) : undefined }}
     />
   )
@@ -108,8 +108,8 @@ export function CheckNumbers({
           {t('checkNumbers.question', popup.question)}
         </p>
         <div className="flex flex-col gap-6 sm:grid sm:grid-cols-3">
-          {field('amount', t('newCalendar.amount'), 'decimal')}
           {field('price', t('newCalendar.pricePerSession'), 'decimal')}
+          {field('amount', t('newCalendar.amount'), 'decimal')}
           {field('sessions', t('newCalendar.sessions'), 'numeric')}
         </div>
         {/* Числа вже збігаються — вибирати нічого. */}
