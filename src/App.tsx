@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import type { Session, User as AuthUser } from '@supabase/supabase-js'
 import {
   ChevronDown,
@@ -6,10 +6,10 @@ import {
   ChevronRight,
   Logout,
   Pencil,
-  SettingsCog,
   User,
 } from 'pixelarticons/react'
 import { AuthScreen, NewPasswordScreen } from './Auth'
+import { CalendarSettings } from './CalendarSettings'
 import { CurtainRow, type CurtainItem } from './Curtains'
 import { NewPackForm } from './NewPack'
 import { ProfileMenu } from './Profile'
@@ -123,7 +123,11 @@ function Calendars({ defaultCurrency }: { defaultCurrency: string }) {
           }}
         />
       ) : (
-        <CurtainBody curtain={c} onChanged={reload} />
+        <CurtainBody
+          curtain={c}
+          otherNames={packs.filter((p) => p.id !== c.id).map((p) => p.name)}
+          onChanged={reload}
+        />
       ),
   }))
 
@@ -228,10 +232,12 @@ function NewCurtainBody({
 
 function CurtainBody({
   curtain,
+  otherNames = [],
   onChanged,
   readOnly,
 }: {
   curtain: Curtain
+  otherNames?: string[] // назви інших календарів — для перевірки нової назви (E9)
   onChanged?: () => Promise<void>
   readOnly?: boolean
 }) {
@@ -272,6 +278,7 @@ function CurtainBody({
         packs={curtain.packs}
         showPackNames={curtain.id === ALL_ID}
         sharePack={pack}
+        otherNames={otherNames}
         readOnly={readOnly}
         onChanged={onChanged ?? (async () => {})}
       />
@@ -330,12 +337,14 @@ function MonthCalendar({
   packs,
   showPackNames,
   sharePack,
+  otherNames,
   readOnly,
   onChanged,
 }: {
   packs: Pack[]
   showPackNames: boolean
-  sharePack: Pack | null // календар одного пакета — ним можна поділитися; в «All» — null
+  sharePack: Pack | null // календар одного пакета — ним можна поділитися й налаштувати його; в «All» — null
+  otherNames: string[]
   readOnly?: boolean // перегляд за посиланням: дні не клікаються, без налаштувань і «поділитися»
   onChanged: () => Promise<void>
 }) {
@@ -382,16 +391,15 @@ function MonthCalendar({
             <ChevronRight />
           </button>
         </div>
-        {/* Вибір виду (Month) — з макета, поки без дії; налаштування календаря — «Coming soon». */}
+        {/* Вибір виду (Month) — з макета, поки без дії. «Поділитися» і налаштування — лише в календаря
+            одного пакета: в «All» їх немає. */}
         <div className="flex flex-1 items-center justify-end gap-2">
           <span className="text-base md:text-lg">Month</span>
           <ChevronDown />
         </div>
         {!readOnly && sharePack && <ShareButton pack={sharePack} onChanged={onChanged} />}
-        {!readOnly && (
-          <ComingSoon label="Calendar settings">
-            <SettingsCog />
-          </ComingSoon>
+        {!readOnly && sharePack && (
+          <CalendarSettings pack={sharePack} otherNames={otherNames} onChanged={onChanged} />
         )}
       </div>
 
@@ -450,39 +458,6 @@ function MonthCalendar({
             </div>
           )
         })}
-      </div>
-    </div>
-  )
-}
-
-// Кнопка, за якою функції ще немає: по кліку — маленьке вікно «Coming soon» під нею.
-// Закривається кліком будь-де або Esc.
-function ComingSoon({ label, children }: { label: string; children: ReactNode }) {
-  const [open, setOpen] = useState(false)
-  useEffect(() => {
-    if (!open) return
-    const close = () => setOpen(false)
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close()
-    // Наступний клік будь-де закриває (сам клік по кнопці перемикає через onClick).
-    const t = setTimeout(() => document.addEventListener('click', close), 0)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      clearTimeout(t)
-      document.removeEventListener('click', close)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [open])
-  return (
-    <div className="relative flex">
-      <button type="button" aria-label={label} onClick={() => setOpen((o) => !o)}>
-        {children}
-      </button>
-      <div
-        className={`absolute top-full right-0 z-20 mt-2 border border-ink bg-paper px-3 py-2 text-sm whitespace-nowrap transition-[opacity,translate] duration-200 ${
-          open ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-1 opacity-0'
-        }`}
-      >
-        Coming soon
       </div>
     </div>
   )

@@ -17,5 +17,16 @@
   "errors.sessionsNotWhole": "Einheiten müssen eine ganze Zahl sein — eine halbe Einheit zählt nicht 🙂",
   "errors.timeBackwards": "Bist du Benjamin Button und lebst rückwärts in der Zeit? Sorry, hier läuft die Zeit nur vorwärts.",
   "errors.sameEmail": "Das ist schon deine aktuelle E-Mail. Wenn du sie ändern willst, gib eine andere ein.",
-  "errors.generic": "Etwas ist schiefgelaufen. Versuch es noch einmal."
+  "errors.generic": "Etwas ist schiefgelaufen. Versuch es noch einmal.",
+  "calendarSettings.title": "Kalendereinstellungen",
+  "calendarSettings.close": "Einstellungen schließen",
+  "calendarSettings.rename": "Umbenennen",
+  "calendarSettings.name": "Name",
+  "calendarSettings.saveName": "Namen speichern",
+  "calendarSettings.nameSaved": "Name gespeichert.",
+  "calendarSettings.delete": "Kalender löschen",
+  "calendarSettings.deleteWarning": "Alle Einheiten dieses Kalenders werden mit ihm gelöscht, und sein Link zum Ansehen funktioniert nicht mehr. Das lässt sich nicht rückgängig machen.",
+  "calendarSettings.deleteForGood": "Endgültig löschen",
+  "calendarSettings.cancel": "Abbrechen",
+  "calendarSettings.wait": "Moment…"
 }

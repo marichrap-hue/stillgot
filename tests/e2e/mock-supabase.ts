@@ -94,6 +94,9 @@ export async function mockSupabase(
 ) {
   const requests: { method: string; url: string; body: string | null }[] = []
   await setClock(page, time)
+  // Свій список календарів: зміна (PATCH) і видалення (DELETE) одного календаря видно в наступному
+  // завантаженні, як у справжній базі. Сам масив тесту не змінюється.
+  let list = packs.map((p) => ({ ...p }))
 
   if (signedIn) {
     const key = `sb-${new URL(MOCK_SUPABASE_URL).hostname.split('.')[0]}-auth-token`
@@ -118,9 +121,14 @@ export async function mockSupabase(
     if (path === '/auth/v1/signup') return json(route, 200, { ...USER, identities: [{ id: '1' }] })
     if (path === '/auth/v1/recover') return json(route, 200, {})
 
-    if (path === '/rest/v1/packs' && method === 'GET') return json(route, 200, packs)
+    if (path === '/rest/v1/packs' && method === 'GET') return json(route, 200, list)
     if (path === '/rest/v1/packs' && method === 'POST') return json(route, 201, { id: 'pack-new' })
-    if (path === '/rest/v1/packs') return route.fulfill({ status: 204 })
+    if (path === '/rest/v1/packs') {
+      const id = url.searchParams.get('id')?.replace(/^eq\./, '')
+      if (method === 'PATCH') list = list.map((p) => (p.id === id ? { ...p, ...JSON.parse(req.postData() ?? '{}') } : p))
+      if (method === 'DELETE') list = list.filter((p) => p.id !== id)
+      return route.fulfill({ status: 204 })
+    }
     if (path === '/rest/v1/sessions') return route.fulfill({ status: method === 'POST' ? 201 : 204 })
     if (path === '/rest/v1/rpc/get_shared_pack') return json(route, 200, shared)
     if (path === '/rest/v1/rpc/delete_my_account') return route.fulfill({ status: 204 })

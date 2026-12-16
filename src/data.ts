@@ -76,6 +76,19 @@ export async function setShareToken(packId: string, token: string | null) {
   if (error) throw error
 }
 
+// Перейменувати календар: змінюється лише назва — заняття, лічильники й посилання лишаються.
+export async function renamePack(id: string, name: string) {
+  const { error } = await supabase.from('packs').update({ name }).eq('id', id)
+  if (error) throw error
+}
+
+// Видалити календар. Його заняття база видаляє разом із ним (on delete cascade), посилання
+// для перегляду — це поле самого календаря, тож воно перестає працювати.
+export async function deletePack(id: string) {
+  const { error } = await supabase.from('packs').delete().eq('id', id)
+  if (error) throw error
+}
+
 export function shareUrl(token: string) {
   return `${window.location.origin}/?view=${token}`
 }

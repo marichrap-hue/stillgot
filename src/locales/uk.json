@@ -17,5 +17,16 @@
   "errors.sessionsNotWhole": "Занять має бути ціле число — половинку не зарахують 🙂",
   "errors.timeBackwards": "Ой, ви Бенджамін Баттон і живете в часі навпаки? На жаль, у нас час іде вперед.",
   "errors.sameEmail": "Це і є ваша поточна пошта. Якщо необхідно змінити пошту, введіть іншу.",
-  "errors.generic": "Щось пішло не так. Спробуйте ще раз."
+  "errors.generic": "Щось пішло не так. Спробуйте ще раз.",
+  "calendarSettings.title": "Налаштування календаря",
+  "calendarSettings.close": "Закрити налаштування",
+  "calendarSettings.rename": "Перейменувати",
+  "calendarSettings.name": "Назва",
+  "calendarSettings.saveName": "Зберегти назву",
+  "calendarSettings.nameSaved": "Назву збережено.",
+  "calendarSettings.delete": "Видалити календар",
+  "calendarSettings.deleteWarning": "Усі заняття цього календаря буде видалено разом із ним, а посилання для перегляду перестане працювати. Цю дію не можна скасувати.",
+  "calendarSettings.deleteForGood": "Видалити назавжди",
+  "calendarSettings.cancel": "Скасувати",
+  "calendarSettings.wait": "Зачекайте…"
 }

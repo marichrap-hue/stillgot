@@ -306,14 +306,30 @@ export function PasswordField({
 }
 
 // Кнопка — та сама чорна плашка, що «8 Paid» у календарі.
-export function SubmitButton({ busy, children }: { busy: boolean; children: ReactNode }) {
+const BUTTON = 'flex items-center justify-between bg-ink p-2 text-lg text-paper disabled:opacity-60'
+
+export function SubmitButton({
+  busy,
+  busyLabel = 'Wait…',
+  children,
+}: {
+  busy: boolean
+  busyLabel?: string
+  children: ReactNode
+}) {
   return (
-    <button
-      type="submit"
-      disabled={busy}
-      className="flex items-center justify-between bg-ink p-2 text-lg text-paper disabled:opacity-60"
-    >
-      <span>{busy ? 'Wait…' : children}</span>
+    <button type="submit" disabled={busy} className={BUTTON}>
+      <span>{busy ? busyLabel : children}</span>
+      <ArrowRight />
+    </button>
+  )
+}
+
+// Та сама чорна кнопка, але не надсилає форму: перший крок видалення календаря чи облікового запису.
+export function Button({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+  return (
+    <button type="button" onClick={onClick} className={BUTTON}>
+      <span>{children}</span>
       <ArrowRight />
     </button>
   )
