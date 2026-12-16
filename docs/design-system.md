@@ -66,9 +66,11 @@ Logout, User, Eye, EyeOff.
 | Day cell | Empty, Passed, Planned | grey line on top; passed — `passed` fill and `muted` text; planned — black fill, white text |
 | Curtain | Vertical / Horizontal × Grey / White | collapsed calendar: 56px strip with the name; vertical on desktop, horizontal on phone |
 | Popover | — | white, 1px black border; header row: title + Close; body under a black line |
-| Tooltip | — | «Coming soon» under a button whose feature isn't built yet |
+| Tooltip | — | «Coming soon» under a button whose feature isn't built yet. Not used at the moment: its only button, the settings cog, now opens «Calendar settings» |
 
-Popovers in the app: Schedule session (on a day), Share for viewing, Profile.
+Popovers in the app: Schedule session (on a day), Share for viewing, Profile, Calendar settings.
+Profile and Calendar settings share the same rows (label, chevron, one open at a time); the first
+step of a delete (account or calendar) is a Button, the final one a red bar, with «Cancel» under it.
 
 ## Rules
 

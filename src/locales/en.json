@@ -17,5 +17,16 @@
   "errors.sessionsNotWhole": "Sessions must be a whole number — half a session won't count 🙂",
   "errors.timeBackwards": "Are you Benjamin Button, living backwards in time? Sorry, here time only moves forward.",
   "errors.sameEmail": "This is already your current email. To change it, enter a different one.",
-  "errors.generic": "Something went wrong. Try again."
+  "errors.generic": "Something went wrong. Try again.",
+  "calendarSettings.title": "Calendar settings",
+  "calendarSettings.close": "Close settings",
+  "calendarSettings.rename": "Rename",
+  "calendarSettings.name": "Name",
+  "calendarSettings.saveName": "Save name",
+  "calendarSettings.nameSaved": "Name saved.",
+  "calendarSettings.delete": "Delete calendar",
+  "calendarSettings.deleteWarning": "All sessions of this calendar are deleted with it, and its share link stops working. This can't be undone.",
+  "calendarSettings.deleteForGood": "Delete for good",
+  "calendarSettings.cancel": "Cancel",
+  "calendarSettings.wait": "Wait…"
 }

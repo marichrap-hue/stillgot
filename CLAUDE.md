@@ -34,7 +34,7 @@ The project follows spec-driven development with GitHub Spec Kit (installed 2026
 - Each feature is a folder `specs/<NNN>-<name>/` with `spec.md`, later `plan.md` and `tasks.md`.
   Call specs by their name, not by number (she finds numbers meaningless):
   `001` = «Product description», `002` = «Amount, sessions and price», `003` = «Session and friendly
-  errors», `004` = «Sessions pass automatically».
+  errors», `004` = «Sessions pass automatically», `005` = «Rename and delete a calendar».
 - Flow per feature: `/speckit-specify` → `/speckit-clarify` → (design in Figma if needed) →
   `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement` → `/speckit-converge`.
   Maryna types the commands herself in a session opened in this folder; explain each step to her.
@@ -101,10 +101,12 @@ npm run deploy                       # build locally and upload to Vercel (after
 | `src/Curtains.tsx` | horizontal accordion («curtains») with sliding animation |
 | `src/Auth.tsx` | log in, sign up, reset and new password; shared `Field`, `SubmitButton`, `ErrorText` |
 | `src/NewPack.tsx` | «+ New» form: price per session, amount and sessions calculate each other |
-| `src/validateNewPack.ts` | checks of the «+ New» form (errors E8–E12) |
+| `src/validateNewPack.ts` | checks of the «+ New» form (errors E8–E12); the calendar name check is shared with Rename |
 | `src/Schedule.tsx` | popover on a day: sessions of that day (edit time, cancel) and schedule one more |
 | `src/Share.tsx` | share a calendar view-only by link |
 | `src/Profile.tsx` | profile popover: email, password, default currency, delete account |
+| `src/CalendarSettings.tsx` | the settings cog of a calendar: popover with rename and delete |
+| `src/MenuRow.tsx` | rows of the Profile and Calendar settings popovers |
 | `src/data.ts` | types and Supabase reads/writes |
 | `src/sessionState.ts` | whether a session is passed or planned, from its date and time |
 | `src/errors.ts` | friendly errors: `friendlyError` (generic text, details to the console), `toFormError` (log in / sign up) |

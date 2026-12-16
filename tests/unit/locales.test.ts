@@ -2,15 +2,21 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import en from '../../src/locales/en.json'
 
-// Тексти фічі «Session and friendly errors» мають збігатися зі специфікацією слово в слово
-// (specs/003-session-and-friendly-errors/spec.md, таблиці FR-002 і FR-004).
-
-const SPEC = readFileSync(new URL('../../specs/003-session-and-friendly-errors/spec.md', import.meta.url), 'utf8')
+// Тексти у файлах перекладу мають збігатися зі специфікаціями слово в слово:
+// «Session and friendly errors» (specs/003-session-and-friendly-errors/spec.md, таблиці FR-002 і FR-004)
+// і «Rename and delete a calendar» (specs/005-rename-delete-calendar/spec.md, таблиця «New texts»).
 
 // Рядки таблиць специфікації: клітинки без країв.
-const rows = SPEC.split('\n')
-  .filter((l) => /^\s*\|/.test(l) && !/^\s*\|\s*-/.test(l))
-  .map((l) => l.trim().slice(1, -1).split('|').map((c) => c.trim()))
+function tableRows(path: string): string[][] {
+  const spec = readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8')
+  return spec
+    .split('\n')
+    .filter((l) => /^\s*\|/.test(l) && !/^\s*\|\s*-/.test(l))
+    .map((l) => l.trim().slice(1, -1).split('|').map((c) => c.trim()))
+}
+
+const rows = tableRows('specs/003-session-and-friendly-errors/spec.md')
+const renameDeleteRows = tableRows('specs/005-rename-delete-calendar/spec.md')
 
 // Ключ → як знайти рядок у таблиці. FR-002: за англійським текстом (3-й стовпчик).
 // FR-004: за номером помилки (1-й стовпчик).
@@ -38,10 +44,30 @@ const ERRORS: Record<string, string> = {
   'errors.generic': 'E5–E7, E13, E15–E17, E19–E23',
 }
 
+// «Rename and delete a calendar»: ключ → перший стовпчик таблиці «New texts» (Key · EN · UK · DE).
+const CALENDAR_SETTINGS: Record<string, string> = {
+  'calendarSettings.title': 'Popover title',
+  'calendarSettings.close': 'Close icon label',
+  'calendarSettings.rename': 'Rename row',
+  'calendarSettings.name': 'Name field',
+  'calendarSettings.saveName': 'Save button',
+  'calendarSettings.nameSaved': 'Saved note',
+  'calendarSettings.delete': 'Delete row',
+  'calendarSettings.deleteWarning': 'Delete warning',
+  'calendarSettings.deleteForGood': 'Final delete button (red)',
+  'calendarSettings.cancel': 'Cancel',
+  'calendarSettings.wait': 'Busy',
+}
+
 const LANG_COLUMN = { en: 2, uk: 3, de: 4 } as const
 
 // Текст зі специфікації для ключа й мови.
 function specText(key: string, lang: keyof typeof LANG_COLUMN): string {
+  if (key in CALENDAR_SETTINGS) {
+    const row = renameDeleteRows.find((r) => r.length === 4 && r[0] === CALENDAR_SETTINGS[key])
+    if (!row) throw new Error(`No row in spec for ${key}`)
+    return row[LANG_COLUMN[lang] - 1]
+  }
   const row = key in LABELS
     ? rows.find((r) => r.length === 5 && r[2] === LABELS[key])
     : rows.find((r) => r.length === 5 && r[0] === ERRORS[key])
@@ -49,10 +75,10 @@ function specText(key: string, lang: keyof typeof LANG_COLUMN): string {
   return row[LANG_COLUMN[lang]]
 }
 
-const ALL_KEYS = [...Object.keys(LABELS), ...Object.keys(ERRORS)].sort()
+const ALL_KEYS = [...Object.keys(LABELS), ...Object.keys(ERRORS), ...Object.keys(CALENDAR_SETTINGS)].sort()
 
 describe('English texts (src/locales/en.json)', () => {
-  it('has exactly the keys of contracts/texts.md', () => {
+  it('has exactly the keys of the specs', () => {
     expect(Object.keys(en).sort()).toEqual(ALL_KEYS)
   })
 

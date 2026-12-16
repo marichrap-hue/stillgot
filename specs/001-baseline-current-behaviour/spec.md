@@ -142,7 +142,8 @@ into the second calendar from «All».
    are sums, and each class in a day shows its calendar name instead of «Passed»/«Planned».
 3. **Given** «All» is open and a day is clicked, **Then** the popover has a «Calendar» choice listing
    only calendars with free classes as «<name> · N left»; the first is preselected.
-4. **Given** «All» is open, **Then** there is no Share icon (only the settings cog).
+4. **Given** «All» is open, **Then** there is no Share icon and no settings cog (the cog is gone from
+   «All» since spec «Rename and delete a calendar»).
 
 ---
 
@@ -326,7 +327,7 @@ the data arrives (there is no loading indicator anywhere).
 - **Scenario**: Under the top bar: Paid badge on the left (single calendar only), calendar name large
   on the right (on narrow screens the name wraps below the badge). Black line, then three counters:
   Passed (left), Planned (centre, grey), Not scheduled (right). Black line, then the month row:
-  ‹ Month Year ›, the «Month ⌄» label, Share icon (single calendar only), Settings cog. Then weekday
+  ‹ Month Year ›, the «Month ⌄» label, Share icon and Settings cog (single calendar only). Then weekday
   names Mon…Sun and the month grid.
 - **Counters**: Passed = classes in state passed; Planned = classes in state planned; Not scheduled
   = paid − passed − planned, never below 0. In «All» each counter is the sum over all calendars.
@@ -335,8 +336,8 @@ the data arrives (there is no loading indicator anywhere).
 - **Day look**: no classes → white/grey background of the curtain; only passed classes → warm grey
   fill, grey text; any planned class → black fill, white text, pencil icon on desktop. Each class is a
   line: start time (if any) + «Passed»/«Planned» (or the calendar name in «All»).
-- **Non-working controls**: «Month ⌄» does nothing. The Settings cog shows a small «Coming soon»
-  label under it; it closes on any click or Esc.
+- **Non-working controls**: «Month ⌄» does nothing. The Settings cog opens «Calendar settings»
+  (rename, delete) — see spec «Rename and delete a calendar»; it no longer shows «Coming soon».
 - **States**: normal · hover on an empty day (light tint) · read-only (shared page: days cannot be
   clicked, no hover, no pencil, no Share, no cog).
 - **Rules**: Clicking any day — past, today or future, any month — opens the Schedule popover; there
@@ -426,8 +427,8 @@ Calendars
 - **FR-006**: Calendar names MUST be unique per person, ignoring letter case and surrounding spaces.
 - **FR-007**: The product MUST show calendars as curtains in the order and colours given in S5, with
   «All» only from two calendars.
-- **FR-008**: There is no way today to rename, change or delete a calendar (the settings cog shows
-  «Coming soon»).
+- **FR-008**: A calendar can be renamed or deleted from its settings cog (spec «Rename and delete a
+  calendar»); changing its amount, sessions, price or payment date is still not possible.
 
 Classes
 
@@ -507,8 +508,9 @@ Errors
 | New calendar | New calendar · Name · Yoga, English… · Price per class · Amount · Classes · Currency · EUR · USD · UAH · GBP · PLN · CHF · CAD · Paid on · Optional · Create calendar |
 | Calendar header | <N> Paid · <DD.MM.YY> · <calendar name> |
 | Counters | Passed · Planned · Not scheduled |
-| Month row | January … December · <year> · Month · Coming soon |
-| Month row (icon labels) | Previous month · Next month · Share calendar · Calendar settings |
+| Month row | January … December · <year> · Month |
+| Calendar settings | see spec «Rename and delete a calendar», table «New texts» |
+| Month row (icon labels) | Previous month · Next month · Share calendar · Calendar settings (single calendar only) |
 | Grid | Mon · Tue · Wed · Thu · Fri · Sat · Sun · Passed · Planned · <calendar name> (in All) · Edit lesson (pencil icon label) |
 | Schedule popover | <Mon, 1 Dec 2026> · Close (icon label) · No time · Passed · Planned · Edit · Cancel · Cancel class? · Yes · … · Keep · From · To · Optional · Save time · Keep as is · Calendar · <name> · <N> left · All paid classes are scheduled. · Schedule class |
 | Share popover | Share for viewing · Close (icon label) · Link (field label) · Create link · Copy link · Copied · Stop sharing |

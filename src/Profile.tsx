@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import type { User } from '@supabase/supabase-js'
-import { ChevronDown, ChevronUp, Close } from 'pixelarticons/react'
-import { ErrorText, Field, PasswordField, SubmitButton } from './Auth'
+import { Close } from 'pixelarticons/react'
+import { Button, ErrorText, Field, PasswordField, SubmitButton } from './Auth'
 import { CURRENCIES } from './currencies'
+import { Done, MenuRow } from './MenuRow'
 import { friendlyError } from './errors'
 import { t } from './i18n'
 import { supabase } from './supabase'
@@ -66,36 +67,6 @@ export function ProfileMenu({ user, open, onClose }: { user: User; open: boolean
       </MenuRow>
     </div>
   )
-}
-
-// Рядок меню: підпис зліва, значення справа (сіре), шеврон; під ним — розгорнута форма.
-function MenuRow({
-  label,
-  value,
-  open,
-  onToggle,
-  children,
-}: {
-  label: string
-  value?: string
-  open: boolean
-  onToggle: () => void
-  children: ReactNode
-}) {
-  return (
-    <div className="border-t border-ink">
-      <button type="button" onClick={onToggle} className="flex w-full items-center gap-3 px-4 py-3 text-left text-lg">
-        <span className="flex-1">{label}</span>
-        {value && <span className="text-sm text-muted">{value}</span>}
-        {open ? <ChevronUp /> : <ChevronDown />}
-      </button>
-      {open && <div className="px-4 pt-2 pb-6">{children}</div>}
-    </div>
-  )
-}
-
-function Done({ children }: { children: ReactNode }) {
-  return <p className="text-xs text-muted">{children}</p>
 }
 
 // Нова пошта змінюється лише після підтвердження за посиланням із листа.
@@ -239,9 +210,7 @@ function DeleteAccount() {
     <div className="flex flex-col gap-8">
       <p className="text-sm">{t('profile.deleteWarning')}</p>
       {!asking ? (
-        <button type="button" onClick={() => setAsking(true)} className="self-start text-sm underline underline-offset-4">
-          Delete account
-        </button>
+        <Button onClick={() => setAsking(true)}>Delete account</Button>
       ) : (
         <div className="flex flex-col gap-4">
           <button
