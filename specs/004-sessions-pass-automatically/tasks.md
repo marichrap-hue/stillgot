@@ -94,7 +94,7 @@ Passed; a shared link shows a past session as «Passed» and a future one as «P
 - [X] T015 [P] Update CLAUDE.md «Design decisions»: a session is «Passed» once over (end time, else start time, else end of day), by the device clock; and add spec 004 to the list of spec names
 - [X] T016 Run all checks from quickstart.md: type check, lint, `npm test`, `npm run test:e2e` (desktop and mobile), build; the calendar still fits the screen (tests/e2e/layout.spec.ts)
 - [X] T017 After the designer says so: commit, push, open the pull request into `main`
-- [ ] T018 After merge, with the designer: `npm run deploy`; on the live site sessions planned on past dates count in Passed and their days are grey; SC-005 holds by design (no database change, nothing is added or deleted), so no count queries are needed; roadmap item 12 → «Done»
+- [X] T018 After merge, with the designer: `npm run deploy`; on the live site sessions planned on past dates count in Passed and their days are grey; SC-005 holds by design (no database change, nothing is added or deleted), so no count queries are needed; roadmap item 12 → «Done»
 
 ---
 
