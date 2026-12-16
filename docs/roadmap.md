@@ -11,6 +11,10 @@ Every new feature goes through Spec Kit (see «How we work» in `CLAUDE.md`) and
 - 2026-12-16 — 4. Session and friendly errors (`specs/003-session-and-friendly-errors`): «session»
   across the product and the database, friendly error texts, translation files, first tests
   ([pull request #5](https://github.com/marichrap-hue/stillgot/pull/5)); released the same day.
+- 2026-12-16 — 12. Sessions pass automatically (`specs/004-sessions-pass-automatically`): a session
+  turns «Passed» once it is over (end time, else start time, else end of day), everywhere
+  ([pull request #7](https://github.com/marichrap-hue/stillgot/pull/7)); released and checked on the
+  live site the same day.
 
 ## In progress
 
@@ -25,15 +29,6 @@ numbers» popup.
 - Then: `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement` on a new
   branch `002-new-calendar-calculation` from `main` → `/speckit-converge` → pull request.
 - Builds on the tests (Vitest, Playwright) and translation files (EN / UK / DE) set up in item 4.
-
-### 12. Sessions pass automatically — `specs/004-sessions-pass-automatically`
-
-A planned session turns «Passed» once it is over: at its end time, else its start time, else at the
-end of its day — by the device clock, everywhere (calendar, «All», shared link). No database change.
-
-- Done: specify, plan, tasks, analyze; implementation on branch `004-sessions-pass-automatically`.
-- Then: `/speckit-implement` on branch `004-sessions-pass-automatically` from `main` → pull request →
-  `npm run deploy`.
 
 ## Next — agreed backlog
 
