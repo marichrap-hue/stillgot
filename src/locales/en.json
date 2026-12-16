@@ -28,5 +28,14 @@
   "calendarSettings.deleteWarning": "All sessions of this calendar are deleted with it, and its share link stops working. This can't be undone.",
   "calendarSettings.deleteForGood": "Delete for good",
   "calendarSettings.cancel": "Cancel",
-  "calendarSettings.wait": "Wait…"
+  "calendarSettings.wait": "Wait…",
+  "newCalendar.amount": "Amount",
+  "checkNumbers.title": "Sessions don't divide evenly",
+  "checkNumbers.question": "Sadly, maths isn't on your side: {amount} ÷ {price} = {exact} sessions. We rounded to {sessions}. Keep it, or enter your own?",
+  "checkNumbers.keepAmount": "Keep amount {amount}",
+  "checkNumbers.priceBecomes": "price becomes {price}",
+  "checkNumbers.keepPrice": "Keep price {price}",
+  "checkNumbers.amountBecomes": "amount becomes {amount}",
+  "checkNumbers.apply": "Apply",
+  "checkNumbers.close": "Close"
 }

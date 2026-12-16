@@ -305,16 +305,10 @@ the data arrives (there is no loading indicator anywhere).
 - **States**: empty (currency preset to the profile's default currency, EUR if none) · busy («Wait…»)
   · field errors (red label, red line, message under the field) · form error (red text above the
   button) · success (new calendar opens; the form is not cleared).
-- **Calculation rules (today)**:
-  - amount = classes × price per class.
-  - A price typed by the person is never changed automatically.
-  - Typing price (> 0): if classes is filled → amount is recalculated; else if amount is filled →
-    classes is recalculated.
-  - Typing amount with a typed price → classes = amount ÷ price.
-  - Typing classes with a typed price → amount = classes × price.
-  - While price was not typed (or was cleared): price = amount ÷ classes whenever both are filled,
-    otherwise price is emptied.
-  - Calculated numbers are rounded to 2 decimals without trailing zeros (750, 37.5, 12.33).
+- **Calculation rules**: replaced by spec «Amount, sessions and price»
+  ([002](../002-new-calendar-calculation/spec.md)): any two of Amount, Sessions and Price per session
+  give the third when the person leaves the field; Sessions are always whole, a fraction opens the
+  dialog «Sessions don't divide evenly».
 - **Validation order on «Create calendar»** (first failing rule shows, one error at a time): name not
   blank → name not used by another calendar (case-insensitive) → price > 0 → amount > 0 → classes is
   a whole number ≥ 1.

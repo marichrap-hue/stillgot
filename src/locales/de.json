@@ -28,5 +28,14 @@
   "calendarSettings.deleteWarning": "Alle Einheiten dieses Kalenders werden mit ihm gelöscht, und sein Link zum Ansehen funktioniert nicht mehr. Das lässt sich nicht rückgängig machen.",
   "calendarSettings.deleteForGood": "Endgültig löschen",
   "calendarSettings.cancel": "Abbrechen",
-  "calendarSettings.wait": "Moment…"
+  "calendarSettings.wait": "Moment…",
+  "newCalendar.amount": "Betrag",
+  "checkNumbers.title": "Einheiten gehen nicht auf",
+  "checkNumbers.question": "Leider ist die Mathematik nicht auf deiner Seite: {amount} ÷ {price} = {exact} Einheiten. Wir haben auf {sessions} gerundet. So lassen oder eigene Zahl eingeben?",
+  "checkNumbers.keepAmount": "Betrag {amount} behalten",
+  "checkNumbers.priceBecomes": "Preis wird {price}",
+  "checkNumbers.keepPrice": "Preis {price} behalten",
+  "checkNumbers.amountBecomes": "Betrag wird {amount}",
+  "checkNumbers.apply": "Übernehmen",
+  "checkNumbers.close": "Schließen"
 }

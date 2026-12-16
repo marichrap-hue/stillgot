@@ -1,17 +1,19 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { ErrorText, Field, SubmitButton, type FieldErrorState } from './Auth'
+import { CheckNumbers } from './CheckNumbers'
 import { CURRENCIES } from './currencies'
 import { friendlyError } from './errors'
 import { t } from './i18n'
+import { applyPopup, closePopup, emptyForm, leaveField, type NumberField, type Popup } from './packNumbers'
 import { supabase } from './supabase'
-import { num, validateNewPack, type NewPackField } from './validateNewPack'
+import { validateNewPack, type NewPackField } from './validateNewPack'
 
 // Новий календар = новий пакет занять: назва, ціна заняття, сума, кількість, коли оплачено.
 // Форма в тому ж стилі, що вхід: поля з лінією знизу, чорна плашка-кнопка.
 //
-// Ціна заняття, сума й кількість рахуються одна від одної: сума = кількість × ціна.
-// Ціну вводить людина, сама вона не перераховується ніколи:
-//   ціна 75, сума 750 → кількість 10; кількість змінили на 12 → сума стала 900.
+// Ціна заняття, сума й кількість рахуються одна від одної, коли людина виходить з поля
+// (правила — у packNumbers.ts): 750 і 10 → ціна 75; змінили кількість на 12 → ціна 62.5, сума лишається.
+// Дробова кількість занять у форму не йде: відкривається вікно CheckNumbers.
 
 type FieldName = NewPackField | 'form'
 
@@ -25,10 +27,11 @@ export function NewPackForm({
   onCreated: (id: string) => void
 }) {
   const [name, setName] = useState('')
-  const [price, setPrice] = useState('')
-  const [amount, setAmount] = useState('')
-  const [total, setTotal] = useState('')
-  // Валюта за замовчуванням — з профілю; змінили в профілі — форма підхоплює.
+  const [nums, setNums] = useState(emptyForm)
+  const [popup, setPopup] = useState<Popup | null>(null)
+  const amountRef = useRef<HTMLInputElement>(null)
+  const priceRef = useRef<HTMLInputElement>(null)
+  const sessionsRef = useRef<HTMLInputElement>(null)
   const [currency, setCurrency] = useState(defaultCurrency)
   const [lastDefault, setLastDefault] = useState(defaultCurrency)
   if (defaultCurrency !== lastDefault) {
@@ -40,37 +43,21 @@ export function NewPackForm({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<{ field: FieldName; message: string } | null>(null)
 
-  // Ціна змінилась: є кількість — рахуємо суму; немає — з суми рахуємо кількість.
-  // Ціну, введену руками, ніколи не міняємо. Якщо ціну не вводили, а є сума і кількість,
-  // ціна рахується з них (сума / кількість) і далі йде за ними, поки її не перепишуть руками.
-  const [priceAuto, setPriceAuto] = useState(true)
-  const autoPrice = (a: number | null, n: number | null) => {
-    if (a !== null && n !== null && n > 0) setPrice(fmt(a / n))
-    else setPrice('')
+  const type = (field: NumberField) => (v: string) => setNums((n) => ({ ...n, [field]: v }))
+  // Вийшли з поля: рахуємо; дріб занять — відкриваємо вікно.
+  const leave = (field: NumberField) => () => {
+    if (popup) return
+    const r = leaveField(nums, field)
+    setNums(r.form)
+    if (r.popup) setPopup(r.popup)
   }
-  const onPrice = (v: string) => {
-    setPrice(v)
-    setPriceAuto(v.trim() === '')
-    const p = num(v)
-    if (p === null || p <= 0) return
-    const n = num(total)
-    const a = num(amount)
-    if (n !== null) setAmount(fmt(n * p))
-    else if (a !== null) setTotal(fmt(a / p))
-  }
-  const onAmount = (v: string) => {
-    setAmount(v)
-    const a = num(v)
-    if (priceAuto) return autoPrice(a, num(total))
-    const p = num(price)
-    if (p !== null && p > 0 && a !== null) setTotal(fmt(a / p))
-  }
-  const onTotal = (v: string) => {
-    setTotal(v)
-    const n = num(v)
-    if (priceAuto) return autoPrice(num(amount), n)
-    const p = num(price)
-    if (p !== null && p > 0 && n !== null) setAmount(fmt(n * p))
+  const closeDialog = (next: typeof nums) => {
+    const from = popup!.from
+    setNums(next)
+    setPopup(null)
+    // Після вікна фокус повертається в поле, з якого людина вийшла (коли вікно вже закрилось).
+    const input = { amount: amountRef, price: priceRef, sessions: sessionsRef }[from]
+    setTimeout(() => input.current?.focus())
   }
 
   const errorFor = (f: FieldName): FieldErrorState => ({
@@ -81,6 +68,19 @@ export function NewPackForm({
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     setError(null)
+    if (popup) return
+    // «Create calendar» теж означає «вийшли з поля»: спершу рахуємо.
+    let current = nums
+    for (const field of ['amount', 'price', 'sessions'] as const) {
+      const r = leaveField(current, field)
+      current = r.form
+      if (r.popup) {
+        setNums(current)
+        return setPopup(r.popup)
+      }
+    }
+    setNums(current)
+    const { price, amount, sessions: total } = current
     const check = validateNewPack({ name, price, amount, total }, existingNames)
     if (!check.ok) return setError({ field: check.field, message: check.message })
 
@@ -96,60 +96,78 @@ export function NewPackForm({
   }
 
   return (
-    <form className="flex w-full max-w-md flex-col gap-8" onSubmit={submit}>
-      <Field label="Name" type="text" value={name} onChange={setName} hint="Yoga, English…" error={errorFor('name')} />
-      <Field
-        label={t('newCalendar.pricePerSession')}
-        type="text"
-        inputMode="decimal"
-        value={price}
-        onChange={onPrice}
-        error={errorFor('price')}
-      />
-      {/* Сума, кількість і валюта — одним рядком. */}
-      <div className="flex items-start gap-6">
-        <div className="min-w-0 flex-1">
-          <Field
-            label="Amount"
-            type="text"
-            inputMode="decimal"
-            value={amount}
-            onChange={onAmount}
-            error={errorFor('amount')}
-          />
+    <>
+      <form className="flex w-full max-w-md flex-col gap-8" onSubmit={submit}>
+        <Field
+          label="Name"
+          type="text"
+          value={name}
+          onChange={setName}
+          hint="Yoga, English…"
+          error={errorFor('name')}
+        />
+        <Field
+          label={t('newCalendar.pricePerSession')}
+          type="text"
+          inputMode="decimal"
+          value={nums.price}
+          onChange={type('price')}
+          onBlur={leave('price')}
+          inputRef={priceRef}
+          error={errorFor('price')}
+        />
+        {/* Сума, кількість і валюта — одним рядком. */}
+        <div className="flex items-start gap-6">
+          <div className="min-w-0 flex-1">
+            <Field
+              label={t('newCalendar.amount')}
+              type="text"
+              inputMode="decimal"
+              value={nums.amount}
+              onChange={type('amount')}
+              onBlur={leave('amount')}
+              inputRef={amountRef}
+              error={errorFor('amount')}
+            />
+          </div>
+          <div className="w-24 min-w-0">
+            <Field
+              label={t('newCalendar.sessions')}
+              type="text"
+              inputMode="numeric"
+              value={nums.sessions}
+              onChange={type('sessions')}
+              onBlur={leave('sessions')}
+              inputRef={sessionsRef}
+              error={errorFor('total')}
+            />
+          </div>
+          <label className="flex w-24 flex-col gap-1">
+            <span className="text-xs">Currency</span>
+            <select
+              value={currency}
+              onChange={(e) => setCurrency(e.target.value)}
+              className="border-b border-ink bg-transparent py-1 text-2xl outline-none"
+            >
+              {CURRENCIES.map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </select>
+          </label>
         </div>
-        <div className="w-24 min-w-0">
-          <Field
-            label={t('newCalendar.sessions')}
-            type="text"
-            inputMode="numeric"
-            value={total}
-            onChange={onTotal}
-            error={errorFor('total')}
-          />
-        </div>
-        <label className="flex w-24 flex-col gap-1">
-          <span className="text-xs">Currency</span>
-          <select
-            value={currency}
-            onChange={(e) => setCurrency(e.target.value)}
-            className="border-b border-ink bg-transparent py-1 text-2xl outline-none"
-          >
-            {CURRENCIES.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
-        </label>
-      </div>
-      {/* Дата оплати — останньою, над кнопкою. */}
-      <Field label="Paid on" type="date" value={paidOn} onChange={setPaidOn} hint="Optional" required={false} />
-      <ErrorText error={error?.field === 'form' ? error.message : null} />
-      <SubmitButton busy={busy}>Create calendar</SubmitButton>
-    </form>
+        {/* Дата оплати — останньою, над кнопкою. */}
+        <Field label="Paid on" type="date" value={paidOn} onChange={setPaidOn} hint="Optional" required={false} />
+        <ErrorText error={error?.field === 'form' ? error.message : null} />
+        <SubmitButton busy={busy}>Create calendar</SubmitButton>
+      </form>
+      {popup && (
+        <CheckNumbers
+          popup={popup}
+          onChange={setPopup}
+          onApply={() => closeDialog(applyPopup(nums, popup))}
+          onClose={() => closeDialog(closePopup(nums))}
+        />
+      )}
+    </>
   )
-}
-
-// Без хвоста нулів: 750, 37.5, 12.33.
-function fmt(n: number) {
-  return String(Math.round(n * 100) / 100)
 }

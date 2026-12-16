@@ -278,4 +278,7 @@ errors»); errors under the popup inputs reuse E10, E11, E12. A missing result s
   gehen nicht auf»), replacing «Check the numbers»: it says why the popup opened.
 - Ukrainian texts of the popup address the person with «ти» («Залиш суму…», «в тебе свій
   варіант?»), like the German «du». The designer approved the UK and DE texts in the table above.
+- Contrast of the «No result» option rows (`muted` on `passed`, 3.16:1) stays as it is (designer,
+  2026-12-16): in that state the choice cannot be applied (Apply is disabled), so the rows are
+  inactive.
 

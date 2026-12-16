@@ -100,7 +100,9 @@ npm run deploy                       # build locally and upload to Vercel (after
 | `src/App.tsx` | session, curtains of calendars, top bar, month calendar, shared view (`?view=<token>`) |
 | `src/Curtains.tsx` | horizontal accordion («curtains») with sliding animation |
 | `src/Auth.tsx` | log in, sign up, reset and new password; shared `Field`, `SubmitButton`, `ErrorText` |
-| `src/NewPack.tsx` | «+ New» form: price per session, amount and sessions calculate each other |
+| `src/NewPack.tsx` | «+ New» form: wires the fields to `packNumbers.ts` and opens `CheckNumbers` |
+| `src/packNumbers.ts` | the rules of amount, sessions and price (pure, unit-tested) |
+| `src/CheckNumbers.tsx` | dialog «Sessions don't divide evenly» over the «+ New» form |
 | `src/validateNewPack.ts` | checks of the «+ New» form (errors E8–E12); the calendar name check is shared with Rename |
 | `src/Schedule.tsx` | popover on a day: sessions of that day (edit time, cancel) and schedule one more |
 | `src/Share.tsx` | share a calendar view-only by link |
@@ -125,8 +127,10 @@ npm run deploy                       # build locally and upload to Vercel (after
 - The word for what is paid for is **session** (UK заняття, DE Einheit), everywhere: interface, code,
   database (table `sessions`).
 - Server errors: one friendly text above the main button, never a red field; details only in the console.
-- Price per session: today it is never changed automatically; the new rules in spec
-  «Amount, sessions and price» replace this once implemented.
+- Amount, sessions and price (spec «Amount, sessions and price»): any two give the third when the
+  person leaves the field; with all three filled, Sessions ↔ Price follow each other and Amount stays.
+  Sessions are always whole: a fraction opens the dialog «Sessions don't divide evenly». A number the
+  person typed is never overwritten.
 - Scheduling: one session at a time, no repeats; several per day allowed; no more than paid.
 - A session is «Passed» once it is over (end time, else start time, else end of its day), «Planned»
   before that — by the device clock, worked out when shown (`src/sessionState.ts`), not stored.

@@ -4,7 +4,8 @@ import en from '../../src/locales/en.json'
 
 // Тексти у файлах перекладу мають збігатися зі специфікаціями слово в слово:
 // «Session and friendly errors» (specs/003-session-and-friendly-errors/spec.md, таблиці FR-002 і FR-004)
-// і «Rename and delete a calendar» (specs/005-rename-delete-calendar/spec.md, таблиця «New texts»).
+// «Rename and delete a calendar» (specs/005-rename-delete-calendar/spec.md, таблиця «New texts»)
+// і «Amount, sessions and price» (specs/002-new-calendar-calculation/spec.md, таблиця «New interface texts»).
 
 // Рядки таблиць специфікації: клітинки без країв.
 function tableRows(path: string): string[][] {
@@ -17,6 +18,7 @@ function tableRows(path: string): string[][] {
 
 const rows = tableRows('specs/003-session-and-friendly-errors/spec.md')
 const renameDeleteRows = tableRows('specs/005-rename-delete-calendar/spec.md')
+const calculationRows = tableRows('specs/002-new-calendar-calculation/spec.md')
 
 // Ключ → як знайти рядок у таблиці. FR-002: за англійським текстом (3-й стовпчик).
 // FR-004: за номером помилки (1-й стовпчик).
@@ -59,12 +61,28 @@ const CALENDAR_SETTINGS: Record<string, string> = {
   'calendarSettings.wait': 'Busy',
 }
 
+// «Amount, sessions and price»: ключ → перший стовпчик таблиці текстів (Key · EN · UK · DE).
+const CALCULATION: Record<string, string> = {
+  'newCalendar.amount': 'Amount label',
+  'checkNumbers.title': 'Popup title',
+  'checkNumbers.question': 'Question',
+  'checkNumbers.keepAmount': 'Option 1 label',
+  'checkNumbers.priceBecomes': 'Option 1 result',
+  'checkNumbers.keepPrice': 'Option 2 label',
+  'checkNumbers.amountBecomes': 'Option 2 result',
+  'checkNumbers.apply': 'Button',
+  'checkNumbers.close': 'Close icon label',
+}
+
 const LANG_COLUMN = { en: 2, uk: 3, de: 4 } as const
 
 // Текст зі специфікації для ключа й мови.
 function specText(key: string, lang: keyof typeof LANG_COLUMN): string {
-  if (key in CALENDAR_SETTINGS) {
-    const row = renameDeleteRows.find((r) => r.length === 4 && r[0] === CALENDAR_SETTINGS[key])
+  if (key in CALENDAR_SETTINGS || key in CALCULATION) {
+    const [table, label] = key in CALCULATION
+      ? [calculationRows, CALCULATION[key]]
+      : [renameDeleteRows, CALENDAR_SETTINGS[key]]
+    const row = table.find((r) => r.length === 4 && r[0] === label)
     if (!row) throw new Error(`No row in spec for ${key}`)
     return row[LANG_COLUMN[lang] - 1]
   }
@@ -75,7 +93,7 @@ function specText(key: string, lang: keyof typeof LANG_COLUMN): string {
   return row[LANG_COLUMN[lang]]
 }
 
-const ALL_KEYS = [...Object.keys(LABELS), ...Object.keys(ERRORS), ...Object.keys(CALENDAR_SETTINGS)].sort()
+const ALL_KEYS = [...Object.keys(LABELS), ...Object.keys(ERRORS), ...Object.keys(CALENDAR_SETTINGS), ...Object.keys(CALCULATION)].sort()
 
 describe('English texts (src/locales/en.json)', () => {
   it('has exactly the keys of the specs', () => {
