@@ -4,14 +4,12 @@ What is done, what is in progress and what comes next. Updated 2026-12-16.
 Every new feature goes through Spec Kit (see «How we work» in `CLAUDE.md`) and must follow
 `.specify/memory/constitution.md`.
 
+## Done
+
+- 2026-12-16 — Spec Kit adopted: constitution, spec «Product description», spec «Amount,
+  sessions and price», roadmap ([pull request #1](https://github.com/marichrap-hue/stillgot/pull/1)).
+
 ## In progress
-
-### 1. Spec Kit adoption — branch `spec-kit`
-
-- Done: Spec Kit installed; constitution v1.0.0; spec «Product description» (`specs/001-…`,
-  today's behaviour plus the designer's review); spec «Amount, sessions and price» (`specs/002-…`).
-- Next: push the branch and open a pull request into `main` («Adopt Spec Kit»). Only documents, no
-  code changes.
 
 ### 2. Amount, sessions and price — `specs/002-new-calendar-calculation`
 
