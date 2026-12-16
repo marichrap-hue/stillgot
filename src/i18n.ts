@@ -6,6 +6,10 @@ import en from './locales/en.json'
 
 export type TextKey = keyof typeof en
 
-export function t(key: TextKey): string {
-  return en[key]
+// Числа в тексті: t('checkNumbers.keepAmount', { amount: '750' }) → «Keep amount 750».
+// Немає значення — {amount} лишається видно, щоб помилку було помітно.
+export function t(key: TextKey, values?: Record<string, string>): string {
+  const text: string = en[key]
+  if (!values) return text
+  return text.replace(/\{(\w+)\}/g, (all, name: string) => values[name] ?? all)
 }

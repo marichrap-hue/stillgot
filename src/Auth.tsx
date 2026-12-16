@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useState, type FormEvent, type ReactNode, type Ref } from 'react'
 import { ArrowRight, Eye, EyeOff } from 'pixelarticons/react'
 import { CurtainRow } from './Curtains'
 import { FieldError, toFormError, type FormError } from './errors'
@@ -232,8 +232,12 @@ export function Field({
   error,
   required = true,
   inputMode,
+  onBlur,
+  inputRef,
 }: {
   required?: boolean
+  onBlur?: () => void
+  inputRef?: Ref<HTMLInputElement>
   inputMode?: 'numeric' | 'decimal'
   label: string
   type: string
@@ -257,6 +261,8 @@ export function Field({
           type={type}
           value={value}
           onChange={(e) => onChange(e.target.value)}
+          onBlur={onBlur}
+          ref={inputRef}
           autoComplete={autoComplete}
           required={required}
           inputMode={inputMode}
@@ -311,14 +317,16 @@ const BUTTON = 'flex items-center justify-between bg-ink p-2 text-lg text-paper 
 export function SubmitButton({
   busy,
   busyLabel = 'Wait…',
+  disabled = false,
   children,
 }: {
   busy: boolean
+  disabled?: boolean
   busyLabel?: string
   children: ReactNode
 }) {
   return (
-    <button type="submit" disabled={busy} className={BUTTON}>
+    <button type="submit" disabled={busy || disabled} className={BUTTON}>
       <span>{busy ? busyLabel : children}</span>
       <ArrowRight />
     </button>

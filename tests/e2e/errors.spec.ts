@@ -79,12 +79,14 @@ test.describe('New calendar', () => {
     await expect(page.getByText('How much is one session?')).toBeVisible()
   })
 
-  test('E12: 700 at 75 does not split → whole-number error under Sessions', async ({ page }) => {
+  // Дріб, введений у Sessions руками, нічого не рахує (спец «Amount, sessions and price», edge cases).
+  test('E12: 9.5 typed into Sessions → whole-number error under Sessions', async ({ page }) => {
     await mockSupabase(page, { signedIn: true })
     await page.goto('/')
     await openCurtain(page).getByLabel('Name').fill('Yoga')
     await openCurtain(page).getByLabel('Price per session').fill('75')
-    await openCurtain(page).getByLabel('Amount').fill('700')
+    await openCurtain(page).getByLabel('Sessions', { exact: true }).fill('9.5')
+    await openCurtain(page).getByLabel('Amount').fill('712.5')
     await openCurtain(page).getByRole('button', { name: 'Create calendar' }).click()
     await expect(page.getByText("Sessions must be a whole number — half a session won't count 🙂")).toBeVisible()
   })

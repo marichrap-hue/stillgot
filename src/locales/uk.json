@@ -28,5 +28,14 @@
   "calendarSettings.deleteWarning": "Усі заняття цього календаря буде видалено разом із ним, а посилання для перегляду перестане працювати. Цю дію не можна скасувати.",
   "calendarSettings.deleteForGood": "Видалити назавжди",
   "calendarSettings.cancel": "Скасувати",
-  "calendarSettings.wait": "Зачекайте…"
+  "calendarSettings.wait": "Зачекайте…",
+  "newCalendar.amount": "Сума",
+  "checkNumbers.title": "Заняття не ділиться націло",
+  "checkNumbers.question": "На жаль, математика не на твоєму боці: {amount} ÷ {price} = {exact} занять. Ми округлили до {sessions}. Залишити так чи в тебе свій варіант?",
+  "checkNumbers.keepAmount": "Залиш суму {amount}",
+  "checkNumbers.priceBecomes": "ціна стане {price}",
+  "checkNumbers.keepPrice": "Залиш ціну {price}",
+  "checkNumbers.amountBecomes": "сума стане {amount}",
+  "checkNumbers.apply": "Застосувати",
+  "checkNumbers.close": "Закрити"
 }
