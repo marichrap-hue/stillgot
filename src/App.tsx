@@ -18,7 +18,7 @@ import { SchedulePanel } from './Schedule'
 import { ShareButton } from './Share'
 import { supabase } from './supabase'
 
-// Розкладка — за макетом у Figma (Fashion, кадр «1», 157:795).
+// Розкладка — за макетом у Figma «StillGot»; кольори, текст і компоненти — docs/design-system.md.
 
 const ALL_ID = 'all'
 // Перша шторка — «+ New»: у ній форма нового календаря.
@@ -314,8 +314,11 @@ function MonthCalendar({
   readOnly?: boolean // перегляд за посиланням: дні не клікаються, без налаштувань і «поділитися»
   onChanged: () => Promise<void>
 }) {
-  const today = new Date()
-  const [month, setMonth] = useState({ y: today.getFullYear(), m: today.getMonth() })
+  // Відкривається поточний місяць.
+  const [month, setMonth] = useState(() => {
+    const today = new Date()
+    return { y: today.getFullYear(), m: today.getMonth() }
+  })
   const [picked, setPicked] = useState<string | null>(null)
 
   const byDate = new Map<string, DayLesson[]>()

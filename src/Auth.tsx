@@ -32,7 +32,7 @@ export function AuthScreen() {
 }
 
 // Відкрита шторка: лого зліва вгорі, назва справа, під лінією — вміст.
-export function AuthCurtain({ title, children }: { title: string; children: ReactNode }) {
+function AuthCurtain({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="flex min-h-0 min-w-[320px] flex-1 flex-col overflow-auto px-6 pb-6">
       <div className="flex items-center py-2">

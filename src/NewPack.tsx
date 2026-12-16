@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { ErrorText, Field, SubmitButton, type FieldErrorState } from './Auth'
+import { CURRENCIES } from './currencies'
 import { supabase } from './supabase'
 
 // Новий календар = новий пакет занять: назва, ціна заняття, сума, кількість, коли оплачено.
@@ -8,8 +9,6 @@ import { supabase } from './supabase'
 // Ціна заняття, сума й кількість рахуються одна від одної: сума = кількість × ціна.
 // Ціну вводить людина, сама вона не перераховується ніколи:
 //   ціна 75, сума 750 → кількість 10; кількість змінили на 12 → сума стала 900.
-
-export const CURRENCIES = ['EUR', 'USD', 'UAH', 'GBP', 'PLN', 'CHF', 'CAD']
 
 type FieldName = 'name' | 'price' | 'amount' | 'total' | 'form'
 

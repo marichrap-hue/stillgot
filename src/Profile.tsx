@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import type { User } from '@supabase/supabase-js'
 import { ChevronDown, ChevronUp, Close } from 'pixelarticons/react'
 import { ErrorText, Field, PasswordField, SubmitButton } from './Auth'
-import { CURRENCIES } from './NewPack'
+import { CURRENCIES } from './currencies'
 import { supabase } from './supabase'
 
 // Профіль — спливаюче вікно під іконкою профілю (як меню облікового запису Google),

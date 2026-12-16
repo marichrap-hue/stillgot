@@ -39,19 +39,27 @@ export function SchedulePanel({
 
   // Поруч із днем: праворуч від нього, а якщо не влазить — ліворуч; по висоті — у межах екрана.
   useLayoutEffect(() => {
-    const anchor = ref.current?.parentElement?.getBoundingClientRect()
-    const box = ref.current?.getBoundingClientRect()
-    if (!anchor || !box) return
-    const gap = 4
-    const vw = window.innerWidth
-    const vh = window.innerHeight
-    let left = anchor.right + gap
-    if (left + box.width > vw - 8) left = anchor.left - box.width - gap
-    left = Math.max(8, Math.min(left, vw - box.width - 8))
-    const top = Math.max(8, Math.min(anchor.top, vh - box.height - 8))
-    // Перераховуємо після кожної зміни вмісту (скасували заняття — вікно стало нижчим).
-    setPos((p) => (p && p.left === left && p.top === top ? p : { left, top }))
-  })
+    const el = ref.current
+    if (!el) return
+    const place = () => {
+      const anchor = el.parentElement?.getBoundingClientRect()
+      const box = el.getBoundingClientRect()
+      if (!anchor) return
+      const gap = 4
+      const vw = window.innerWidth
+      const vh = window.innerHeight
+      let left = anchor.right + gap
+      if (left + box.width > vw - 8) left = anchor.left - box.width - gap
+      left = Math.max(8, Math.min(left, vw - box.width - 8))
+      const top = Math.max(8, Math.min(anchor.top, vh - box.height - 8))
+      setPos((p) => (p && p.left === left && p.top === top ? p : { left, top }))
+    }
+    place()
+    // Вміст змінився (скасували заняття, відкрили правку часу) — вікно змінило розмір, ставимо заново.
+    const observer = new ResizeObserver(place)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
