@@ -1,0 +1,33 @@
+name: Checks
+
+# Lint and unit tests on every pull request.
+# Free: standard GitHub-hosted runners cost nothing for public repositories.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+# A new push to the same pull request stops the previous run.
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint and unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Unit tests
+        run: npm test
