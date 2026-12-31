@@ -3,7 +3,7 @@
 **Live:** https://stillgot.vercel.app
 
 A tracker for prepaid session packs: how many sessions you paid for, how many have passed,
-how many are planned, how many are left — and when it's time to buy the next pack.
+how many are planned and how many are left — so it is visible when the paid ones run out.
 
 Design and product by Maryna Petrenko (UI/UX designer). Brutalist visual style:
 black and white with warm grey, no rounded corners or shadows, black dividers.
@@ -12,12 +12,16 @@ black and white with warm grey, no rounded corners or shadows, black dividers.
 
 - Sign up / log in / password reset by email
 - Calendars as a horizontal "curtain" accordion — one per session pack, plus "All" once there are two or more
-- New calendar: price per session, amount and number of sessions are calculated from each other
+- New calendar: price per session, amount and number of sessions are calculated from each other;
+  if the sessions don't divide evenly, a dialog asks which number to keep
 - Month view that fits the screen: passed, planned and free days at a glance
 - Click a day to schedule a session (optional time), several sessions per day, edit time or cancel
+- Sessions turn from planned to passed by themselves once they are over
+- Calendar settings: rename a calendar or delete it with its sessions
 - Profile popover: change email or password, default currency, delete account
 - Share a calendar by a view-only link; stop sharing at any time
-- Friendly error messages; interface texts in translation files (English, Ukrainian, German)
+- Friendly error messages
+- Interface in English; Ukrainian and German are on the [roadmap](docs/roadmap.md)
 
 ## Stack
 
@@ -26,6 +30,7 @@ black and white with warm grey, no rounded corners or shadows, black dividers.
 | UI | React 19, TypeScript (strict), Tailwind CSS 4, Pixelarticons, Inter |
 | Build | Vite 8, oxlint, Node 24 |
 | Tests | Vitest (logic, texts), Playwright (screens; Supabase answers mocked) |
+| Checks | GitHub Actions: lint and Vitest on every pull request |
 | Data and auth | Supabase: email + password auth, Postgres tables `packs` and `sessions` with row-level security — each user sees only their own data; view-only share links via an RPC |
 | Hosting | Vercel |
 
@@ -50,11 +55,17 @@ src/
   App.tsx         calendars as curtains, month view, shared view-only page
   Curtains.tsx    horizontal accordion with sliding animation
   Auth.tsx        log in, sign up, password reset; shared form fields
-  NewPack.tsx     new calendar form (price, amount and sessions calculate each other)
+  NewPack.tsx     new calendar form
+  packNumbers.ts  rules of amount, sessions and price
+  CheckNumbers.tsx    dialog «Sessions don't divide evenly»
   validateNewPack.ts  checks of the new calendar form
   Schedule.tsx    schedule, retime or cancel a session on a day
+  sessionState.ts whether a session is passed or planned
   Share.tsx       share a calendar by a view-only link
+  CalendarSettings.tsx  rename or delete a calendar
   Profile.tsx     profile popover: email, password, default currency, delete account
+  MenuRow.tsx     rows of the profile and calendar settings popovers
+  currencies.ts   currency list
   data.ts         types and Supabase queries
   errors.ts       friendly error texts; technical details go to the browser console only
   i18n.ts, locales/   interface texts in English, Ukrainian and German
