@@ -45,6 +45,7 @@ Each item becomes its own spec. «Design» means Maryna draws it first.
 
 | # | Feature | Source | Design needed |
 |---|---|---|---|
+| 25 | New colours in two levels, in Figma and in code. Palette: White `#FCFCFA`, Gray 100 `#E5E5E3`, Gray 300 `#B2B2B1`, Gray 500 `#80807E`, Gray 700 `#4D4D4B`, Gray 900 `#1A1A19`, Red 700 `#C41B17`. Roles: `text/primary` Gray 900, `text/secondary` Gray 700, `text/muted` Gray 500 (large numbers only), `text/inverse` White, `surface/light` White, `surface/grey` Gray 100, `surface/inverse` Gray 900, `border/strong` Gray 900, `border/subtle` Gray 300, `error` Red 700. A passed day is Gray 100 on a white curtain and White on a grey one. An inactive button is Gray 100 with Gray 700 text on white, `surface/disabled` Gray 300 with White text on grey | designer's decision 2026-12-31 | yes — variables in Figma |
 | 23 | Calendar without a payment. «Create calendar» without the amount and the number of sessions opens a dialog «the payment amount and the number of sessions are not filled in»: fill them in (back to the form, everything typed stays) or create the calendar without a payment. Payment details can be added later, also when the paid sessions run out. Scheduling with no paid sessions left opens a dialog «no paid sessions» with «add payment details». The database must accept a calendar without a number of sessions | designer's review of the spec «Order and date in the new calendar form», 2026-12-31 | yes — both dialogs, adding a payment, the calendar without a payment (now the black «10 Paid» badge) |
 | 9 | Notifications about success and failure of actions | review note 5 | yes |
 | 8 | Loading indicator: standard first, own design later | review note 6 | later |
@@ -63,7 +64,7 @@ Each item becomes its own spec. «Design» means Maryna draws it first.
 | 21 | Default currency at sign-up: a new user is offered to set it now or later, and chooses | designer's request 2026-12-31 | yes |
 | 24 | Payment date on the black badge with the month in letters: «31 Dec 2026» instead of «31.12.26», so day and month are not mixed up; the date in the day popover stays. First check that it fits the badge on the phone. The date format goes into the design system; with three languages (item 5) month and order follow the language of the site | designer's request 2026-12-31, after Apple's guidance on dates | no — only the date on the badge in Figma |
 
-Order set by Maryna on 2026-12-16 (item 23 put first on 2026-12-31): top to bottom, the next item is the
+Order set by Maryna on 2026-12-16 (items 25 and 23 put first on 2026-12-31): top to bottom, the next item is the
 first row.
 
 ## Optional, later
