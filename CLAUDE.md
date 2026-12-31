@@ -17,13 +17,12 @@ keep code, docs and git history clean.
 - Answer in **Ukrainian**, in numbered points, in UX words rather than code words.
 - Every question must stand on its own: where in the product, how it works now, the options, an
   example. Never ask «так?» about a fragment of an earlier message.
-- She is not a developer: tell her exactly what to click or paste, one step at a time.
+- Give instructions one step at a time: exactly what to click or paste.
 - Never state something about the project you haven't checked; say «не перевіряв» instead.
 - Take her words literally. Don't add, move or "improve" what she didn't ask for; if unclear — ask.
 - Design decisions below are hers: don't change them without asking.
 - Commit / push / deploy only when she says so.
-- This is a **personal** project: nothing from her work (Zentax, D2) and never her work email.
-  Everything must stay **free**: no paid plans, no custom domain.
+- This is a **personal** project. Everything must stay **free**: no paid plans, no custom domain.
 - Secrets (passwords, app passwords, API keys) she enters herself; never type them for her.
 
 ## How we work: Spec Kit
@@ -60,12 +59,13 @@ The project follows spec-driven development with GitHub Spec Kit (installed 2026
 | What | Where |
 |---|---|
 | Code | `~/Projects/Stillgot`, GitHub `marichrap-hue/stillgot` (public), branch `main` |
-| Site | https://stillgot.vercel.app — Vercel account `petrenkomarryna-del` |
-| Database and auth | Supabase project `zwpcsbnzleygcobvobvq` (account `petrenkomarryna-del`) |
-| Auth emails | Sent from `stillgotcheck@gmail.com` via Gmail SMTP (Supabase → Authentication → SMTP) |
+| Site | https://stillgot.vercel.app (Vercel) |
+| Database and auth | Supabase |
+| Auth emails | Sent via Gmail SMTP (Supabase → Authentication → SMTP) |
 | Supabase keys | `.env.local` (not in git), template `.env.example` |
 | Rules, plan, specs | `.specify/memory/constitution.md`, `docs/roadmap.md`, `specs/` |
-| Design system | `docs/design-system.md`; in Figma — file «Design system» in Drafts of marichrap@gmail.com (variables + components) |
+| Design system | `docs/design-system.md`; in Figma — file «Design system» (variables + components) |
+| Private notes (accounts, emails) | `CLAUDE.local.md` — only on Maryna's computer, not in git |
 | Figma kit plugin | `figma-plugin/` — only on Maryna's Mac, not in git until the kit is finished |
 
 ## Set up on a new computer
@@ -73,8 +73,9 @@ The project follows spec-driven development with GitHub Spec Kit (installed 2026
 1. Node 24 (`nvm install 24`), then `npm install`.
 2. `cp .env.example .env.local` and fill in the Supabase URL and publishable key
    (Supabase → Project Settings → API). Never the secret / service-role key.
-3. `git config user.email petrenkomarryna@gmail.com` (see the deploy note below).
-4. Deploying needs the Vercel CLI logged in to `petrenkomarryna-del` (`npx vercel login`, she logs in).
+3. Copy `CLAUDE.local.md` from the old computer and set `git config user.email` to the email named there
+   (see the deploy note below).
+4. Deploying needs the Vercel CLI logged in (`npx vercel login`, she logs in).
 
 ## Commands
 
