@@ -51,6 +51,7 @@ Each item becomes its own spec. «Design» means Maryna draws it first.
 | 17 | Anonymous, cookieless visit counts (check Vercel free limits first) | constitution VII | no |
 | 19 | Subscriptions with auto-renewal; totals per currency (distant future) | designer's plan | yes |
 | 20 | Calendar settings, extended: change amount, sessions, price per session, currency, payment date (the required part is item 14) | designer's plan, split 2026-12-16 | yes |
+| 21 | Default currency at sign-up: a new user is offered to set it now or later, and chooses | designer's request 2026-12-31 | yes |
 
 Order set by Maryna on 2026-12-16: top to bottom, the next item is the first row.
 
