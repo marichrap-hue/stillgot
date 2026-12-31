@@ -29,3 +29,17 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
+
+/* Поле дати має власний календарик (DateField), тож іконку браузера ховаємо. */
+input[type='date']::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+/* Firefox не дає сховати свою іконку: вона стоїть у правому краї поля. Тому поле заходить
+   на 2rem під наші іконки, а цей край обрізано — його не видно й на нього не натиснути. */
+@supports (-moz-appearance: none) {
+  input[type='date'] {
+    margin-right: -2rem;
+    clip-path: inset(0 2rem 0 0);
+  }
+}

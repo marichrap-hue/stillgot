@@ -108,7 +108,7 @@ today, the chosen date, no date.
 - [X] T017 [P] Update CLAUDE.md: code map (`NUMBER_FIELDS`, `localDay`), design decisions (order of the fields shared with the dialog, today's date); docs/roadmap.md: item 22 → «In progress» with `specs/007-form-order-and-date`
 - [X] T018 Run all checks from quickstart.md: type check, lint, `npm test`, `npm run test:e2e` (desktop and mobile), build; look at the form and the dialog by eye on desktop and mobile size; tests/unit/pack-numbers.test.ts has no changes (FR-009)
 - [X] T019 After the designer says so: commit, push, open the pull request into `main`; the check from .github/workflows/checks.yml passes
-- [ ] T020 After merge, when the designer says so: `npm run deploy`; the designer looks at the form on the live site; docs/roadmap.md item 22 → «Done» with the pull request link
+- [X] T020 After merge, when the designer says so: `npm run deploy`; the designer looks at the form on the live site; docs/roadmap.md item 22 → «Done» with the pull request link
 
 ---
 
@@ -130,3 +130,7 @@ today, the chosen date, no date.
 
 - **MVP**: Phases 1–3 (US1) already give the new order in the form.
 - **Then**: US2 and US3. All three are released together, by deploy only — no database step.
+
+## Phase 7: Convergence
+
+- [X] T023 Hide the browser's own calendar icon of Paid on in Firefox too, so that only our cross and calendar icon are seen there: src/Auth.tsx hides it only through `::-webkit-calendar-picker-indicator`, which Firefox does not support; look at the field in a real Firefox before and after per FR-012 (partial)
