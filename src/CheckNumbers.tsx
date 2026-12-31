@@ -2,7 +2,8 @@ import { useEffect, useId, useRef, type KeyboardEvent } from 'react'
 import { Close } from 'pixelarticons/react'
 import { Field, SubmitButton } from './Auth'
 import { t } from './i18n'
-import { popupView, type NumberField, type Popup } from './packNumbers'
+import { popupView, type Popup } from './packNumbers'
+import { NUMBER_FIELDS, NUMBER_LOOK, type NumberField } from './validateNewPack'
 
 // Вікно «Sessions don't divide evenly» поверх форми «+ New» (спец «Amount, sessions and price»).
 // Дизайн-система: Dialog на Scrim, поля Field, вибір Option (вигляд B), одна чорна кнопка Apply.
@@ -50,19 +51,6 @@ export function CheckNumbers({
     ;(e.shiftKey ? all[all.length - 1] : all[0]).focus()
   }
 
-  const field = (name: NumberField, label: string, inputMode: 'decimal' | 'numeric') => (
-    <Field
-      label={label}
-      type="text"
-      inputMode={inputMode}
-      required={false}
-      value={popup[name]}
-      onChange={(v) => onChange({ ...popup, [name]: v })}
-      inputRef={name === 'price' ? firstInput : undefined}
-      error={{ invalid: view.errors[name], message: view.errors[name] ? t(ERROR_TEXT[name]) : undefined }}
-    />
-  )
-
   const none = '—'
   const options = [
     {
@@ -108,9 +96,20 @@ export function CheckNumbers({
           {t('checkNumbers.question', popup.question)}
         </p>
         <div className="flex flex-col gap-6 sm:grid sm:grid-cols-3">
-          {field('price', t('newCalendar.pricePerSession'), 'decimal')}
-          {field('amount', t('newCalendar.amount'), 'decimal')}
-          {field('sessions', t('newCalendar.sessions'), 'numeric')}
+          {/* Порядок — той самий, що у формі. */}
+          {NUMBER_FIELDS.map((name, i) => (
+            <Field
+              key={name}
+              label={t(NUMBER_LOOK[name].label)}
+              type="text"
+              inputMode={NUMBER_LOOK[name].inputMode}
+              required={false}
+              value={popup[name]}
+              onChange={(v) => onChange({ ...popup, [name]: v })}
+              inputRef={i === 0 ? firstInput : undefined}
+              error={{ invalid: view.errors[name], message: view.errors[name] ? t(ERROR_TEXT[name]) : undefined }}
+            />
+          ))}
         </div>
         {/* Числа вже збігаються — вибирати нічого. */}
         {!view.matching && (

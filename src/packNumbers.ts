@@ -1,4 +1,4 @@
-import { num } from './validateNewPack'
+import { num, type NumberField } from './validateNewPack'
 
 // Правила форми «+ New»: сума, кількість занять і ціна за заняття (спец «Amount, sessions and price»).
 // Тут лише числа, без екрана: форма передає подію «людина вийшла з поля» й показує, що повернулось.
@@ -8,8 +8,6 @@ import { num } from './validateNewPack'
 //   ціна лишається. Сума — те, що реально заплатили, сама не змінюється ніколи.
 // – Заняття завжди ціле. Якщо виходить дріб, у форму він не йде: відкривається вікно
 //   «Sessions don't divide evenly», де людина вибирає, що лишити — суму чи ціну.
-
-export type NumberField = 'amount' | 'price' | 'sessions'
 
 // Числа форми (data-model.md, Form.*). Значення — рядки, як у полях.
 export interface FormNumbers {
@@ -36,6 +34,7 @@ export interface Popup {
   from: NumberField
 }
 
+// Порядок розрахунку. Це не порядок полів на екрані (той — NUMBER_FIELDS).
 const FIELDS: NumberField[] = ['amount', 'price', 'sessions']
 
 export function emptyForm(): FormNumbers {

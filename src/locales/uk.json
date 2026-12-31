@@ -30,6 +30,8 @@
   "calendarSettings.cancel": "Скасувати",
   "calendarSettings.wait": "Зачекайте…",
   "newCalendar.amount": "Сума",
+  "newCalendar.clearDate": "Стерти дату",
+  "newCalendar.chooseDate": "Вибрати дату",
   "checkNumbers.title": "Заняття не ділиться націло",
   "checkNumbers.question": "На жаль, математика не на твоєму боці: {amount} ÷ {price} = {exact} занять. Ми округлили до {sessions}. Залишити так чи в тебе свій варіант?",
   "checkNumbers.keepAmount": "Залиш суму {amount}",

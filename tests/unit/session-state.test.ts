@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { sessionStatus, withStatusesAt } from '../../src/sessionState'
+import { localDay, sessionStatus, withStatusesAt } from '../../src/sessionState'
 import type { Pack } from '../../src/data'
 
 // Правило «заняття минуло» (spec «Sessions pass automatically», data-model.md «Session state»).
@@ -11,6 +11,18 @@ const s = (date: string, startTime: string | null = null, endTime: string | null
   date,
   startTime,
   endTime,
+})
+
+describe('localDay', () => {
+  it('is the day of the device, with leading zeros', () => {
+    expect(localDay(NOON)).toBe('2026-12-16')
+    expect(localDay(at(2027, 1, 5, 9))).toBe('2027-01-05')
+  })
+
+  it('changes at local midnight', () => {
+    expect(localDay(at(2026, 12, 31, 23, 59))).toBe('2026-12-31')
+    expect(localDay(at(2027, 1, 1, 0, 30))).toBe('2027-01-01')
+  })
 })
 
 describe('sessionStatus', () => {

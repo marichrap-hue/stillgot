@@ -53,7 +53,7 @@ Collapsed curtain strip: 14 (56px).
 
 Pixelarticons, 24px, colour follows the text next to them:
 ArrowRight, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Close, Share, SettingsCog, Pencil,
-Logout, User, Eye, EyeOff.
+Logout, User, Eye, EyeOff, Calendar.
 
 ## Components
 
@@ -61,6 +61,7 @@ Logout, User, Eye, EyeOff.
 |---|---|---|
 | Button | Default, Disabled | full-width black bar, label left, arrow right; disabled — `passed` fill, `muted` text |
 | Field | Default, Error | label above (hint on the right), value, 1px black line below; error — label, line and value red, message under the field |
+| Date field | With a date, Empty | a Field with icons at its right edge: Close (clears the date, only while there is one) and Calendar (opens the browser's date picker), 8px apart |
 | Paid badge | — | black bar: number + «Paid» left, payment date right (date optional) |
 | Counter | Passed, Planned (muted), Not scheduled | small label above a large number |
 | Day cell | Empty, Passed, Planned | grey line on top; passed — `passed` fill and `muted` text; planned — black fill, white text |

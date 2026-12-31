@@ -1,14 +1,14 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { ErrorText, Field, SubmitButton, type FieldErrorState } from './Auth'
+import { DateField, ErrorText, Field, SubmitButton, type FieldErrorState } from './Auth'
 import { CheckNumbers } from './CheckNumbers'
 import { CURRENCIES } from './currencies'
 import { friendlyError } from './errors'
 import { t } from './i18n'
-import { applyPopup, closePopup, emptyForm, leaveField, type NumberField, type Popup } from './packNumbers'
+import { applyPopup, closePopup, emptyForm, leaveField, type Popup } from './packNumbers'
 import { supabase } from './supabase'
-import { validateNewPack, type NewPackField } from './validateNewPack'
+import { NUMBER_FIELDS, NUMBER_LOOK, validateNewPack, type NewPackField, type NumberField } from './validateNewPack'
 
-// Новий календар = новий пакет занять: назва, ціна заняття, сума, кількість, коли оплачено.
+// Новий календар = новий пакет занять: назва, ціна заняття, кількість, сума, валюта, коли оплачено.
 // Форма в тому ж стилі, що вхід: поля з лінією знизу, чорна плашка-кнопка.
 //
 // Ціна заняття, сума й кількість рахуються одна від одної, коли людина виходить з поля
@@ -18,10 +18,12 @@ import { validateNewPack, type NewPackField } from './validateNewPack'
 type FieldName = NewPackField | 'form'
 
 export function NewPackForm({
+  today,
   existingNames,
   onCreated,
   defaultCurrency,
 }: {
+  today: string // YYYY-MM-DD
   defaultCurrency: string
   existingNames: string[]
   onCreated: (id: string) => void
@@ -29,17 +31,21 @@ export function NewPackForm({
   const [name, setName] = useState('')
   const [nums, setNums] = useState(emptyForm)
   const [popup, setPopup] = useState<Popup | null>(null)
-  const amountRef = useRef<HTMLInputElement>(null)
-  const priceRef = useRef<HTMLInputElement>(null)
-  const sessionsRef = useRef<HTMLInputElement>(null)
+  const inputs = {
+    price: useRef<HTMLInputElement>(null),
+    sessions: useRef<HTMLInputElement>(null),
+    amount: useRef<HTMLInputElement>(null),
+  }
   const [currency, setCurrency] = useState(defaultCurrency)
   const [lastDefault, setLastDefault] = useState(defaultCurrency)
   if (defaultCurrency !== lastDefault) {
     setLastDefault(defaultCurrency)
     setCurrency(defaultCurrency)
   }
-  // Дата оплати необов'язкова: наступний пакет часто платять, коли закінчились оплачені.
-  const [paidOn, setPaidOn] = useState('')
+  // Дата оплати: поки її не чіпали (null) — сьогодні; змінену чи стерту ('') не замінюємо.
+  // Вона необов'язкова: календар можна створити й до оплати.
+  const [ownPaidOn, setOwnPaidOn] = useState<string | null>(null)
+  const paidOn = ownPaidOn ?? today
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<{ field: FieldName; message: string } | null>(null)
 
@@ -56,8 +62,7 @@ export function NewPackForm({
     setNums(next)
     setPopup(null)
     // Після вікна фокус повертається в поле, з якого людина вийшла (коли вікно вже закрилось).
-    const input = { amount: amountRef, price: priceRef, sessions: sessionsRef }[from]
-    setTimeout(() => input.current?.focus())
+    setTimeout(() => inputs[from].current?.focus())
   }
 
   const errorFor = (f: FieldName): FieldErrorState => ({
@@ -80,14 +85,14 @@ export function NewPackForm({
       }
     }
     setNums(current)
-    const { price, amount, sessions: total } = current
-    const check = validateNewPack({ name, price, amount, total }, existingNames)
+    const { price, sessions, amount } = current
+    const check = validateNewPack({ name, price, sessions, amount }, existingNames)
     if (!check.ok) return setError({ field: check.field, message: check.message })
 
     setBusy(true)
     const { data, error: dbError } = await supabase
       .from('packs')
-      .insert({ name: check.name, total: check.total, amount: check.amount, currency, paid_on: paidOn || null })
+      .insert({ name: check.name, total: check.sessions, amount: check.amount, currency, paid_on: paidOn || null })
       .select('id')
       .single()
     setBusy(false)
@@ -106,43 +111,22 @@ export function NewPackForm({
           hint="Yoga, English…"
           error={errorFor('name')}
         />
-        <Field
-          label={t('newCalendar.pricePerSession')}
-          type="text"
-          inputMode="decimal"
-          value={nums.price}
-          onChange={type('price')}
-          onBlur={leave('price')}
-          inputRef={priceRef}
-          error={errorFor('price')}
-        />
-        {/* Сума, кількість і валюта — одним рядком. */}
-        <div className="flex items-start gap-6">
-          <div className="min-w-0 flex-1">
+        {/* Два рядки по два поля: числа в порядку NUMBER_FIELDS, за ними валюта. */}
+        <div className="grid grid-cols-[minmax(0,1fr)_6rem] items-start gap-x-6 gap-y-8">
+          {NUMBER_FIELDS.map((field) => (
             <Field
-              label={t('newCalendar.amount')}
+              key={field}
+              label={t(NUMBER_LOOK[field].label)}
               type="text"
-              inputMode="decimal"
-              value={nums.amount}
-              onChange={type('amount')}
-              onBlur={leave('amount')}
-              inputRef={amountRef}
-              error={errorFor('amount')}
+              inputMode={NUMBER_LOOK[field].inputMode}
+              value={nums[field]}
+              onChange={type(field)}
+              onBlur={leave(field)}
+              inputRef={inputs[field]}
+              error={errorFor(field)}
             />
-          </div>
-          <div className="w-24 min-w-0">
-            <Field
-              label={t('newCalendar.sessions')}
-              type="text"
-              inputMode="numeric"
-              value={nums.sessions}
-              onChange={type('sessions')}
-              onBlur={leave('sessions')}
-              inputRef={sessionsRef}
-              error={errorFor('total')}
-            />
-          </div>
-          <label className="flex w-24 flex-col gap-1">
+          ))}
+          <label className="flex min-w-0 flex-col gap-1">
             <span className="text-xs">Currency</span>
             <select
               value={currency}
@@ -156,7 +140,7 @@ export function NewPackForm({
           </label>
         </div>
         {/* Дата оплати — останньою, над кнопкою. */}
-        <Field label="Paid on" type="date" value={paidOn} onChange={setPaidOn} hint="Optional" required={false} />
+        <DateField label="Paid on" value={paidOn} onChange={setOwnPaidOn} hint="Optional" />
         <ErrorText error={error?.field === 'form' ? error.message : null} />
         <SubmitButton busy={busy}>Create calendar</SubmitButton>
       </form>

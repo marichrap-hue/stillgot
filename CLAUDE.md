@@ -101,18 +101,18 @@ npm run deploy                       # build locally and upload to Vercel (after
 |---|---|
 | `src/App.tsx` | session, curtains of calendars, top bar, month calendar, shared view (`?view=<token>`) |
 | `src/Curtains.tsx` | horizontal accordion («curtains») with sliding animation |
-| `src/Auth.tsx` | log in, sign up, reset and new password; shared `Field`, `SubmitButton`, `ErrorText` |
+| `src/Auth.tsx` | log in, sign up, reset and new password; shared `Field`, `DateField`, `SubmitButton`, `ErrorText` |
 | `src/NewPack.tsx` | «+ New» form: wires the fields to `packNumbers.ts` and opens `CheckNumbers` |
 | `src/packNumbers.ts` | the rules of amount, sessions and price (pure, unit-tested) |
 | `src/CheckNumbers.tsx` | dialog «Sessions don't divide evenly» over the «+ New» form |
-| `src/validateNewPack.ts` | checks of the «+ New» form (errors E8–E12); the calendar name check is shared with Rename |
+| `src/validateNewPack.ts` | `NUMBER_FIELDS` — the one order of price, sessions, amount for the form, the dialog and the checks; checks of the «+ New» form (errors E8–E12); the calendar name check is shared with Rename |
 | `src/Schedule.tsx` | popover on a day: sessions of that day (edit time, cancel) and schedule one more |
 | `src/Share.tsx` | share a calendar view-only by link |
 | `src/Profile.tsx` | profile popover: email, password, default currency, delete account |
 | `src/CalendarSettings.tsx` | the settings cog of a calendar: popover with rename and delete |
 | `src/MenuRow.tsx` | rows of the Profile and Calendar settings popovers |
 | `src/data.ts` | types and Supabase reads/writes |
-| `src/sessionState.ts` | whether a session is passed or planned, from its date and time |
+| `src/sessionState.ts` | whether a session is passed or planned, from its date and time; `localDay` — today by the device clock |
 | `src/errors.ts` | friendly errors: `friendlyError` (generic text, details to the console), `toFormError` (log in / sign up) |
 | `src/i18n.ts`, `src/locales/` | `t(key)` and the texts in English, Ukrainian, German |
 | `src/currencies.ts` | currency list |
@@ -133,6 +133,9 @@ npm run deploy                       # build locally and upload to Vercel (after
   person leaves the field; with all three filled, Sessions ↔ Price follow each other and Amount stays.
   Sessions are always whole: a fraction opens the dialog «Sessions don't divide evenly». A number the
   person typed is never overwritten.
+- «+ New» form (spec «Order and date in the new calendar form»): Name; Price per session and Sessions in
+  one row; Amount and Currency below; Paid on. The dialog always follows the order of the form. Paid on
+  holds today's date; the person can change or clear it, and their choice is never replaced.
 - Scheduling: one session at a time, no repeats; several per day allowed; no more than paid.
 - A session is «Passed» once it is over (end time, else start time, else end of its day), «Planned»
   before that — by the device clock, worked out when shown (`src/sessionState.ts`), not stored.

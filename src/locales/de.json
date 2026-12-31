@@ -30,6 +30,8 @@
   "calendarSettings.cancel": "Abbrechen",
   "calendarSettings.wait": "Moment…",
   "newCalendar.amount": "Betrag",
+  "newCalendar.clearDate": "Datum löschen",
+  "newCalendar.chooseDate": "Datum wählen",
   "checkNumbers.title": "Einheiten gehen nicht auf",
   "checkNumbers.question": "Leider ist die Mathematik nicht auf deiner Seite: {amount} ÷ {price} = {exact} Einheiten. Wir haben auf {sessions} gerundet. So lassen oder eigene Zahl eingeben?",
   "checkNumbers.keepAmount": "Betrag {amount} behalten",

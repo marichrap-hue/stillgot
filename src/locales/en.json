@@ -30,6 +30,8 @@
   "calendarSettings.cancel": "Cancel",
   "calendarSettings.wait": "Wait…",
   "newCalendar.amount": "Amount",
+  "newCalendar.clearDate": "Clear date",
+  "newCalendar.chooseDate": "Choose date",
   "checkNumbers.title": "Sessions don't divide evenly",
   "checkNumbers.question": "Sadly, maths isn't on your side: {amount} ÷ {price} = {exact} sessions. We rounded to {sessions}. Keep it, or enter your own?",
   "checkNumbers.keepAmount": "Keep amount {amount}",

@@ -1,30 +1,47 @@
 import { t } from './i18n'
 
-// Перевірка форми «+ New» перед збереженням. Порядок як і раніше, одна помилка за раз:
-// назва → назва не повторюється → ціна → сума → кількість занять (E8–E12).
+// Порядок числових полів — один на всіх: за ним стоять поля у формі «+ New» і у вікні
+// «Sessions don't divide evenly», за ним ідуть і перевірки. Змінити порядок — змінити цей рядок.
+export const NUMBER_FIELDS = ['price', 'sessions', 'amount'] as const
+export type NumberField = (typeof NUMBER_FIELDS)[number]
 
-export type NewPackField = 'name' | 'price' | 'amount' | 'total'
+// Підпис і клавіатура числових полів — однакові у формі й у вікні.
+export const NUMBER_LOOK = {
+  price: { label: 'newCalendar.pricePerSession', inputMode: 'decimal' },
+  sessions: { label: 'newCalendar.sessions', inputMode: 'numeric' },
+  amount: { label: 'newCalendar.amount', inputMode: 'decimal' },
+} as const
+
+// Перевірка форми «+ New» перед збереженням, одна помилка за раз, у порядку полів форми:
+// назва → назва не повторюється → ціна → кількість занять → сума (E8–E12).
+
+export type NewPackField = 'name' | NumberField
 
 export type NewPackCheck =
-  | { ok: true; name: string; price: number; amount: number; total: number }
+  | ({ ok: true; name: string } & Record<NumberField, number>)
   | { ok: false; field: NewPackField; message: string }
 
+const isPositive = (n: number) => n > 0
+
+const RULES = {
+  price: { valid: isPositive, error: 'errors.priceMissing' },
+  sessions: { valid: (n: number) => Number.isInteger(n) && n >= 1, error: 'errors.sessionsNotWhole' },
+  amount: { valid: isPositive, error: 'errors.amountMissing' },
+} as const
+
 export function validateNewPack(
-  input: { name: string; price: string; amount: string; total: string },
+  input: { name: string } & Record<NumberField, string>,
   existingNames: string[],
 ): NewPackCheck {
   const named = checkCalendarName(input.name, existingNames)
   if (!named.ok) return { ok: false, field: 'name', message: named.message }
-  const name = named.name
-  const price = num(input.price)
-  const amount = num(input.amount)
-  const total = num(input.total)
-
-  if (price === null || price <= 0) return { ok: false, field: 'price', message: t('errors.priceMissing') }
-  if (amount === null || amount <= 0) return { ok: false, field: 'amount', message: t('errors.amountMissing') }
-  if (total === null || !Number.isInteger(total) || total < 1)
-    return { ok: false, field: 'total', message: t('errors.sessionsNotWhole') }
-  return { ok: true, name, price, amount, total }
+  const numbers = { price: 0, sessions: 0, amount: 0 }
+  for (const field of NUMBER_FIELDS) {
+    const n = num(input[field])
+    if (n === null || !RULES[field].valid(n)) return { ok: false, field, message: t(RULES[field].error) }
+    numbers[field] = n
+  }
+  return { ok: true, name: named.name, ...numbers }
 }
 
 // Назва календаря — і в «+ New», і в «Rename»: без пробілів по краях, не порожня (E8), не така сама,
