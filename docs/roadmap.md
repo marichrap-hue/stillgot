@@ -25,11 +25,14 @@ Every new feature goes through Spec Kit (see «How we work» in `CLAUDE.md`) and
   the price) ([pull request #13](https://github.com/marichrap-hue/stillgot/pull/13), field order fix
   [pull request #14](https://github.com/marichrap-hue/stillgot/pull/14)); released and checked on the
   live site the same day.
+- 2026-12-31 — 7. New calendar form opens empty (`specs/006-empty-new-calendar-form`): after a calendar
+  is created, «+ New» opens empty with the profile's currency; without a created calendar nothing typed
+  is lost ([pull request #20](https://github.com/marichrap-hue/stillgot/pull/20)); released and checked
+  on the live site the same day.
 
 ## In progress
 
-- 7. New calendar form opens empty (`specs/006-empty-new-calendar-form`): after a calendar is created,
-  «+ New» opens empty with the profile's currency; without a created calendar nothing typed is lost.
+Nothing right now: the next item comes from the backlog, in the order the designer sets.
 
 ## Next — agreed backlog
 
@@ -37,14 +40,15 @@ Each item becomes its own spec. «Design» means Maryna draws it first.
 
 | # | Feature | Source | Design needed |
 |---|---|---|---|
-| 22 | «+ New» form: Sessions before Amount (the two swap places); «Paid on» is filled with today's date, the person changes it if needed | designer's review of item 7, 2026-12-31 | no |
+| 22 | «+ New» form: Price per session and Sessions in one row, Amount and Currency in the row below; the dialog «Sessions don't divide evenly» always follows the order of the form; «Paid on» is filled with today's date, the person changes or clears it (a calendar can exist before it is paid) | designer's review of item 7, 2026-12-31 | no |
+| 23 | Calendar without a payment. «Create calendar» without the amount and the number of sessions opens a dialog «the payment amount and the number of sessions are not filled in»: fill them in (back to the form, everything typed stays) or create the calendar without a payment. Payment details can be added later, also when the paid sessions run out. Scheduling with no paid sessions left opens a dialog «no paid sessions» with «add payment details». The database must accept a calendar without a number of sessions | designer's review of the spec «Order and date in the new calendar form», 2026-12-31 | yes — both dialogs, adding a payment, the calendar without a payment (now the black «10 Paid» badge) |
 | 9 | Notifications about success and failure of actions | review note 5 | yes |
 | 8 | Loading indicator: standard first, own design later | review note 6 | later |
 | 11 | Confirm before logging out | review note 7 | no |
 | 6 | Show amount and currency to the owner | review note 2 | yes |
 | 10 | Error page for a broken share link | review note 4 | yes |
 | 13 | A session with «To» but no «From» shows as «–11:00» | spec 001 clarifications (known defect) | no |
-| 15 | Improve the mobile experience. Decided 2026-12-16 (phone only, desktop stays): share and settings icons in their own row on the right, above the calendar name; «+ New» form — Amount, Sessions, Currency one under another; the day, Share and Profile popovers centred on a dimmed background | designer's plan, review of item 4 | yes — dimmed background first goes into the Figma «Design system» |
+| 15 | Improve the mobile experience. Decided 2026-12-16 (phone only, desktop stays): share and settings icons in their own row on the right, above the calendar name; «+ New» form — the fields one under another, in the order of the form; the day, Share and Profile popovers centred on a dimmed background | designer's plan, review of item 4 | yes — dimmed background first goes into the Figma «Design system» |
 | 18 | Close constitution gaps in existing code: tests, keyboard use, WCAG AA | constitution, «Existing Code and Backlog» | no |
 | 16 | Own favicon | cleanup 2026-12-16 | yes |
 | 3 | Week view (the «Month» switcher) | designer's plan | yes — mockup or a proposal to approve |
@@ -54,7 +58,7 @@ Each item becomes its own spec. «Design» means Maryna draws it first.
 | 20 | Calendar settings, extended: change amount, sessions, price per session, currency, payment date (the required part is item 14) | designer's plan, split 2026-12-16 | yes |
 | 21 | Default currency at sign-up: a new user is offered to set it now or later, and chooses | designer's request 2026-12-31 | yes |
 
-Order set by Maryna on 2026-12-16 (item 22 put first on 2026-12-31): top to bottom, the next item is the
+Order set by Maryna on 2026-12-16 (items 22 and 23 put first on 2026-12-31): top to bottom, the next item is the
 first row.
 
 ## Optional, later

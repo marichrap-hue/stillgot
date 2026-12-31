@@ -92,7 +92,7 @@ it; open it again right away: empty.
 - [X] T008 [P] Update docs/roadmap.md: item 7 moves from the backlog to «In progress» with `specs/006-empty-new-calendar-form`
 - [X] T009 Run all checks from quickstart.md: type check, lint, `npm test`, `npm run test:e2e` (desktop and mobile), build; look at the curtain switch by eye on desktop and mobile size
 - [X] T010 After the designer says so: commit, push, open the pull request into `main`; the check from .github/workflows/checks.yml passes
-- [ ] T011 After merge, when the designer says so: `npm run deploy`; on the live site create a test calendar, see that «+ New» opens empty, delete the test calendar; docs/roadmap.md item 7 → «Done» with the pull request link
+- [X] T011 After merge, when the designer says so: `npm run deploy`; on the live site create a test calendar, see that «+ New» opens empty, delete the test calendar; docs/roadmap.md item 7 → «Done» with the pull request link
 
 ---
 
