@@ -65,14 +65,14 @@ export function pack(name: string, total: number, sessions: Omit<SessionRow, 'id
 }
 
 // Вхід дійсний до 2100 року — за будь-якого зафіксованого годинника.
-function authSession() {
+function authSession(user: object) {
   return {
     access_token: 'test-access-token',
     token_type: 'bearer',
     expires_in: 3600,
     expires_at: Math.floor(new Date('2100-01-01T00:00:00Z').getTime() / 1000),
     refresh_token: 'test-refresh-token',
-    user: USER,
+    user,
   }
 }
 
@@ -84,25 +84,28 @@ export interface MockOptions {
   packs?: PackRow[]
   shared?: PackRow | null
   time?: string // HH:MM дня DAY; за замовчуванням 12:00
+  currency?: string | null // валюта з профілю; null — людина її не вибирала
 }
 
 // Ставить відповіді за замовчуванням. Повертає `fail`, щоб окремий тест міг зламати один запит:
 // пізніше зареєстрований маршрут Playwright перевіряє першим.
 export async function mockSupabase(
   page: Page,
-  { signedIn = false, packs = [], shared = null, time = '12:00' }: MockOptions = {},
+  { signedIn = false, packs = [], shared = null, time = '12:00', currency = 'EUR' }: MockOptions = {},
 ) {
   const requests: { method: string; url: string; body: string | null }[] = []
   await setClock(page, time)
-  // Свій список календарів: зміна (PATCH) і видалення (DELETE) одного календаря видно в наступному
-  // завантаженні, як у справжній базі. Сам масив тесту не змінюється.
+  const user = { ...USER, user_metadata: currency ? { currency } : {} }
+  // Свій список календарів: створення (POST), зміна (PATCH) і видалення (DELETE) календаря видно в
+  // наступному завантаженні, як у справжній базі. Сам масив тесту не змінюється.
   let list = packs.map((p) => ({ ...p }))
+  let created = 0
 
   if (signedIn) {
     const key = `sb-${new URL(MOCK_SUPABASE_URL).hostname.split('.')[0]}-auth-token`
     await page.addInitScript(
       ([k, v]) => window.localStorage.setItem(k, v),
-      [key, JSON.stringify(authSession())] as const,
+      [key, JSON.stringify(authSession(user))] as const,
     )
   }
 
@@ -115,14 +118,19 @@ export async function mockSupabase(
 
     if (method === 'OPTIONS') return route.fulfill({ status: 204 })
 
-    if (path === '/auth/v1/user') return json(route, 200, USER)
-    if (path === '/auth/v1/token') return json(route, 200, authSession())
+    if (path === '/auth/v1/user') return json(route, 200, user)
+    if (path === '/auth/v1/token') return json(route, 200, authSession(user))
     if (path === '/auth/v1/logout') return route.fulfill({ status: 204 })
     if (path === '/auth/v1/signup') return json(route, 200, { ...USER, identities: [{ id: '1' }] })
     if (path === '/auth/v1/recover') return json(route, 200, {})
 
     if (path === '/rest/v1/packs' && method === 'GET') return json(route, 200, list)
-    if (path === '/rest/v1/packs' && method === 'POST') return json(route, 201, { id: 'pack-new' })
+    if (path === '/rest/v1/packs' && method === 'POST') {
+      const { name, total, paid_on } = JSON.parse(req.postData() ?? '{}')
+      const id = `pack-new-${++created}`
+      list = [...list, { id, name, total, paid_on, share_token: null, sessions: [] }]
+      return json(route, 201, { id })
+    }
     if (path === '/rest/v1/packs') {
       const id = url.searchParams.get('id')?.replace(/^eq\./, '')
       if (method === 'PATCH') list = list.map((p) => (p.id === id ? { ...p, ...JSON.parse(req.postData() ?? '{}') } : p))

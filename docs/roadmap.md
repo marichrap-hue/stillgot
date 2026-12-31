@@ -1,6 +1,6 @@
 # Stillgot roadmap
 
-What is done, what is in progress and what comes next. Updated 2026-12-16.
+What is done, what is in progress and what comes next. Updated 2026-12-31.
 Every new feature goes through Spec Kit (see «How we work» in `CLAUDE.md`) and must follow
 `.specify/memory/constitution.md`.
 
@@ -28,7 +28,8 @@ Every new feature goes through Spec Kit (see «How we work» in `CLAUDE.md`) and
 
 ## In progress
 
-Nothing right now: the next item comes from the backlog, in the order the designer sets.
+- 7. New calendar form opens empty (`specs/006-empty-new-calendar-form`): after a calendar is created,
+  «+ New» opens empty with the profile's currency; without a created calendar nothing typed is lost.
 
 ## Next — agreed backlog
 
@@ -36,7 +37,7 @@ Each item becomes its own spec. «Design» means Maryna draws it first.
 
 | # | Feature | Source | Design needed |
 |---|---|---|---|
-| 7 | «+ New» form opens empty after a calendar is created | review note 3 | no |
+| 22 | «+ New» form: Sessions before Amount (the two swap places); «Paid on» is filled with today's date, the person changes it if needed | designer's review of item 7, 2026-12-31 | no |
 | 9 | Notifications about success and failure of actions | review note 5 | yes |
 | 8 | Loading indicator: standard first, own design later | review note 6 | later |
 | 11 | Confirm before logging out | review note 7 | no |
@@ -53,7 +54,8 @@ Each item becomes its own spec. «Design» means Maryna draws it first.
 | 20 | Calendar settings, extended: change amount, sessions, price per session, currency, payment date (the required part is item 14) | designer's plan, split 2026-12-16 | yes |
 | 21 | Default currency at sign-up: a new user is offered to set it now or later, and chooses | designer's request 2026-12-31 | yes |
 
-Order set by Maryna on 2026-12-16: top to bottom, the next item is the first row.
+Order set by Maryna on 2026-12-16 (item 22 put first on 2026-12-31): top to bottom, the next item is the
+first row.
 
 ## Optional, later
 

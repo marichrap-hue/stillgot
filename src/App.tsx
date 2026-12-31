@@ -86,6 +86,9 @@ function Calendars({ defaultCurrency }: { defaultCurrency: string }) {
   const [packs, setPacks] = useState<Pack[] | undefined>(undefined)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [openId, setOpenId] = useState<string | null>(null)
+  // Форма «+ New» після створення календаря своє відслужила: `formUsed` — чекає заміни на чисту.
+  const [formUsed, setFormUsed] = useState(false)
+  const [formKey, setFormKey] = useState(0)
 
   const reload = () =>
     loadPacks()
@@ -105,6 +108,13 @@ function Calendars({ defaultCurrency }: { defaultCurrency: string }) {
   const fallbackId = packs.length ? packs[packs.length - 1].id : NEW_ID
   const currentId = curtains.some((c) => c.id === openId) ? openId : fallbackId
 
+  // Чиста форма — лише коли «+ New» знову відкривають (або вона відкрилась сама): поки шторка
+  // зачиняється, введене в ній ще видно, і зникати на очах воно не має.
+  if (formUsed && currentId === NEW_ID) {
+    setFormUsed(false)
+    setFormKey(formKey + 1)
+  }
+
   // Календарі чергуються сірий / білий, починаючи з сірого.
   // «+ New» — біла; лише поки календарів немає, перший створюється на сірому:
   // він і стане першим, сірим календарем.
@@ -115,11 +125,13 @@ function Calendars({ defaultCurrency }: { defaultCurrency: string }) {
     body:
       c.id === NEW_ID ? (
         <NewCurtainBody
+          key={formKey}
           defaultCurrency={defaultCurrency}
           existingNames={packs.map((p) => p.name)}
           onCreated={async (id) => {
             await reload()
             setOpenId(id)
+            setFormUsed(true)
           }}
         />
       ) : (

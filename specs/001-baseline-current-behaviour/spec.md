@@ -304,7 +304,8 @@ the data arrives (there is no loading indicator anywhere).
   button «Create calendar».
 - **States**: empty (currency preset to the profile's default currency, EUR if none) · busy («Wait…»)
   · field errors (red label, red line, message under the field) · form error (red text above the
-  button) · success (new calendar opens; the form is not cleared).
+  button) · success (new calendar opens; the form is empty the next time it opens —
+  spec [«New calendar form opens empty»](../006-empty-new-calendar-form/spec.md)).
 - **Calculation rules**: replaced by spec «Amount, sessions and price»
   ([002](../002-new-calendar-calculation/spec.md)): any two of Amount, Sessions and Price per session
   give the third when the person leaves the field; Sessions are always whole, a fraction opens the
