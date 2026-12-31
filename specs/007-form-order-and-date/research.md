@@ -56,3 +56,5 @@
 - After clearing, the focus goes to the calendar icon, not into the date: on a phone, focus in a date
   field may open the picker by itself.
 - Checked by the designer in Safari on Mac on 2026-12-31: both icons work. A real iPhone is not checked yet.
+- Firefox has no way to hide its own icon: the edge of the field that holds it is clipped (src/index.css). Checked in
+  Firefox 162 on 2026-12-31; with the keyboard its hidden icon is still one extra Tab stop.

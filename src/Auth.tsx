@@ -269,7 +269,7 @@ export function Field({
           autoComplete={autoComplete}
           required={required}
           inputMode={inputMode}
-          className="min-w-0 flex-1 bg-transparent py-1 text-2xl outline-none [&::-webkit-calendar-picker-indicator]:hidden"
+          className="min-w-0 flex-1 bg-transparent py-1 text-2xl outline-none"
         />
         {suffix}
       </span>
@@ -315,7 +315,7 @@ export function PasswordField({
 }
 
 // Поле дати: хрестик стирає дату (лише поки вона є), календарик відкриває вибір дати браузера.
-// Власну іконку браузера сховано (у Field), щоб поле всюди мало однаковий вигляд.
+// Власну іконку браузера сховано (у index.css), щоб поле всюди мало однаковий вигляд.
 export function DateField({
   label,
   hint,

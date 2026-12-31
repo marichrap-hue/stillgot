@@ -29,12 +29,15 @@ Every new feature goes through Spec Kit (see «How we work» in `CLAUDE.md`) and
   is created, «+ New» opens empty with the profile's currency; without a created calendar nothing typed
   is lost ([pull request #20](https://github.com/marichrap-hue/stillgot/pull/20)); released and checked
   on the live site the same day.
+- 2026-12-31 — 22. Order and date in the new calendar form (`specs/007-form-order-and-date`): Price per
+  session and Sessions in one row, Amount and Currency below, the dialog in the same order; Paid on holds
+  today's date, with a cross to clear it and a calendar icon
+  ([pull request #22](https://github.com/marichrap-hue/stillgot/pull/22)); released and checked on the
+  live site the same day.
 
 ## In progress
 
-- 22. Order and date in the new calendar form (`specs/007-form-order-and-date`): Price per session and
-  Sessions in one row, Amount and Currency below; the dialog «Sessions don't divide evenly» follows the
-  order of the form; Paid on holds today's date, the person changes or clears it.
+Nothing right now: the next item comes from the backlog, in the order the designer sets.
 
 ## Next — agreed backlog
 
@@ -58,8 +61,9 @@ Each item becomes its own spec. «Design» means Maryna draws it first.
 | 19 | Subscriptions with auto-renewal; totals per currency (distant future) | designer's plan | yes |
 | 20 | Calendar settings, extended: change amount, sessions, price per session, currency, payment date (the required part is item 14) | designer's plan, split 2026-12-16 | yes |
 | 21 | Default currency at sign-up: a new user is offered to set it now or later, and chooses | designer's request 2026-12-31 | yes |
+| 24 | Payment date on the black badge with the month in letters: «31 Dec 2026» instead of «31.12.26», so day and month are not mixed up; the date in the day popover stays. First check that it fits the badge on the phone. The date format goes into the design system; with three languages (item 5) month and order follow the language of the site | designer's request 2026-12-31, after Apple's guidance on dates | no — only the date on the badge in Figma |
 
-Order set by Maryna on 2026-12-16 (items 22 and 23 put first on 2026-12-31): top to bottom, the next item is the
+Order set by Maryna on 2026-12-16 (item 23 put first on 2026-12-31): top to bottom, the next item is the
 first row.
 
 ## Optional, later
