@@ -32,8 +32,8 @@ empty and the currency is the profile's default.
 **Acceptance Scenarios**:
 
 1. **Given** the calendar «Yoga» was just created with a price, amount, sessions and payment date,
-   **When** «+ New» is opened again, **Then** Name, Price per session, Amount, Sessions and Paid on
-   are empty.
+   **When** «+ New» is opened again, **Then** Name, Price per session, Sessions and Amount
+   are empty, and Paid on holds today's date.
 2. **Given** the profile's default currency is EUR and «Yoga» was created in UAH, **When** «+ New» is
    opened again, **Then** the currency is EUR.
 3. **Given** the person never chose a default currency, **When** «+ New» is opened after creating a
@@ -104,7 +104,8 @@ it is out of sight.
 ### Functional Requirements
 
 - **FR-001**: After a calendar is created, the «+ New» form MUST be empty the next time it is opened:
-  Name, Price per session, Amount, Sessions and Paid on have no value.
+  Name, Price per session, Sessions and Amount have no value; Paid on holds today's date (spec
+  [«Order and date in the new calendar form»](../007-form-order-and-date/spec.md)).
 - **FR-002**: After a calendar is created, the currency in the form MUST be the profile's default
   currency, or EUR if none was chosen.
 - **FR-003**: After a calendar is created, the form MUST NOT show an error or an open dialog left from

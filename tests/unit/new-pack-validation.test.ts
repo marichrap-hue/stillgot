@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { validateNewPack } from '../../src/validateNewPack'
 
-// Форма «+ New»: перевірки в тому ж порядку, що й зараз; одна помилка за раз (E8–E12).
+// Форма «+ New»: перевірки в порядку полів форми; одна помилка за раз (E8–E12).
 
-const ok = { name: 'Yoga', price: '75', amount: '750', total: '10' }
+const ok = { name: 'Yoga', price: '75', sessions: '10', amount: '750' }
 const check = (patch: Partial<typeof ok>, existing: string[] = []) => validateNewPack({ ...ok, ...patch }, existing)
 
 describe('validateNewPack', () => {
@@ -12,8 +12,8 @@ describe('validateNewPack', () => {
       ok: true,
       name: 'Yoga',
       price: 37.5,
+      sessions: 10,
       amount: 375,
-      total: 10,
     })
   })
 
@@ -37,17 +37,17 @@ describe('validateNewPack', () => {
     expect(check({ amount })).toEqual({ ok: false, field: 'amount', message: 'How much did you pay for the pack?' })
   })
 
-  it.each(['', '0', '9.33', '9,5'])('E12: sessions «%s»', (total) => {
-    expect(check({ amount: '700', total })).toEqual({
+  it.each(['', '0', '9.33', '9,5'])('E12: sessions «%s»', (sessions) => {
+    expect(check({ amount: '700', sessions })).toEqual({
       ok: false,
-      field: 'total',
+      field: 'sessions',
       message: "Sessions must be a whole number — half a session won't count 🙂",
     })
   })
 
-  it('checks in order: name before price before amount before sessions', () => {
-    expect(check({ name: '', price: '', amount: '', total: '' })).toMatchObject({ field: 'name' })
-    expect(check({ price: '', amount: '', total: '' })).toMatchObject({ field: 'price' })
-    expect(check({ amount: '', total: '' })).toMatchObject({ field: 'amount' })
+  it('checks in order: name before price before sessions before amount', () => {
+    expect(check({ name: '', price: '', sessions: '', amount: '' })).toMatchObject({ field: 'name' })
+    expect(check({ price: '', sessions: '', amount: '' })).toMatchObject({ field: 'price' })
+    expect(check({ sessions: '', amount: '' })).toMatchObject({ field: 'sessions' })
   })
 })

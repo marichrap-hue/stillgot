@@ -14,7 +14,7 @@ import { CurtainRow, type CurtainItem } from './Curtains'
 import { NewPackForm } from './NewPack'
 import { ProfileMenu } from './Profile'
 import { countSessions, loadPacks, loadSharedPack, type Pack, type SessionStatus } from './data'
-import { withStatusesAt } from './sessionState'
+import { localDay, withStatusesAt } from './sessionState'
 import { friendlyError } from './errors'
 import { t } from './i18n'
 import { SchedulePanel } from './Schedule'
@@ -90,6 +90,11 @@ function Calendars({ defaultCurrency }: { defaultCurrency: string }) {
   const [formUsed, setFormUsed] = useState(false)
   const [formKey, setFormKey] = useState(0)
 
+  // «Сьогодні» для дати оплати в «+ New». Оновлюється щоразу, коли людина повертається до форми:
+  // відкрила шторку, повернулась на вкладку, форма відкрилась сама після видалення календаря.
+  const [today, setToday] = useState(() => localDay(new Date()))
+  const refreshToday = () => setToday(localDay(new Date()))
+
   const reload = () =>
     loadPacks()
       .then(setPacks)
@@ -98,7 +103,10 @@ function Calendars({ defaultCurrency }: { defaultCurrency: string }) {
   useEffect(() => {
     reload()
   }, [])
-  useOnReturn(() => setPacks((p) => p && withStatusesAt(p, new Date())))
+  useOnReturn(() => {
+    refreshToday()
+    setPacks((p) => p && withStatusesAt(p, new Date()))
+  })
 
   if (loadError) return <p className="p-6 text-sm text-error">{loadError}</p>
   if (!packs) return null
@@ -126,6 +134,7 @@ function Calendars({ defaultCurrency }: { defaultCurrency: string }) {
       c.id === NEW_ID ? (
         <NewCurtainBody
           key={formKey}
+          today={today}
           defaultCurrency={defaultCurrency}
           existingNames={packs.map((p) => p.name)}
           onCreated={async (id) => {
@@ -138,12 +147,24 @@ function Calendars({ defaultCurrency }: { defaultCurrency: string }) {
         <CurtainBody
           curtain={c}
           otherNames={packs.filter((p) => p.id !== c.id).map((p) => p.name)}
-          onChanged={reload}
+          onChanged={() => {
+            refreshToday()
+            return reload()
+          }}
         />
       ),
   }))
 
-  return <CurtainRow items={items} openId={currentId ?? fallbackId} onOpen={setOpenId} />
+  return (
+    <CurtainRow
+      items={items}
+      openId={currentId ?? fallbackId}
+      onOpen={(id) => {
+        refreshToday()
+        setOpenId(id)
+      }}
+    />
+  )
 }
 
 // Коли людина повертається на відкриту сторінку (вкладка знову видима або вікно в фокусі), стани
@@ -221,10 +242,12 @@ function TopBar() {
 
 // Шторка «+ New»: та сама шапка, що в календаря, під лінією — форма.
 function NewCurtainBody({
+  today,
   defaultCurrency,
   existingNames,
   onCreated,
 }: {
+  today: string
   defaultCurrency: string
   existingNames: string[]
   onCreated: (id: string) => void
@@ -236,7 +259,12 @@ function NewCurtainBody({
         <h1 className="text-right text-6xl leading-[1.15] md:text-8xl md:leading-[1.15]">New calendar</h1>
       </header>
       <div className="border-t border-ink pt-10">
-        <NewPackForm defaultCurrency={defaultCurrency} existingNames={existingNames} onCreated={onCreated} />
+        <NewPackForm
+          today={today}
+          defaultCurrency={defaultCurrency}
+          existingNames={existingNames}
+          onCreated={onCreated}
+        />
       </div>
     </div>
   )

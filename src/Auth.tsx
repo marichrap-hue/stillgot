@@ -1,5 +1,5 @@
-import { useState, type FormEvent, type ReactNode, type Ref } from 'react'
-import { ArrowRight, Eye, EyeOff } from 'pixelarticons/react'
+import { useId, useRef, useState, type FormEvent, type ReactNode, type Ref } from 'react'
+import { ArrowRight, Calendar, Close, Eye, EyeOff } from 'pixelarticons/react'
 import { CurtainRow } from './Curtains'
 import { FieldError, toFormError, type FormError } from './errors'
 import { t } from './i18n'
@@ -249,15 +249,18 @@ export function Field({
   error?: FieldErrorState
 }) {
   const invalid = error?.invalid ?? false
+  const id = useId()
   return (
     <label className="flex flex-col gap-1">
-      <span className={`flex justify-between text-xs ${invalid ? 'text-error' : ''}`}>
+      <span id={id} className={`flex justify-between text-xs ${invalid ? 'text-error' : ''}`}>
         <span>{label}</span>
         {hint && <span className={invalid ? '' : 'text-muted'}>{hint}</span>}
       </span>
       <span className={`flex items-center gap-2 border-b ${invalid ? 'border-error' : 'border-ink'}`}>
         <input
           aria-invalid={invalid}
+          // Іконки поля дати стоять усередині підпису — без цього їхні назви потрапляли б у назву поля.
+          aria-labelledby={type === 'date' ? id : undefined}
           type={type}
           value={value}
           onChange={(e) => onChange(e.target.value)}
@@ -266,7 +269,7 @@ export function Field({
           autoComplete={autoComplete}
           required={required}
           inputMode={inputMode}
-          className="min-w-0 flex-1 bg-transparent py-1 text-2xl outline-none"
+          className="min-w-0 flex-1 bg-transparent py-1 text-2xl outline-none [&::-webkit-calendar-picker-indicator]:hidden"
         />
         {suffix}
       </span>
@@ -306,6 +309,61 @@ export function PasswordField({
         >
           {shown ? <EyeOff /> : <Eye />}
         </button>
+      }
+    />
+  )
+}
+
+// Поле дати: хрестик стирає дату (лише поки вона є), календарик відкриває вибір дати браузера.
+// Власну іконку браузера сховано (у Field), щоб поле всюди мало однаковий вигляд.
+export function DateField({
+  label,
+  hint,
+  value,
+  onChange,
+}: {
+  label: string
+  hint?: string
+  value: string // YYYY-MM-DD або ''
+  onChange: (v: string) => void
+}) {
+  const input = useRef<HTMLInputElement>(null)
+  const choose = useRef<HTMLButtonElement>(null)
+  const openPicker = () => {
+    try {
+      input.current?.showPicker()
+    } catch {
+      input.current?.focus() // старий браузер без showPicker
+    }
+  }
+  return (
+    <Field
+      label={label}
+      type="date"
+      value={value}
+      onChange={onChange}
+      hint={hint}
+      required={false}
+      inputRef={input}
+      suffix={
+        <>
+          {value && (
+            <button
+              type="button"
+              aria-label={t('newCalendar.clearDate')}
+              onClick={() => {
+                onChange('')
+                // Не в саме поле: на телефоні фокус у ньому може одразу відкрити вибір дати.
+                choose.current?.focus()
+              }}
+            >
+              <Close />
+            </button>
+          )}
+          <button ref={choose} type="button" aria-label={t('newCalendar.chooseDate')} onClick={openPicker}>
+            <Calendar />
+          </button>
+        </>
       }
     />
   )

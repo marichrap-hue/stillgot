@@ -26,12 +26,13 @@
 ## R4. Today's date
 
 - **Decision**: the form stores «not touched» or the person's value (which may be empty). «Not touched» is
-  shown and saved as the current day, worked out when the form is drawn. The form is drawn again when
-  its curtain opens and, through `useOnReturn`, when the person returns to the tab.
-- **Rationale**: no copy of today's date that could become old (FR-007); changed and cleared are never
+  shown and saved as today, which `Calendars` in `src/App.tsx` keeps and renews each time the person
+  comes back: a curtain is opened, the tab is returned to, a calendar is deleted.
+- **Rationale**: today's date does not become old (FR-007); changed and cleared are never
   overwritten. What is saved is exactly what is shown. After a calendar is created the form is replaced
   by a fresh one (spec «New calendar form opens empty»), so the date is «not touched» again (FR-008).
-- **Alternatives considered**: putting today's date in once at the start (yesterday's date on a page left
+- **Alternatives considered**: working out the date while the form is drawn (the linter forbids it: drawing
+  must not depend on the clock); putting today's date in once at the start (yesterday's date on a page left
   open); a timer at midnight (not needed).
 - The day is put together from the device's local year, month and day, not through `toISOString`, which
   gives the UTC day: at night in Kyiv or Berlin that is still yesterday.
@@ -46,8 +47,12 @@
 
 ## R6. Clearing the date
 
-- **Decision**: the browser's own date field, as today; no separate «clear» button.
-- **Finding**: in Chromium the date is cleared from the keyboard.
-- **Not verified**: Safari on Mac and iPhone. The «reset» of the iPhone date picker may bring back the
-  prefilled date instead of clearing it. It is checked in the iOS Simulator during implementation; if
-  clearing does not work there, FR-006 needs a design decision from Maryna before release.
+- **Decision**: a cross and a calendar icon side by side at the right edge of the field, as in the date
+  field of MUI. The browser's own icon is hidden; the calendar that opens is still the browser's.
+- **Rationale**: clearing day, month and year one by one with the keyboard is not something a person finds
+  (designer's check in Safari, 2026-12-31). The cross takes one press and works the same everywhere.
+- **Looked at**: MUI (cross and calendar together), Mantine (cross and arrow together), Ant Design (one icon,
+  the cross replaces the calendar); products in Lazyweb: Asana and Todoist (cross right after the date).
+- After clearing, the focus goes to the calendar icon, not into the date: on a phone, focus in a date
+  field may open the picker by itself.
+- Checked by the designer in Safari on Mac on 2026-12-31: both icons work. A real iPhone is not checked yet.

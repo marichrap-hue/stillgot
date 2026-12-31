@@ -64,11 +64,13 @@ date and one with the date cleared: the first shows today, the second the chosen
    31.12.26.
 3. **Given** the person chose 28 December, **When** the calendar is created, **Then** the badge shows
    28.12.26.
-4. **Given** the person cleared the date, **When** the calendar is created, **Then** it is created without
+4. **Given** a date is in the field, **When** the person presses the cross, **Then** the field is empty and the
+   cross is gone; only the calendar icon stays.
+5. **Given** the person cleared the date, **When** the calendar is created, **Then** it is created without
    a payment date, and the badge shows only the number of paid sessions.
-5. **Given** the person changed or cleared the date, **When** they look into another calendar and return
+6. **Given** the person changed or cleared the date, **When** they look into another calendar and return
    to the form, **Then** the date is as they left it: today is not put back.
-6. **Given** a calendar was just created, **When** «+ New» is opened again, **Then** Paid on shows today
+7. **Given** a calendar was just created, **When** «+ New» is opened again, **Then** Paid on shows today
    and the other fields are as in spec «New calendar form opens empty».
 
 ---
@@ -122,11 +124,22 @@ Sessions, Amount.
   An untouched date MUST be the current day whenever the person comes back to the form.
 - **FR-008**: After a calendar is created, the next form MUST hold today's date; the other fields follow
   spec «New calendar form opens empty».
-- **FR-009**: Calculations, texts (including the hint «Optional») and the look of single fields MUST stay as
-  they are. No new component, colour or text.
+- **FR-009**: Calculations, visible texts (including the hint «Optional») and the look of the other fields
+  MUST stay as they are. No new colour.
 - **FR-010**: All of the above MUST work on desktop and on mobile.
 - **FR-011**: Earlier specs MUST be updated where they describe the old order or an empty date: «Product
   description», «Amount, sessions and price», «New calendar form opens empty».
+
+- **FR-012**: Paid on MUST have two icons side by side at its right edge: a cross that clears the date, shown
+  only while there is a date, and a calendar that opens the browser's date picker, always shown. Both MUST
+  work with the mouse, by touch and with the keyboard, and look the same in every browser (the browser's
+  own icon is hidden). Pattern: the date field of MUI, chosen by the designer on 2026-12-31.
+- **FR-013**: The names of both icons for screen readers MUST come from the translation files:
+
+| Icon | EN | UK | DE |
+|---|---|---|---|
+| Cross | Clear date | Стерти дату | Datum löschen |
+| Calendar | Choose date | Вибрати дату | Datum wählen |
 
 ### Key Entities
 
@@ -148,7 +161,7 @@ Sessions, Amount.
 - The dialog keeps its layout: three fields in one row on a wide screen, one under another on a phone.
 - The dialog has no currency, as today.
 - Placing the fields one under another on a phone stays in roadmap item 15 (mobile experience).
-- No texts change, so the translation files stay as they are.
+- No visible text changes; the translation files get only the names of the two icons (FR-013).
 - Empty required fields are caught by the browser's own hint, in the browser's language, as today; the
   product's error texts appear for wrong values (0, text, a taken name). This feature does not change it.
 - Creating a calendar without the amount and the number of sessions is the next feature, «Calendar without

@@ -1,9 +1,9 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { MOCK_SUPABASE_URL } from '../../playwright.config'
-import { mockSupabase, openCurtain, pack } from './mock-supabase'
+import { DAY, mockSupabase, openCurtain, pack } from './mock-supabase'
 
 // Спец «New calendar form opens empty»: після створення календаря форма «+ New» наступного разу
-// відкривається порожньою; поки календар не створено, введене лишається.
+// відкривається порожньою, із сьогоднішньою датою оплати; поки календар не створено, введене лишається.
 
 interface Values {
   name: string
@@ -16,7 +16,7 @@ interface Values {
 
 const YOGA: Values = { name: 'Yoga', price: '75', amount: '750', sessions: '10', currency: 'UAH', paidOn: '2026-12-05' }
 const ENGLISH: Values = { name: 'English', price: '20', amount: '160', sessions: '8', currency: 'USD', paidOn: '' }
-const empty = (currency: string): Values => ({ name: '', price: '', amount: '', sessions: '', currency, paidOn: '' })
+const empty = (currency: string): Values => ({ name: '', price: '', amount: '', sessions: '', currency, paidOn: DAY })
 
 // Шторка «+ New» — завжди перша, відкрита вона чи закрита.
 const newCurtain = (page: Page) => page.locator('section').first()
@@ -121,7 +121,7 @@ test.describe('opens empty (US1)', () => {
     await expectOpen(page, 'Yoga')
     await openNew(page)
     await expectValues(openCurtain(page), empty('EUR'))
-    // Дату не чіпаємо: якби лишилась стара, вона пішла б у запит.
+    // Дату не чіпаємо: іде сьогоднішня, а не дата попереднього календаря.
     const f = fields(openCurtain(page))
     await f.name.fill(ENGLISH.name)
     await f.amount.fill(ENGLISH.amount)
@@ -135,7 +135,7 @@ test.describe('opens empty (US1)', () => {
       total: 8,
       amount: 160,
       currency: 'EUR',
-      paid_on: null,
+      paid_on: DAY,
     })
   })
 

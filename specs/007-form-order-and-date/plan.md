@@ -7,7 +7,8 @@
 One list holds the order price → sessions → amount. The «+ New» form, the dialog «Sessions don't divide
 evenly» and the checks on «Create calendar» all read it, so they cannot differ (FR-001 – FR-004). The
 form remembers the payment date only once the person has touched it; until then it shows the current day
-(FR-005 – FR-008). No database change, no new text, no new screen element.
+(FR-005 – FR-008). A cross in the field clears the date, a calendar icon opens the picker (FR-012). No
+database change.
 
 ## Technical Context
 
@@ -26,9 +27,9 @@ fixed clock)
 
 **Performance Goals**: no visible change
 
-**Constraints**: calculations, texts and the look of single fields unchanged (FR-009)
+**Constraints**: calculations, visible texts and the look of the other fields unchanged (FR-009)
 
-**Scale/Scope**: seven source files, one of them new (code moved out of `App.tsx`); tests; earlier documents
+**Scale/Scope**: seven source files, none new; translation files; tests; earlier documents; design system
 
 ## Constitution Check
 
@@ -37,11 +38,11 @@ fixed clock)
 | Principle | Check | Result |
 |---|---|---|
 | I. Facts, not decisions | The date is a proposal the person can change or clear | Pass |
-| II. Design system only | Same `Field` and list; no new component or token | Pass |
+| II. Design system only | «Date field» described in `docs/design-system.md` first; Figma updated by the designer; no new token | Pass |
 | III. One primary action | «Create calendar» stays the only one | Pass |
 | IV. Calendar fits the screen | Calendar untouched; form checked on desktop and mobile | Pass |
 | V. Accessibility | Tab and screen reader order equal the order on the screen (FR-002) | Pass |
-| VI. No hard-coded text | No new text; existing hard-coded labels are backlog, not widened | Pass |
+| VI. No hard-coded text | Names of the two icons in three languages; existing hard-coded labels are backlog, not widened | Pass |
 | VII. Privacy | Nothing new is stored or sent | Pass |
 | VIII. Zero budget | Nothing new to pay for | Pass |
 | IX. Quality gates | Vitest and Playwright for every user story; branch + PR | Pass |
@@ -61,7 +62,7 @@ specs/007-form-order-and-date/
 ├── data-model.md        # order of the fields, life of the date
 ├── quickstart.md        # how to check it
 ├── checklists/requirements.md
-└── tasks.md             # next step: /speckit-tasks
+└── tasks.md
 ```
 
 No `contracts/`: nothing outside the app changes.
@@ -73,9 +74,9 @@ src/
 ├── validateNewPack.ts   # NUMBER_FIELDS, the one order; checks follow it
 ├── packNumbers.ts       # takes NumberField from there; calculation untouched
 ├── NewPack.tsx          # number fields drawn from the list, two rows; the date
+├── Auth.tsx             # DateField next to PasswordField: cross and calendar in the field
 ├── CheckNumbers.tsx     # fields and first focus from the list
-├── useOnReturn.ts       # NEW: moved out of App.tsx unchanged, now used by the form too
-├── App.tsx              # imports useOnReturn
+├── App.tsx              # keeps «today» and renews it when the person comes back to the form
 └── sessionState.ts      # localDay(now): the day by the device's clock
 
 tests/unit/

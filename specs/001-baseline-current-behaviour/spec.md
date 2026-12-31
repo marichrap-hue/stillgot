@@ -299,9 +299,10 @@ the data arrives (there is no loading indicator anywhere).
 
 ### S6. New calendar form (curtain «+ New»)
 
-- **Scenario**: Title «New calendar». Fields in order: Name (hint «Yoga, English…»), Price per class,
-  then in one row Amount, Classes, Currency (list), then Paid on (date, hint «Optional»), and the
-  button «Create calendar».
+- **Scenario**: Title «New calendar». Fields in order: Name (hint «Yoga, English…»); Price per
+  session and Sessions in one row; Amount and Currency (list) in the row below; Paid on (date, today
+  from the start, hint «Optional»); the button «Create calendar». Order and date: spec
+  [«Order and date in the new calendar form»](../007-form-order-and-date/spec.md).
 - **States**: empty (currency preset to the profile's default currency, EUR if none) · busy («Wait…»)
   · field errors (red label, red line, message under the field) · form error (red text above the
   button) · success (new calendar opens; the form is empty the next time it opens —
@@ -311,10 +312,10 @@ the data arrives (there is no loading indicator anywhere).
   give the third when the person leaves the field; Sessions are always whole, a fraction opens the
   dialog «Sessions don't divide evenly».
 - **Validation order on «Create calendar»** (first failing rule shows, one error at a time): name not
-  blank → name not used by another calendar (case-insensitive) → price > 0 → amount > 0 → classes is
-  a whole number ≥ 1.
+  blank → name not used by another calendar (case-insensitive) → price > 0 → sessions is a whole
+  number ≥ 1 → amount > 0.
 - **Currencies**: EUR, USD, UAH, GBP, PLN, CHF, CAD.
-- **Payment date**: optional; any date allowed.
+- **Payment date**: today from the start; can be changed to any date or cleared (optional).
 - Amount and currency are saved but not shown anywhere in the product today.
 
 ### S7. Month calendar (open calendar curtain, and «All»)

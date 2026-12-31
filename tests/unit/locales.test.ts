@@ -5,6 +5,7 @@ import en from '../../src/locales/en.json'
 // Тексти у файлах перекладу мають збігатися зі специфікаціями слово в слово:
 // «Session and friendly errors» (specs/003-session-and-friendly-errors/spec.md, таблиці FR-002 і FR-004)
 // «Rename and delete a calendar» (specs/005-rename-delete-calendar/spec.md, таблиця «New texts»)
+// «Order and date in the new calendar form» (specs/007-form-order-and-date/spec.md, FR-013)
 // і «Amount, sessions and price» (specs/002-new-calendar-calculation/spec.md, таблиця «New interface texts»).
 
 // Рядки таблиць специфікації: клітинки без країв.
@@ -19,6 +20,7 @@ function tableRows(path: string): string[][] {
 const rows = tableRows('specs/003-session-and-friendly-errors/spec.md')
 const renameDeleteRows = tableRows('specs/005-rename-delete-calendar/spec.md')
 const calculationRows = tableRows('specs/002-new-calendar-calculation/spec.md')
+const dateFieldRows = tableRows('specs/007-form-order-and-date/spec.md')
 
 // Ключ → як знайти рядок у таблиці. FR-002: за англійським текстом (3-й стовпчик).
 // FR-004: за номером помилки (1-й стовпчик).
@@ -74,15 +76,27 @@ const CALCULATION: Record<string, string> = {
   'checkNumbers.close': 'Close icon label',
 }
 
+// «Order and date in the new calendar form»: ключ → перший стовпчик таблиці іконок (Icon · EN · UK · DE).
+const DATE_FIELD: Record<string, string> = {
+  'newCalendar.clearDate': 'Cross',
+  'newCalendar.chooseDate': 'Calendar',
+}
+
+// Таблиці з чотирьох стовпчиків: підпис рядка, EN, UK, DE.
+const FOUR_COLUMNS = [
+  [CALCULATION, calculationRows],
+  [CALENDAR_SETTINGS, renameDeleteRows],
+  [DATE_FIELD, dateFieldRows],
+] as const
+
 const LANG_COLUMN = { en: 2, uk: 3, de: 4 } as const
 
 // Текст зі специфікації для ключа й мови.
 function specText(key: string, lang: keyof typeof LANG_COLUMN): string {
-  if (key in CALENDAR_SETTINGS || key in CALCULATION) {
-    const [table, label] = key in CALCULATION
-      ? [calculationRows, CALCULATION[key]]
-      : [renameDeleteRows, CALENDAR_SETTINGS[key]]
-    const row = table.find((r) => r.length === 4 && r[0] === label)
+  const four = FOUR_COLUMNS.find(([labels]) => key in labels)
+  if (four) {
+    const [labels, table] = four
+    const row = table.find((r) => r.length === 4 && r[0] === labels[key])
     if (!row) throw new Error(`No row in spec for ${key}`)
     return row[LANG_COLUMN[lang] - 1]
   }
@@ -93,7 +107,7 @@ function specText(key: string, lang: keyof typeof LANG_COLUMN): string {
   return row[LANG_COLUMN[lang]]
 }
 
-const ALL_KEYS = [...Object.keys(LABELS), ...Object.keys(ERRORS), ...Object.keys(CALENDAR_SETTINGS), ...Object.keys(CALCULATION)].sort()
+const ALL_KEYS = [...Object.keys(LABELS), ...Object.keys(ERRORS), ...Object.keys(CALENDAR_SETTINGS), ...Object.keys(CALCULATION), ...Object.keys(DATE_FIELD)].sort()
 
 describe('English texts (src/locales/en.json)', () => {
   it('has exactly the keys of the specs', () => {
