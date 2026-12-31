@@ -34,7 +34,7 @@ The project follows spec-driven development with GitHub Spec Kit (installed 2026
   Call specs by their name, not by number (she finds numbers meaningless):
   `001` = «Product description», `002` = «Amount, sessions and price», `003` = «Session and friendly
   errors», `004` = «Sessions pass automatically», `005` = «Rename and delete a calendar»,
-  `006` = «New calendar form opens empty».
+  `006` = «New calendar form opens empty», `007` = «Order and date in the new calendar form».
 - Flow per feature: `/speckit-specify` → `/speckit-clarify` → (design in Figma if needed) →
   `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement` → `/speckit-converge`.
   Maryna types the commands herself in a session opened in this folder; explain each step to her.
