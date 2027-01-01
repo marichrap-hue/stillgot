@@ -17,7 +17,7 @@ const planned = (date: string, start: string | null = null, end: string | null =
 
 // Число лічильника (Passed / Planned / Not scheduled) у межах `scope`.
 const counter = (scope: Locator, label: string) =>
-  scope.locator('span.text-xs', { hasText: new RegExp(`^${label}$`) }).locator('xpath=following-sibling::span')
+  scope.locator('span.type-caption', { hasText: new RegExp(`^${label}$`) }).locator('xpath=following-sibling::span')
 
 async function expectCounters(scope: Locator, passed: number, plannedCount: number, notScheduled: number) {
   await expect(counter(scope, 'Passed')).toHaveText(String(passed))

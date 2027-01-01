@@ -35,19 +35,22 @@ The project follows spec-driven development with GitHub Spec Kit (installed 2026
   `001` = «Product description», `002` = «Amount, sessions and price», `003` = «Session and friendly
   errors», `004` = «Sessions pass automatically», `005` = «Rename and delete a calendar»,
   `006` = «New calendar form opens empty», `007` = «Order and date in the new calendar form»,
-  `008` = «New colours in two levels».
+  `008` = «New colours in two levels», `009` = «New fonts».
 - Flow per feature: `/speckit-specify` → `/speckit-clarify` → (design in Figma if needed) →
   `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement` → `/speckit-converge`.
   Maryna types the commands herself in a session opened in this folder; explain each step to her.
-- Branches: documents on `spec-kit`; code of each feature on its own branch from `main`
-  (`<NNN>-<name>`), merged through a pull request.
+- Branches: one feature = one folder in `specs/` and one branch with the same name (`<NNN>-<name>`), from
+  `main`. Documents and code go there together and are merged through one pull request; the branch is then
+  finished. «Done» in the roadmap is set after the release, together with the next feature. The old shared
+  branch for documents, `spec-kit`, is finished: don't use it.
 - Setting up Spec Kit on a new computer: `brew install uv`, then `uv tool install specify-cli`.
   The commands themselves are already in the repo (`.claude/skills/speckit-*`).
 
 ## Stack
 
 - Vite 8, React 19, TypeScript (strict), Tailwind CSS 4 (tokens in `src/index.css` `@theme`)
-- Icons: Pixelarticons (`pixelarticons/react`). Font: Inter Regular (Google Fonts)
+- Icons: Pixelarticons (`pixelarticons/react`). Fonts: Kibernetyk Mono and
+  Fixel Display, Regular (npm packages `@fontsource/*`, served by the site itself)
 - Supabase: email + password auth, Postgres tables `packs` and `sessions` with row-level security
   (everyone sees only their own rows), RPC `delete_my_account()` and `get_shared_pack(token)`
 - Hosting: Vercel (Hobby). Node 24 (`engines` in `package.json`)
@@ -102,7 +105,7 @@ npm run deploy                       # build locally and upload to Vercel (after
 |---|---|
 | `src/App.tsx` | session, curtains of calendars, top bar, month calendar, shared view (`?view=<token>`) |
 | `src/Curtains.tsx` | horizontal accordion («curtains») with sliding animation |
-| `src/Auth.tsx` | log in, sign up, reset and new password; shared `Field`, `DateField`, `SubmitButton`, `ErrorText` |
+| `src/Auth.tsx` | log in, sign up, reset and new password; shared `Field`, `SelectField`, `DateField`, `SubmitButton`, `ErrorText` |
 | `src/NewPack.tsx` | «+ New» form: wires the fields to `packNumbers.ts` and opens `CheckNumbers` |
 | `src/packNumbers.ts` | the rules of amount, sessions and price (pure, unit-tested) |
 | `src/CheckNumbers.tsx` | dialog «Sessions don't divide evenly» over the «+ New» form |
@@ -124,6 +127,9 @@ npm run deploy                       # build locally and upload to Vercel (after
 - Colours in two levels (spec «New colours in two levels»): palette and roles, `docs/design-system.md`.
   Screens use only roles; a background is set with `on-light` or `on-grey`, which also gives the look of a
   passed day and of an inactive button on it. Popups are always white.
+- Type (spec «New fonts»): Kibernetyk Mono for names, titles of screens and large numbers, Fixel Display for all
+  other text. Seven text styles, the same names in Figma and in the code (`type-display` … `type-caption`);
+  screens use nothing else. Every input has one look (Body Large), every button the text Body Medium.
 - Curtains: collapsed = vertical strip with the name on its side; open = full width.
   Order: «+ New» far left (white; grey while there are no calendars), «All» only from two calendars,
   then calendars by payment date, alternating grey / white starting with grey.

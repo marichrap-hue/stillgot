@@ -79,7 +79,7 @@ export function CurtainRow({
               <button
                 type="button"
                 tabIndex={open ? -1 : 0}
-                className="flex h-full w-full items-center px-4 text-left text-xl md:justify-center md:px-0 md:py-6 md:[writing-mode:vertical-rl]"
+                className="flex h-full w-full items-center px-4 text-left type-title-medium md:justify-center md:px-0 md:py-6 md:[writing-mode:vertical-rl]"
               >
                 {c.label}
               </button>

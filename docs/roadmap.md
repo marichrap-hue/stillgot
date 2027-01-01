@@ -41,7 +41,13 @@ Every new feature goes through Spec Kit (see «How we work» in `CLAUDE.md`) and
 
 ## In progress
 
-Nothing right now: the next item comes from the backlog, in the order the designer sets.
+- 26. New fonts (`specs/009-new-fonts`): Kibernetyk Mono for names and large numbers, Fixel Display for all
+  other text; seven text styles, one look for every input, text 14 in every button, 24 between the fields of the
+  day popup. Designer's request 2027-01-01.
+- 27. Kit by the standards (after item 26, own branch): one rule of spacing for all popups, no exceptions; a
+  description for every spacing step in Figma and in the document; the components the kit does not describe yet;
+  a check that Figma, the document and the product say the same; cleanup. Designer's request 2027-01-01;
+  «Calendar without a payment» (item 23) waits until it is done.
 
 ## Next — agreed backlog
 

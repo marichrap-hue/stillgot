@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import type { User } from '@supabase/supabase-js'
 import { Close } from 'pixelarticons/react'
-import { Button, ErrorText, Field, PasswordField, SubmitButton } from './Auth'
+import { Button, ErrorText, Field, PasswordField, SelectField, SubmitButton } from './Auth'
 import { CURRENCIES } from './currencies'
 import { Done, MenuRow } from './MenuRow'
 import { friendlyError } from './errors'
@@ -48,7 +48,7 @@ export function ProfileMenu({ user, open, onClose }: { user: User; open: boolean
       }`}
     >
       <div className="flex items-center justify-between gap-4 px-4 py-3">
-        <span className="truncate text-sm">{user.email}</span>
+        <span className="truncate type-body-medium">{user.email}</span>
         <button type="button" onClick={onClose} aria-label="Close profile">
           <Close />
         </button>
@@ -166,21 +166,18 @@ function CurrencyForm({ current }: { current: string }) {
 
   return (
     <form className="flex flex-col gap-8" onSubmit={submit}>
-      <label className="flex flex-col gap-1">
-        <span className="text-xs">Default currency</span>
-        <select
-          value={currency}
-          onChange={(e) => {
-            setCurrency(e.target.value)
-            setSaved(false)
-          }}
-          className="border-b border-strong bg-transparent py-1 text-2xl outline-none"
-        >
-          {CURRENCIES.map((c) => (
-            <option key={c}>{c}</option>
-          ))}
-        </select>
-      </label>
+      <SelectField
+        label="Default currency"
+        value={currency}
+        onChange={(v) => {
+          setCurrency(v)
+          setSaved(false)
+        }}
+      >
+        {CURRENCIES.map((c) => (
+          <option key={c}>{c}</option>
+        ))}
+      </SelectField>
       <ErrorText error={error} />
       <SubmitButton busy={busy}>Save currency</SubmitButton>
       {saved && <Done>Saved. New calendars start with {currency}.</Done>}
@@ -208,7 +205,7 @@ function DeleteAccount() {
 
   return (
     <div className="flex flex-col gap-8">
-      <p className="text-sm">{t('profile.deleteWarning')}</p>
+      <p className="type-body-medium">{t('profile.deleteWarning')}</p>
       {!asking ? (
         <Button onClick={() => setAsking(true)}>Delete account</Button>
       ) : (
@@ -217,14 +214,14 @@ function DeleteAccount() {
             type="button"
             onClick={remove}
             disabled={busy}
-            className="flex items-center justify-between bg-error p-2 text-lg text-inverse disabled:bg-(--inactive) disabled:text-(color:--inactive-text)"
+            className="flex items-center justify-between bg-error p-2 type-body-medium text-inverse disabled:bg-(--inactive) disabled:text-(color:--inactive-text)"
           >
             {busy ? 'Wait…' : 'Delete my account for good'}
           </button>
           <button
             type="button"
             onClick={() => setAsking(false)}
-            className="self-start text-sm underline underline-offset-4"
+            className="self-start type-body-medium underline underline-offset-4"
           >
             Cancel
           </button>

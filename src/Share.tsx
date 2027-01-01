@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Close, Share } from 'pixelarticons/react'
+import { INPUT } from './Auth'
 import { setShareToken, shareUrl, type Pack } from './data'
 import { friendlyError } from './errors'
 
@@ -58,7 +59,7 @@ export function ShareButton({ pack, onChanged }: { pack: Pack; onChanged: () => 
       {open && (
         <div className="absolute top-full right-0 z-30 mt-2 w-80 border border-strong on-light text-primary">
           <div className="flex items-center justify-between gap-2 px-3 py-2">
-            <span className="text-sm">Share for viewing</span>
+            <span className="type-body-medium">Share for viewing</span>
             <button type="button" onClick={() => setOpen(false)} aria-label="Close">
               <Close />
             </button>
@@ -72,12 +73,12 @@ export function ShareButton({ pack, onChanged }: { pack: Pack; onChanged: () => 
                   value={url}
                   onFocus={(e) => e.target.select()}
                   aria-label="Link"
-                  className="w-full border-b border-strong bg-transparent py-1 text-sm outline-none"
+                  className={`w-full border-b border-strong ${INPUT}`}
                 />
                 <button
                   type="button"
                   onClick={copy}
-                  className="flex items-center justify-between bg-surface-inverse p-2 text-left text-sm text-inverse"
+                  className="flex items-center justify-between bg-surface-inverse p-2 text-left type-body-medium text-inverse"
                 >
                   <span>{copied ? 'Copied' : 'Copy link'}</span>
                   <ArrowRight />
@@ -86,7 +87,7 @@ export function ShareButton({ pack, onChanged }: { pack: Pack; onChanged: () => 
                   type="button"
                   onClick={() => run(null)}
                   disabled={busy}
-                  className="self-start text-xs underline underline-offset-4 disabled:text-secondary"
+                  className="self-start type-body-medium underline underline-offset-4 disabled:text-secondary"
                 >
                   {busy ? 'Wait…' : 'Stop sharing'}
                 </button>
@@ -96,13 +97,13 @@ export function ShareButton({ pack, onChanged }: { pack: Pack; onChanged: () => 
                 type="button"
                 onClick={() => run(crypto.randomUUID())}
                 disabled={busy}
-                className="flex items-center justify-between bg-surface-inverse p-2 text-left text-sm text-inverse disabled:bg-(--inactive) disabled:text-(color:--inactive-text)"
+                className="flex items-center justify-between bg-surface-inverse p-2 text-left type-body-medium text-inverse disabled:bg-(--inactive) disabled:text-(color:--inactive-text)"
               >
                 <span>{busy ? 'Wait…' : 'Create link'}</span>
                 <ArrowRight />
               </button>
             )}
-            {error && <p className="text-xs text-error">{error}</p>}
+            {error && <p className="type-caption text-error">{error}</p>}
           </div>
         </div>
       )}

@@ -78,7 +78,7 @@ export function CheckNumbers({
       className="m-auto w-[28rem] max-w-[calc(100vw-3rem)] border border-strong on-light p-0 text-primary backdrop:bg-surface-inverse/25"
     >
       <div className="flex items-center justify-between gap-4 px-4 py-3">
-        <h2 id={`${id}-title`} className="text-sm">
+        <h2 id={`${id}-title`} className="type-body-medium">
           {t('checkNumbers.title')}
         </h2>
         <button type="button" onClick={onClose} aria-label={t('checkNumbers.close')}>
@@ -92,7 +92,7 @@ export function CheckNumbers({
           if (view.valid) onApply()
         }}
       >
-        <p id={`${id}-question`} className="text-sm">
+        <p id={`${id}-question`} className="type-body-medium">
           {t('checkNumbers.question', popup.question)}
         </p>
         <div className="flex flex-col gap-6 sm:grid sm:grid-cols-3">
@@ -131,9 +131,9 @@ export function CheckNumbers({
                     checked={chosen}
                     onChange={() => onChange({ ...popup, choice: o.choice })}
                   />
-                  <span className="text-xs">{o.label}</span>
+                  <span className="type-caption">{o.label}</span>
                   <span className="sr-only"> — </span>
-                  <span className="text-lg">{o.result}</span>
+                  <span className="type-body-large">{o.result}</span>
                 </label>
               )
             })}

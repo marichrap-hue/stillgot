@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { DateField, ErrorText, Field, SubmitButton, type FieldErrorState } from './Auth'
+import { DateField, ErrorText, Field, SelectField, SubmitButton, type FieldErrorState } from './Auth'
 import { CheckNumbers } from './CheckNumbers'
 import { CURRENCIES } from './currencies'
 import { friendlyError } from './errors'
@@ -126,18 +126,11 @@ export function NewPackForm({
               error={errorFor(field)}
             />
           ))}
-          <label className="flex min-w-0 flex-col gap-1">
-            <span className="text-xs">Currency</span>
-            <select
-              value={currency}
-              onChange={(e) => setCurrency(e.target.value)}
-              className="border-b border-strong bg-transparent py-1 text-2xl outline-none"
-            >
-              {CURRENCIES.map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </select>
-          </label>
+          <SelectField label="Currency" value={currency} onChange={setCurrency}>
+            {CURRENCIES.map((c) => (
+              <option key={c}>{c}</option>
+            ))}
+          </SelectField>
         </div>
         {/* Дата оплати — останньою, над кнопкою. */}
         <DateField label="Paid on" value={paidOn} onChange={setOwnPaidOn} hint="Optional" />

@@ -18,7 +18,7 @@ const nameField = (page: Page) => settings(page).locator('input[type="text"]')
 
 // Число лічильника (Passed / Planned / Not scheduled) у відкритій шторці.
 const counter = (scope: Locator, label: string) =>
-  scope.locator('span.text-xs', { hasText: new RegExp(`^${label}$`) }).locator('xpath=following-sibling::span')
+  scope.locator('span.type-caption', { hasText: new RegExp(`^${label}$`) }).locator('xpath=following-sibling::span')
 
 async function openSettings(page: Page) {
   await cog(page).click()
