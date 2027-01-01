@@ -1,5 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowRight, Close } from 'pixelarticons/react'
+import { Field, SelectField } from './Auth'
 import { cancelSession, countSessions, scheduleSessions, updateSessionTime, type Pack, type Session } from './data'
 import { friendlyError } from './errors'
 import { t } from './i18n'
@@ -108,7 +109,7 @@ export function SchedulePanel({
       className="fixed z-30 w-80 border border-strong on-light text-primary"
     >
       <div className="flex items-center justify-between gap-2 px-3 py-2">
-        <span className="text-sm">{longDate(date)}</span>
+        <span className="type-body-medium">{longDate(date)}</span>
         <button type="button" onClick={onClose} aria-label="Close">
           <Close />
         </button>
@@ -128,39 +129,37 @@ export function SchedulePanel({
       )}
 
       {!pack ? (
-        <p className="border-t border-strong px-3 py-3 text-sm text-secondary">{t('schedule.allScheduled')}</p>
+        <p className="border-t border-strong px-3 py-3 type-body-medium text-secondary">{t('schedule.allScheduled')}</p>
       ) : (
-        <div className="flex flex-col gap-5 border-t border-strong px-3 pt-4 pb-3">
+        <div className="flex flex-col gap-6 border-t border-strong px-3 pt-4 pb-3">
           {/* У «All» — вибір календаря; у календарі пакета він один. */}
           {packs.length > 1 && (
-            <Mini label="Calendar">
-              <select value={pack.id} onChange={(e) => setPackId(e.target.value)} className={inputCls}>
-                {eligible.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name} · {countSessions(p).unscheduled} left
-                  </option>
-                ))}
-              </select>
-            </Mini>
+            <SelectField label="Calendar" value={pack.id} onChange={setPackId}>
+              {eligible.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name} · {countSessions(p).unscheduled} left
+                </option>
+              ))}
+            </SelectField>
           )}
 
           <div className="flex items-end gap-4">
-            <Mini label="From" hint="Optional">
-              <input type="time" value={from} onChange={(e) => setFrom(e.target.value)} className={inputCls} />
-            </Mini>
-            <Mini label="To">
-              <input type="time" value={to} onChange={(e) => setTo(e.target.value)} className={inputCls} />
-            </Mini>
+            <div className="min-w-0 flex-1">
+              <Field label="From" hint="Optional" type="time" value={from} onChange={setFrom} required={false} />
+            </div>
+            <div className="min-w-0 flex-1">
+              <Field label="To" type="time" value={to} onChange={setTo} required={false} />
+            </div>
           </div>
-          {timeError && <p className="-mt-3 text-xs text-error">{timeError}</p>}
+          {timeError && <p className="-mt-4 type-caption text-error">{timeError}</p>}
 
-          {error && <p className="text-xs text-error">{error}</p>}
+          {error && <p className="type-caption text-error">{error}</p>}
 
           <button
             type="button"
             onClick={submit}
             disabled={busy || !!timeError}
-            className="flex items-center justify-between bg-surface-inverse p-2 text-left text-sm text-inverse disabled:bg-(--inactive) disabled:text-(color:--inactive-text)"
+            className="flex items-center justify-between bg-surface-inverse p-2 text-left type-body-medium text-inverse disabled:bg-(--inactive) disabled:text-(color:--inactive-text)"
           >
             <span>{busy ? 'Wait…' : t('schedule.scheduleSession')}</span>
             <ArrowRight />
@@ -215,14 +214,15 @@ function ExistingSession({
 
   return (
     <li className="flex flex-col gap-2 border-b border-subtle px-3 py-2 last:border-b-0">
-      <div className="flex items-center gap-3 text-sm">
+      {/* Питання про скасування, якщо не вміщується поруч із часом, стає рядком нижче. */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 type-body-medium">
         <span className="tabular-nums">{time}</span>
         <span className="flex-1 truncate text-secondary">
           {packName ? `${packName} · ` : ''}
           {session.status === 'done' ? 'Passed' : 'Planned'}
         </span>
         {step === 'view' && (
-          <span className="flex items-center gap-3 text-xs">
+          <span className="flex items-center gap-3">
             <button type="button" onClick={startEdit} className="underline underline-offset-4">
               Edit
             </button>
@@ -232,7 +232,7 @@ function ExistingSession({
           </span>
         )}
         {step === 'cancel' && (
-          <span className="flex items-center gap-3 text-xs">
+          <span className="ml-auto flex items-center gap-3">
             <span>{t('schedule.cancelSessionQuestion')}</span>
             <button
               type="button"
@@ -252,46 +252,32 @@ function ExistingSession({
       {step === 'edit' && (
         <div className="flex flex-col gap-3 pb-1">
           <div className="flex items-end gap-4">
-            <Mini label="From">
-              <input type="time" value={from} onChange={(e) => setFrom(e.target.value)} className={inputCls} />
-            </Mini>
-            <Mini label="To">
-              <input type="time" value={to} onChange={(e) => setTo(e.target.value)} className={inputCls} />
-            </Mini>
+            <div className="min-w-0 flex-1">
+              <Field label="From" type="time" value={from} onChange={setFrom} required={false} />
+            </div>
+            <div className="min-w-0 flex-1">
+              <Field label="To" type="time" value={to} onChange={setTo} required={false} />
+            </div>
           </div>
-          {timeError && <p className="text-xs text-error">{timeError}</p>}
+          {timeError && <p className="type-caption text-error">{timeError}</p>}
           <div className="flex items-center gap-4">
             <button
               type="button"
               onClick={() => run(() => updateSessionTime(session.id, from || null, to || null))}
               disabled={busy || !!timeError}
-              className="flex flex-1 items-center justify-between bg-surface-inverse p-2 text-left text-sm text-inverse disabled:bg-(--inactive) disabled:text-(color:--inactive-text)"
+              className="flex flex-1 items-center justify-between bg-surface-inverse p-2 text-left type-body-medium text-inverse disabled:bg-(--inactive) disabled:text-(color:--inactive-text)"
             >
               <span>{busy ? 'Wait…' : 'Save time'}</span>
               <ArrowRight />
             </button>
-            <button type="button" onClick={() => setStep('view')} className="text-xs underline underline-offset-4">
+            <button type="button" onClick={() => setStep('view')} className="type-body-medium underline underline-offset-4">
               Keep as is
             </button>
           </div>
         </div>
       )}
-      {error && <p className="text-xs text-error">{error}</p>}
+      {error && <p className="type-caption text-error">{error}</p>}
     </li>
-  )
-}
-
-const inputCls = 'w-full border-b border-strong bg-transparent py-1 text-lg outline-none'
-
-function Mini({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
-  return (
-    <label className="flex min-w-0 flex-1 flex-col gap-1">
-      <span className="flex justify-between text-xs">
-        <span>{label}</span>
-        {hint && <span className="text-secondary">{hint}</span>}
-      </span>
-      {children}
-    </label>
   )
 }
 

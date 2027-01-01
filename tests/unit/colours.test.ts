@@ -88,7 +88,7 @@ describe('screens use only roles', () => {
   it('text/muted stands only on large numbers, from 24px', () => {
     const lines = screens.flatMap(([, code]) => code.split('\n').filter((l) => l.includes('text-muted')))
     expect(lines.length).toBeGreaterThan(0)
-    for (const l of lines) expect(l).toMatch(/\btext-(?:[2-9]xl)\b/)
+    for (const l of lines) expect(l).toMatch(/\btype-(?:headline|display)\b/)
   })
 })
 

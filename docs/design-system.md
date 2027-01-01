@@ -58,19 +58,31 @@ are no calendars, log in, new password, the shared calendar.
 
 ## Type
 
-Inter Regular, one weight. Sizes follow Tailwind.
+Two fonts, each in one weight, Regular. Importance is shown by size and colour, never by bold.
 
-| Style | Size / line height | Tailwind | Used for |
-|---|---|---|---|
-| Display | 96 / 110 | `md:text-8xl leading-[1.15]` | calendar name, desktop |
-| Display/Mobile | 60 / 69 | `text-6xl leading-[1.15]` | calendar name, phone |
-| Number | 36 / 40 | `text-4xl` | counters, Paid number |
-| Title | 24 / 32 | `text-2xl` | month name |
-| Curtain label | 20 / 28 | `text-xl` | name on a collapsed curtain |
-| Input | 18 / 28 | `text-lg` | field value, Paid date, profile rows |
-| Body | 16 / 24 | `text-base` | day number |
-| Small | 14 / 20 | `text-sm` | buttons, popover text |
-| Caption | 12 / 16 | `text-xs` | labels, hints, errors, weekdays |
+| Font | Used for |
+|---|---|
+| Kibernetyk Mono | names of calendars, titles of screens, large numbers |
+| Fixel Display | all other text |
+
+Both are free (SIL Open Font License). While a font loads, text is shown in Helvetica Neue or Arial.
+
+A style is named by its level, not by its place; one style is used in many places. Size / line height:
+
+| Style | Font | Desktop | Phone | In code | Used for |
+|---|---|---|---|---|---|
+| Display | Kibernetyk Mono | 96 / 110 | 40 / 46 | `type-display` | calendar name, titles of screens |
+| Headline | Kibernetyk Mono | 36 / 40 | 36 / 40 | `type-headline` | counters, number on the Paid badge |
+| Title Large | Fixel Display | 24 / 32 | 18 / 28 | `type-title-large` | month name |
+| Title Medium | Fixel Display | 20 / 28 | 20 / 28 | `type-title-medium` | name on a collapsed curtain |
+| Body Large | Fixel Display | 18 / 28 | 16 / 24 | `type-body-large` | text in every input, «Paid» and its date, rows of Profile and Calendar settings, notes on a screen, day number, «Month» |
+| Body Medium | Fixel Display | 14 / 20 | 14 / 20 | `type-body-medium` | buttons, text of popups, text actions, notes in the days |
+| Caption | Fixel Display | 12 / 16 | 12 / 16 | `type-caption` | labels, hints, errors, weekdays |
+
+In Figma a style has one size, so Display, Title Large and Body Large have a pair with `/Mobile` in the name.
+
+- A name breaks between words first. A word longer than the line goes on to the next one and is never cut off.
+- Digits that stand in columns or change (counters, dates, times) have equal width.
 
 ## Spacing
 
@@ -93,8 +105,8 @@ Logout, User, Eye, EyeOff, Calendar.
 
 | Component | States | Look |
 |---|---|---|
-| Button | Default, Disabled | full-width black bar, label left, arrow right; disabled, also while waiting — by background: `surface/grey` with `text/secondary` on white, `surface/disabled` with `text/inverse` on grey. A red delete button is disabled the same way |
-| Field | Default, Error | label above (hint on the right), value, 1px black line below; error — label, line and value red, message under the field |
+| Button | Default, Disabled | full-width black bar, label left (Body Medium), arrow right; disabled, also while waiting — by background: `surface/grey` with `text/secondary` on white, `surface/disabled` with `text/inverse` on grey. A red delete button is disabled the same way |
+| Field | Default, Error | one look for every input — text, number, password, time, list: label above with a hint on the right (Caption), value (Body Large), 1px black line below; error — label, line and value red, message under the field |
 | Date field | With a date, Empty | a Field with icons at its right edge: Close (clears the date, only while there is one) and Calendar (opens the browser's date picker), 8px apart |
 | Paid badge | — | black bar: number + «Paid» left, payment date right (date optional) |
 | Counter | Passed, Planned (muted), Not scheduled | small label above a large number; muted — number `text/muted`, label `text/secondary` |
@@ -104,7 +116,7 @@ Logout, User, Eye, EyeOff, Calendar.
 | Tooltip | — | «Coming soon» under a button whose feature isn't built yet. Not used at the moment: its only button, the settings cog, now opens «Calendar settings» |
 | Dialog | — | a popover centred over the page, on a Scrim; header row: title + Close; body under a black line. 448px wide, on the phone the screen width minus 48px. Focus stays inside; Esc closes |
 | Scrim | — | `surface/inverse` at 25% over the whole page while a Dialog is open; the page behind cannot be used |
-| Option | Selected, Default, No result, Focus | one row of a single choice (look B, no marker): label (Small) and result (Input) in a 1px black frame, rows share the frame. Selected — black with white text; Default — white; No result — `surface/grey` fill, `text/secondary`; Focus — 1px black outline 2px around the row |
+| Option | Selected, Default, No result, Focus | one row of a single choice (look B, no marker): label (Caption) and result (Body Large) in a 1px black frame, rows share the frame. Selected — black with white text; Default — white; No result — `surface/grey` fill, `text/secondary`; Focus — 1px black outline 2px around the row |
 
 Popovers in the app: Schedule session (on a day), Share for viewing, Profile, Calendar settings.
 Dialogs: Sessions don't divide evenly (over the «+ New» form, spec «Amount, sessions and price»).

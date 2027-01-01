@@ -38,10 +38,10 @@ function AuthCurtain({ title, children }: { title: string; children: ReactNode }
   return (
     <div className="flex min-h-0 min-w-[320px] flex-1 flex-col overflow-auto px-6 pb-6">
       <div className="flex items-center py-2">
-        <span className="text-xs">Stillgot</span>
+        <span className="type-caption">Stillgot</span>
       </div>
       <header className="flex justify-end py-1">
-        <h1 className="text-right text-6xl leading-[1.15] md:text-8xl md:leading-[1.15]">{title}</h1>
+        <h1 className="max-w-full text-right wrap-break-word type-display">{title}</h1>
       </header>
       <div className="flex flex-1 flex-col border-t border-strong pt-10">
         <div className="flex w-full max-w-md flex-col gap-8">{children}</div>
@@ -220,7 +220,10 @@ export interface FieldErrorState {
   message?: string
 }
 
-// Поле — як рядок календаря: підпис дрібно зверху, значення великим, чорна лінія знизу.
+// Текст у полі вводу — однаковий усюди: у формах, вікнах і списках.
+export const INPUT = 'bg-transparent py-1 type-body-large outline-none'
+
+// Поле — як рядок календаря: підпис дрібно зверху, значення більшим, чорна лінія знизу.
 export function Field({
   label,
   type,
@@ -252,7 +255,7 @@ export function Field({
   const id = useId()
   return (
     <label className="flex flex-col gap-1">
-      <span id={id} className={`flex justify-between text-xs ${invalid ? 'text-error' : ''}`}>
+      <span id={id} className={`flex justify-between type-caption ${invalid ? 'text-error' : ''}`}>
         <span>{label}</span>
         {hint && <span className={invalid ? '' : 'text-secondary'}>{hint}</span>}
       </span>
@@ -269,11 +272,33 @@ export function Field({
           autoComplete={autoComplete}
           required={required}
           inputMode={inputMode}
-          className="min-w-0 flex-1 bg-transparent py-1 text-2xl outline-none"
+          className={`min-w-0 flex-1 ${INPUT}`}
         />
         {suffix}
       </span>
-      {error?.message && <span className="text-xs text-error">{error.message}</span>}
+      {error?.message && <span className="type-caption text-error">{error.message}</span>}
+    </label>
+  )
+}
+
+// Список (валюта, календар) — той самий вигляд, що в Field.
+export function SelectField({
+  label,
+  value,
+  onChange,
+  children,
+}: {
+  label: string
+  value: string
+  onChange: (v: string) => void
+  children: ReactNode
+}) {
+  return (
+    <label className="flex min-w-0 flex-col gap-1">
+      <span className="type-caption">{label}</span>
+      <select value={value} onChange={(e) => onChange(e.target.value)} className={`w-full border-b border-strong ${INPUT}`}>
+        {children}
+      </select>
     </label>
   )
 }
@@ -370,7 +395,7 @@ export function DateField({
 }
 
 // Кнопка — та сама чорна плашка, що «8 Paid» у календарі.
-const BUTTON = 'flex items-center justify-between bg-surface-inverse p-2 text-lg text-inverse disabled:bg-(--inactive) disabled:text-(color:--inactive-text)'
+const BUTTON = 'flex items-center justify-between bg-surface-inverse p-2 type-body-medium text-inverse disabled:bg-(--inactive) disabled:text-(color:--inactive-text)'
 
 export function SubmitButton({
   busy,
@@ -403,17 +428,17 @@ export function Button({ onClick, children }: { onClick: () => void; children: R
 
 function TextButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className="self-start text-sm underline underline-offset-4">
+    <button type="button" onClick={onClick} className="self-start type-body-medium underline underline-offset-4">
       {children}
     </button>
   )
 }
 
 function Note({ children }: { children: ReactNode }) {
-  return <p className="text-lg">{children}</p>
+  return <p className="type-body-large">{children}</p>
 }
 
 export function ErrorText({ error }: { error: string | null }) {
   if (!error) return null
-  return <p className="text-xs text-error">{error}</p>
+  return <p className="type-caption text-error">{error}</p>
 }

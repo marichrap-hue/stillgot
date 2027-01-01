@@ -68,7 +68,7 @@ export function CalendarSettings({
         }`}
       >
         <div className="flex items-center justify-between gap-4 px-4 py-3">
-          <span className="truncate text-sm">{t('calendarSettings.title')}</span>
+          <span className="truncate type-body-medium">{t('calendarSettings.title')}</span>
           <button type="button" onClick={close} aria-label={t('calendarSettings.close')}>
             <Close />
           </button>
@@ -170,7 +170,7 @@ function DeleteCalendar({ pack, onDeleted }: { pack: Pack; onDeleted: () => Prom
 
   return (
     <div className="flex flex-col gap-8">
-      <p className="text-sm">{t('calendarSettings.deleteWarning')}</p>
+      <p className="type-body-medium">{t('calendarSettings.deleteWarning')}</p>
       {!asking ? (
         <Button onClick={() => setAsking(true)}>{t('calendarSettings.delete')}</Button>
       ) : (
@@ -180,7 +180,7 @@ function DeleteCalendar({ pack, onDeleted }: { pack: Pack; onDeleted: () => Prom
             type="button"
             onClick={remove}
             disabled={busy}
-            className="flex items-center justify-between bg-error p-2 text-lg text-inverse disabled:bg-(--inactive) disabled:text-(color:--inactive-text)"
+            className="flex items-center justify-between bg-error p-2 type-body-medium text-inverse disabled:bg-(--inactive) disabled:text-(color:--inactive-text)"
           >
             {busy ? t('calendarSettings.wait') : t('calendarSettings.deleteForGood')}
           </button>
@@ -190,7 +190,7 @@ function DeleteCalendar({ pack, onDeleted }: { pack: Pack; onDeleted: () => Prom
               setAsking(false)
               setError(null)
             }}
-            className="self-start text-sm underline underline-offset-4"
+            className="self-start type-body-medium underline underline-offset-4"
           >
             {t('calendarSettings.cancel')}
           </button>

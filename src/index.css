@@ -15,6 +15,7 @@
 /* Ролі: де колір стоїть. Назви ті самі, що у Figma: text/primary → text-primary,
    surface/grey → bg-surface-grey, border/strong → border-strong. */
 @theme static {
+  --text-*: initial; /* розміри самого Tailwind вимкнено: є лише стилі тексту нижче */
   --color-*: initial; /* кольори самого Tailwind вимкнено */
   --text-color-primary: var(--gray-900);
   --text-color-secondary: var(--gray-700);
@@ -28,7 +29,63 @@
   --border-color-subtle: var(--gray-300);
   --outline-color-strong: var(--gray-900);
   --color-error: var(--red-700);
-  --font-sans: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  --font-sans: 'Fixel Display', 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Kibernetyk Mono', 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* Стилі тексту: шрифт, розмір і висота рядка разом. Назви ті самі, що у Figma:
+   Title Large → type-title-large. Спершу телефон, у md — комп'ютер, якщо розмір інший. */
+@utility type-display {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  line-height: 1.15;
+  @variant md {
+    font-size: 6rem;
+  }
+}
+
+@utility type-headline {
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  line-height: 2.5rem;
+}
+
+@utility type-title-large {
+  font-family: var(--font-sans);
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+  @variant md {
+    font-size: 1.5rem;
+    line-height: 2rem;
+  }
+}
+
+@utility type-title-medium {
+  font-family: var(--font-sans);
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+}
+
+@utility type-body-large {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5rem;
+  @variant md {
+    font-size: 1.125rem;
+    line-height: 1.75rem;
+  }
+}
+
+@utility type-body-medium {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+@utility type-caption {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  line-height: 1rem;
 }
 
 /* Два фони. Кожен задає й те, який на ньому вигляд має пройдений день і неактивна кнопка:

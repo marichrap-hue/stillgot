@@ -102,7 +102,7 @@ test.describe('calendar', () => {
       ['Planned', GRAY_700, GRAY_500],
       ['Not scheduled', GRAY_900, GRAY_900],
     ] as const) {
-      const el = openCurtain(page).locator('span.text-xs', { hasText: new RegExp(`^${name}$`) })
+      const el = openCurtain(page).locator('span.type-caption', { hasText: new RegExp(`^${name}$`) })
       await text(el, label)
       await text(el.locator('xpath=following-sibling::span'), number)
     }

@@ -108,7 +108,7 @@ function Calendars({ defaultCurrency }: { defaultCurrency: string }) {
     setPacks((p) => p && withStatusesAt(p, new Date()))
   })
 
-  if (loadError) return <p className="p-6 text-sm text-error">{loadError}</p>
+  if (loadError) return <p className="p-6 type-body-medium text-error">{loadError}</p>
   if (!packs) return null
 
   const curtains = toCurtains(packs)
@@ -200,13 +200,13 @@ function SharedView({ token }: { token: string }) {
   }, [token])
   useOnReturn(() => setPack((p) => p && withStatusesAt([p], new Date())[0]))
 
-  if (error) return <p className="p-6 text-sm text-error">{error}</p>
+  if (error) return <p className="p-6 type-body-medium text-error">{error}</p>
   if (pack === undefined) return null
   if (pack === null)
     return (
       <div className="flex h-dvh flex-col on-grey px-6">
-        <div className="py-2 text-xs">Stillgot</div>
-        <p className="border-t border-strong pt-6 text-lg">This link no longer works.</p>
+        <div className="py-2 type-caption">Stillgot</div>
+        <p className="border-t border-strong pt-6 type-body-large">This link no longer works.</p>
       </div>
     )
   return (
@@ -223,7 +223,7 @@ function TopBar() {
   const closeProfile = useCallback(() => setProfileOpen(false), [])
   return (
     <div className="flex items-center justify-between py-2">
-      <span className="text-xs">Stillgot</span>
+      <span className="type-caption">Stillgot</span>
       <div className="flex items-center gap-4">
         <button type="button" onClick={() => supabase.auth.signOut()} aria-label="Log out">
           <Logout />
@@ -256,7 +256,7 @@ function NewCurtainBody({
     <div className="flex min-h-0 min-w-[320px] flex-1 flex-col overflow-auto px-6 pb-6">
       <TopBar />
       <header className="flex justify-end py-1">
-        <h1 className="text-right text-6xl leading-[1.15] md:text-8xl md:leading-[1.15]">New calendar</h1>
+        <h1 className="max-w-full text-right wrap-break-word type-display">New calendar</h1>
       </header>
       <div className="border-t border-strong pt-10">
         <NewPackForm
@@ -292,7 +292,7 @@ function CurtainBody({
     // Усе вміщається в екран: скролу немає, календар забирає висоту, що лишилась.
     <div className="flex min-h-0 min-w-[320px] flex-1 flex-col overflow-hidden px-6 pb-6">
       {readOnly ? (
-        <div className="flex items-center justify-between py-2 text-xs">
+        <div className="flex items-center justify-between py-2 type-caption">
           <span>Stillgot</span>
           <span className="text-secondary">View only</span>
         </div>
@@ -304,7 +304,7 @@ function CurtainBody({
       {/* Відступ під шапкою дорівнює відступу над нею (від рядка з лого). */}
       <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 py-1">
         {pack ? <PaidBadge total={pack.total} paidOn={pack.paidOn} /> : <span />}
-        <h1 className="text-right text-6xl leading-[1.15] md:text-8xl md:leading-[1.15]">{curtain.name}</h1>
+        <h1 className="max-w-full text-right wrap-break-word type-display">{curtain.name}</h1>
       </header>
 
       {/* Лічильники: однаковий відступ від лінії зверху і до лінії знизу. */}
@@ -333,11 +333,11 @@ function PaidBadge({ total, paidOn }: { total: number; paidOn: string | null }) 
   return (
     <div className="flex w-56 shrink-0 items-baseline justify-between bg-surface-inverse p-2 text-inverse">
       <span className="flex items-baseline gap-1">
-        <span className="text-4xl tabular-nums">{total}</span>
-        <span className="text-lg">Paid</span>
+        <span className="type-headline tabular-nums">{total}</span>
+        <span className="type-body-large">Paid</span>
       </span>
       {y && (
-        <span className="text-lg tabular-nums">
+        <span className="type-body-large tabular-nums">
           {d}.{m}.{y.slice(2)}
         </span>
       )}
@@ -348,8 +348,8 @@ function PaidBadge({ total, paidOn }: { total: number; paidOn: string | null }) 
 function Counter({ label, value, align, muted }: { label: string; value: number; align: string; muted?: boolean }) {
   return (
     <div className={`flex flex-1 flex-col gap-1 ${align}`}>
-      <span className={`text-xs ${muted ? 'text-secondary' : ''}`}>{label}</span>
-      <span className={`text-4xl tabular-nums ${muted ? 'text-muted' : ''}`}>{value}</span>
+      <span className={`type-caption ${muted ? 'text-secondary' : ''}`}>{label}</span>
+      <span className={`type-headline tabular-nums ${muted ? 'text-muted' : ''}`}>{value}</span>
     </div>
   )
 }
@@ -418,13 +418,13 @@ function MonthCalendar({
     })
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col border-t border-strong text-sm">
+    <div className="flex min-h-0 flex-1 flex-col border-t border-strong type-body-medium">
       <div className="flex items-center gap-3 pt-3 md:gap-6">
         <div className="flex items-center gap-2">
           <button type="button" onClick={() => shift(-1)} aria-label="Previous month">
             <ChevronLeft />
           </button>
-          <span className="whitespace-nowrap text-lg md:text-2xl">
+          <span className="whitespace-nowrap type-title-large">
             {MONTHS[month.m]} {month.y}
           </span>
           <button type="button" onClick={() => shift(1)} aria-label="Next month">
@@ -434,7 +434,7 @@ function MonthCalendar({
         {/* Вибір виду (Month) — з макета, поки без дії. «Поділитися» і налаштування — лише в календаря
             одного пакета: в «All» їх немає. */}
         <div className="flex flex-1 items-center justify-end gap-2">
-          <span className="text-base md:text-lg">Month</span>
+          <span className="type-body-large">Month</span>
           <ChevronDown />
         </div>
         {!readOnly && sharePack && <ShareButton pack={sharePack} onChanged={onChanged} />}
@@ -449,7 +449,7 @@ function MonthCalendar({
         style={{ gridTemplateRows: `auto repeat(${cells.length / 7}, minmax(0, 1fr))` }}
       >
         {WEEKDAYS.map((d) => (
-          <div key={d} className="pt-3 pb-1 text-xs text-secondary">
+          <div key={d} className="pt-3 pb-1 type-caption text-secondary">
             {d}
           </div>
         ))}
@@ -473,7 +473,7 @@ function MonthCalendar({
                 }`}
               >
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
-                  <span className="text-base md:text-lg">{day}</span>
+                  <span className="type-body-large">{day}</span>
                   {daySessions.map((s) => (
                     <span key={s.id} className="truncate px-1">
                       {s.time && <span className="tabular-nums">{s.time} </span>}
