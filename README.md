@@ -6,7 +6,7 @@ A tracker for prepaid session packs: how many sessions you paid for, how many ha
 how many are planned and how many are left — so it is visible when the paid ones run out.
 
 Design and product by Maryna Petrenko (UI/UX designer). Brutalist visual style:
-black and white with warm grey, no rounded corners or shadows, black dividers.
+black and white with warm grey, square corners (2px in buttons and fields), no shadows, black dividers.
 
 ## Features
 
@@ -54,7 +54,8 @@ Tokens live in `src/index.css` (`@theme`) and as variables in the Figma file «D
 src/
   App.tsx         calendars as curtains, month view, shared view-only page
   Curtains.tsx    horizontal accordion with sliding animation
-  Auth.tsx        log in, sign up, password reset; shared form fields
+  Auth.tsx        log in, sign up, password reset
+  Field.tsx       every form field: text, password, date, time, list
   NewPack.tsx     new calendar form
   packNumbers.ts  rules of amount, sessions and price
   CheckNumbers.tsx    dialog «Sessions don't divide evenly»

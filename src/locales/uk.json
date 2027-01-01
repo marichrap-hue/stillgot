@@ -39,5 +39,9 @@
   "checkNumbers.keepPrice": "Залиш ціну {price}",
   "checkNumbers.amountBecomes": "сума стане {amount}",
   "checkNumbers.apply": "Застосувати",
-  "checkNumbers.close": "Закрити"
+  "checkNumbers.close": "Закрити",
+  "field.enterCalendarName": "Введіть назву календаря",
+  "field.enterEmail": "Введіть пошту",
+  "field.enterPassword": "Введіть пароль",
+  "field.chooseTime": "Вибрати час"
 }

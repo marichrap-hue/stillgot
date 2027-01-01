@@ -1,7 +1,8 @@
-import { useId, useRef, useState, type FormEvent, type ReactNode, type Ref } from 'react'
-import { ArrowRight, Calendar, Close, Eye, EyeOff } from 'pixelarticons/react'
+import { useState, type FormEvent, type ReactNode } from 'react'
+import { Button, TextAction } from './Button'
 import { CurtainRow } from './Curtains'
 import { FieldError, toFormError, type FormError } from './errors'
+import { ErrorText, Field, PasswordField } from './Field'
 import { t } from './i18n'
 import { supabase } from './supabase'
 
@@ -62,7 +63,7 @@ function LoginCurtain() {
         <Note>
           We sent a link to <b className="font-normal underline">{email}</b>. Open it to set a new password.
         </Note>
-        <TextButton onClick={() => setView('form')}>Back to log in</TextButton>
+        <TextAction onClick={() => setView('form')}>Back to log in</TextAction>
       </AuthCurtain>
     )
   }
@@ -82,11 +83,11 @@ function LoginCurtain() {
             })
           }
         >
-          <Field label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" error={emailError} />
+          <Field label="Email" placeholder={t('field.enterEmail')} type="email" value={email} onChange={setEmail} autoComplete="email" error={emailError} />
           <ErrorText error={formError} />
-          <SubmitButton busy={busy}>Send link</SubmitButton>
+          <Button type="submit" busy={busy}>Send link</Button>
         </form>
-        <TextButton onClick={() => setView('form')}>Back to log in</TextButton>
+        <TextAction onClick={() => setView('form')}>Back to log in</TextAction>
       </AuthCurtain>
     )
   }
@@ -102,12 +103,12 @@ function LoginCurtain() {
           })
         }
       >
-        <Field label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" error={emailError} />
+        <Field label="Email" placeholder={t('field.enterEmail')} type="email" value={email} onChange={setEmail} autoComplete="email" error={emailError} />
         <PasswordField value={password} onChange={setPassword} autoComplete="current-password" error={passwordError} />
         <ErrorText error={formError} />
-        <SubmitButton busy={busy}>Log in</SubmitButton>
+        <Button type="submit" busy={busy}>Log in</Button>
       </form>
-      <TextButton onClick={() => setView('forgot')}>Forgot password?</TextButton>
+      <TextAction onClick={() => setView('forgot')}>Forgot password?</TextAction>
     </AuthCurtain>
   )
 }
@@ -146,10 +147,10 @@ function SignupCurtain() {
           })
         }
       >
-        <Field label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" error={emailError} />
+        <Field label="Email" placeholder={t('field.enterEmail')} type="email" value={email} onChange={setEmail} autoComplete="email" error={emailError} />
         <PasswordField value={password} onChange={setPassword} autoComplete="new-password" hint="At least 8 characters" error={passwordError} />
         <ErrorText error={formError} />
-        <SubmitButton busy={busy}>Create account</SubmitButton>
+        <Button type="submit" busy={busy}>Create account</Button>
       </form>
     </AuthCurtain>
   )
@@ -176,7 +177,7 @@ export function NewPasswordScreen({ onDone }: { onDone: () => void }) {
         >
           <PasswordField value={password} onChange={setPassword} autoComplete="new-password" hint="At least 8 characters" error={passwordError} />
           <ErrorText error={formError} />
-          <SubmitButton busy={busy}>Save password</SubmitButton>
+          <Button type="submit" busy={busy}>Save password</Button>
         </form>
       </AuthCurtain>
     </main>
@@ -215,230 +216,6 @@ function useAction() {
   return { busy, run, emailError, passwordError, formError }
 }
 
-export interface FieldErrorState {
-  invalid: boolean
-  message?: string
-}
-
-// Текст у полі вводу — однаковий усюди: у формах, вікнах і списках.
-export const INPUT = 'bg-transparent py-1 type-body-large outline-none'
-
-// Поле — як рядок календаря: підпис дрібно зверху, значення більшим, чорна лінія знизу.
-export function Field({
-  label,
-  type,
-  value,
-  onChange,
-  autoComplete,
-  hint,
-  suffix,
-  error,
-  required = true,
-  inputMode,
-  onBlur,
-  inputRef,
-}: {
-  required?: boolean
-  onBlur?: () => void
-  inputRef?: Ref<HTMLInputElement>
-  inputMode?: 'numeric' | 'decimal'
-  label: string
-  type: string
-  value: string
-  onChange: (v: string) => void
-  autoComplete?: string
-  hint?: string
-  suffix?: ReactNode
-  error?: FieldErrorState
-}) {
-  const invalid = error?.invalid ?? false
-  const id = useId()
-  return (
-    <label className="flex flex-col gap-1">
-      <span id={id} className={`flex justify-between type-caption ${invalid ? 'text-error' : ''}`}>
-        <span>{label}</span>
-        {hint && <span className={invalid ? '' : 'text-secondary'}>{hint}</span>}
-      </span>
-      <span className={`flex items-center gap-2 border-b ${invalid ? 'border-error' : 'border-strong'}`}>
-        <input
-          aria-invalid={invalid}
-          // Іконки поля дати стоять усередині підпису — без цього їхні назви потрапляли б у назву поля.
-          aria-labelledby={type === 'date' ? id : undefined}
-          type={type}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          onBlur={onBlur}
-          ref={inputRef}
-          autoComplete={autoComplete}
-          required={required}
-          inputMode={inputMode}
-          className={`min-w-0 flex-1 ${INPUT}`}
-        />
-        {suffix}
-      </span>
-      {error?.message && <span className="type-caption text-error">{error.message}</span>}
-    </label>
-  )
-}
-
-// Список (валюта, календар) — той самий вигляд, що в Field.
-export function SelectField({
-  label,
-  value,
-  onChange,
-  children,
-}: {
-  label: string
-  value: string
-  onChange: (v: string) => void
-  children: ReactNode
-}) {
-  return (
-    <label className="flex min-w-0 flex-col gap-1">
-      <span className="type-caption">{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className={`w-full border-b border-strong ${INPUT}`}>
-        {children}
-      </select>
-    </label>
-  )
-}
-
-export function PasswordField({
-  value,
-  onChange,
-  autoComplete,
-  hint,
-  error,
-}: {
-  value: string
-  onChange: (v: string) => void
-  autoComplete: string
-  hint?: string
-  error?: FieldErrorState
-}) {
-  const [shown, setShown] = useState(false)
-  return (
-    <Field
-      label="Password"
-      type={shown ? 'text' : 'password'}
-      value={value}
-      onChange={onChange}
-      autoComplete={autoComplete}
-      hint={hint}
-      error={error}
-      suffix={
-        <button
-          type="button"
-          onClick={() => setShown((s) => !s)}
-          aria-label={shown ? 'Hide password' : 'Show password'}
-        >
-          {shown ? <EyeOff /> : <Eye />}
-        </button>
-      }
-    />
-  )
-}
-
-// Поле дати: хрестик стирає дату (лише поки вона є), календарик відкриває вибір дати браузера.
-// Власну іконку браузера сховано (у index.css), щоб поле всюди мало однаковий вигляд.
-export function DateField({
-  label,
-  hint,
-  value,
-  onChange,
-}: {
-  label: string
-  hint?: string
-  value: string // YYYY-MM-DD або ''
-  onChange: (v: string) => void
-}) {
-  const input = useRef<HTMLInputElement>(null)
-  const choose = useRef<HTMLButtonElement>(null)
-  const openPicker = () => {
-    try {
-      input.current?.showPicker()
-    } catch {
-      input.current?.focus() // старий браузер без showPicker
-    }
-  }
-  return (
-    <Field
-      label={label}
-      type="date"
-      value={value}
-      onChange={onChange}
-      hint={hint}
-      required={false}
-      inputRef={input}
-      suffix={
-        <>
-          {value && (
-            <button
-              type="button"
-              aria-label={t('newCalendar.clearDate')}
-              onClick={() => {
-                onChange('')
-                // Не в саме поле: на телефоні фокус у ньому може одразу відкрити вибір дати.
-                choose.current?.focus()
-              }}
-            >
-              <Close />
-            </button>
-          )}
-          <button ref={choose} type="button" aria-label={t('newCalendar.chooseDate')} onClick={openPicker}>
-            <Calendar />
-          </button>
-        </>
-      }
-    />
-  )
-}
-
-// Кнопка — та сама чорна плашка, що «8 Paid» у календарі.
-const BUTTON = 'flex items-center justify-between bg-surface-inverse p-2 type-body-medium text-inverse disabled:bg-(--inactive) disabled:text-(color:--inactive-text)'
-
-export function SubmitButton({
-  busy,
-  busyLabel = 'Wait…',
-  disabled = false,
-  children,
-}: {
-  busy: boolean
-  disabled?: boolean
-  busyLabel?: string
-  children: ReactNode
-}) {
-  return (
-    <button type="submit" disabled={busy || disabled} className={BUTTON}>
-      <span>{busy ? busyLabel : children}</span>
-      <ArrowRight />
-    </button>
-  )
-}
-
-// Та сама чорна кнопка, але не надсилає форму: перший крок видалення календаря чи облікового запису.
-export function Button({ onClick, children }: { onClick: () => void; children: ReactNode }) {
-  return (
-    <button type="button" onClick={onClick} className={BUTTON}>
-      <span>{children}</span>
-      <ArrowRight />
-    </button>
-  )
-}
-
-function TextButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
-  return (
-    <button type="button" onClick={onClick} className="self-start type-body-medium underline underline-offset-4">
-      {children}
-    </button>
-  )
-}
-
 function Note({ children }: { children: ReactNode }) {
   return <p className="type-body-large">{children}</p>
-}
-
-export function ErrorText({ error }: { error: string | null }) {
-  if (!error) return null
-  return <p className="type-caption text-error">{error}</p>
 }

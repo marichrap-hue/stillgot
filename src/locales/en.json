@@ -39,5 +39,9 @@
   "checkNumbers.keepPrice": "Keep price {price}",
   "checkNumbers.amountBecomes": "amount becomes {amount}",
   "checkNumbers.apply": "Apply",
-  "checkNumbers.close": "Close"
+  "checkNumbers.close": "Close",
+  "field.enterCalendarName": "Enter calendar name",
+  "field.enterEmail": "Enter email",
+  "field.enterPassword": "Enter password",
+  "field.chooseTime": "Choose time"
 }

@@ -35,7 +35,7 @@ The project follows spec-driven development with GitHub Spec Kit (installed 2026
   `001` = «Product description», `002` = «Amount, sessions and price», `003` = «Session and friendly
   errors», `004` = «Sessions pass automatically», `005` = «Rename and delete a calendar»,
   `006` = «New calendar form opens empty», `007` = «Order and date in the new calendar form»,
-  `008` = «New colours in two levels», `009` = «New fonts».
+  `008` = «New colours in two levels», `009` = «New fonts», `010` = «Kit by the standards».
 - Flow per feature: `/speckit-specify` → `/speckit-clarify` → (design in Figma if needed) →
   `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement` → `/speckit-converge`.
   Maryna types the commands herself in a session opened in this folder; explain each step to her.
@@ -105,7 +105,9 @@ npm run deploy                       # build locally and upload to Vercel (after
 |---|---|
 | `src/App.tsx` | session, curtains of calendars, top bar, month calendar, shared view (`?view=<token>`) |
 | `src/Curtains.tsx` | horizontal accordion («curtains») with sliding animation |
-| `src/Auth.tsx` | log in, sign up, reset and new password; shared `Field`, `SelectField`, `DateField`, `SubmitButton`, `ErrorText` |
+| `src/Auth.tsx` | log in, sign up, reset and new password |
+| `src/Field.tsx` | every field: `Field`, `PasswordField`, `DateField`, `TimeField`, `SelectField`; `Frame` — its box; `ErrorText` |
+| `src/Button.tsx` | `Button`: the only button with a background, variants primary, secondary, danger; `IconButton`: an icon alone; `TextAction`: underlined text |
 | `src/NewPack.tsx` | «+ New» form: wires the fields to `packNumbers.ts` and opens `CheckNumbers` |
 | `src/packNumbers.ts` | the rules of amount, sessions and price (pure, unit-tested) |
 | `src/CheckNumbers.tsx` | dialog «Sessions don't divide evenly» over the «+ New» form |
@@ -114,6 +116,7 @@ npm run deploy                       # build locally and upload to Vercel (after
 | `src/Share.tsx` | share a calendar view-only by link |
 | `src/Profile.tsx` | profile popover: email, password, default currency, delete account |
 | `src/CalendarSettings.tsx` | the settings cog of a calendar: popover with rename and delete |
+| `src/Popup.tsx` | `PopupHeader`: title and cross of every popup and the dialog |
 | `src/MenuRow.tsx` | rows of the Profile and Calendar settings popovers |
 | `src/data.ts` | types and Supabase reads/writes |
 | `src/sessionState.ts` | whether a session is passed or planned, from its date and time; `localDay` — today by the device clock |
@@ -123,13 +126,16 @@ npm run deploy                       # build locally and upload to Vercel (after
 
 ## Design decisions (Maryna's — don't change without her)
 
-- Brutalist style: black and white plus warm grey, no rounded corners, no shadows, black 1px lines.
+- Brutalist style: black and white plus warm grey, square corners, no shadows, black 1px lines.
+  Corner radius 2px only in buttons, icon buttons and fields for now (2027-01-01); other components are decided one by one in their review.
 - Colours in two levels (spec «New colours in two levels»): palette and roles, `docs/design-system.md`.
   Screens use only roles; a background is set with `on-light` or `on-grey`, which also gives the look of a
   passed day and of an inactive button on it. Popups are always white.
 - Type (spec «New fonts»): Kibernetyk Mono for names, titles of screens and large numbers, Fixel Display for all
   other text. Seven text styles, the same names in Figma and in the code (`type-display` … `type-caption`);
   screens use nothing else. Every input has one look (Body Large), every button the text Body Medium.
+- Spacing (spec «Kit by the standards»): eight steps, each with a rule in `docs/design-system.md`, no exceptions.
+  Every popup: padding 16, header 12, fields and button 24, a button and what stands next to it 16.
 - Curtains: collapsed = vertical strip with the name on its side; open = full width.
   Order: «+ New» far left (white; grey while there are no calendars), «All» only from two calendars,
   then calendars by payment date, alternating grey / white starting with grey.

@@ -1,8 +1,9 @@
 import { useEffect, useId, useRef, type KeyboardEvent } from 'react'
-import { Close } from 'pixelarticons/react'
-import { Field, SubmitButton } from './Auth'
+import { Button } from './Button'
+import { Field } from './Field'
 import { t } from './i18n'
 import { popupView, type Popup } from './packNumbers'
+import { PopupHeader } from './Popup'
 import { NUMBER_FIELDS, NUMBER_LOOK, type NumberField } from './validateNewPack'
 
 // Вікно «Sessions don't divide evenly» поверх форми «+ New» (спец «Amount, sessions and price»).
@@ -77,14 +78,11 @@ export function CheckNumbers({
       }}
       className="m-auto w-[28rem] max-w-[calc(100vw-3rem)] border border-strong on-light p-0 text-primary backdrop:bg-surface-inverse/25"
     >
-      <div className="flex items-center justify-between gap-4 px-4 py-3">
+      <PopupHeader closeLabel={t('checkNumbers.close')} onClose={onClose}>
         <h2 id={`${id}-title`} className="type-body-medium">
           {t('checkNumbers.title')}
         </h2>
-        <button type="button" onClick={onClose} aria-label={t('checkNumbers.close')}>
-          <Close />
-        </button>
-      </div>
+      </PopupHeader>
       <form
         className="flex flex-col gap-6 border-t border-strong p-4"
         onSubmit={(e) => {
@@ -101,6 +99,7 @@ export function CheckNumbers({
             <Field
               key={name}
               label={t(NUMBER_LOOK[name].label)}
+              placeholder={NUMBER_LOOK[name].placeholder}
               type="text"
               inputMode={NUMBER_LOOK[name].inputMode}
               required={false}
@@ -139,9 +138,9 @@ export function CheckNumbers({
             })}
           </fieldset>
         )}
-        <SubmitButton busy={false} disabled={!view.valid}>
+        <Button type="submit" disabled={!view.valid}>
           {t('checkNumbers.apply')}
-        </SubmitButton>
+        </Button>
       </form>
     </dialog>
   )

@@ -1,8 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-// Spec «New colours in two levels»: палітра й ролі в коді ті самі, що в специфікації і в документі
-// дизайн-системи; екрани вживають лише ролі; текст читається на своєму фоні (WCAG 2.2 AA).
+// Spec «New colours in two levels»: палітра й ролі в коді ті самі, що в документі дизайн-системи
+// (кольори наведення й рамку поля додала spec «Kit by the standards»); екрани вживають лише ролі; текст читається на своєму фоні (WCAG 2.2 AA).
 
 const ROOT = new URL('../../', import.meta.url).pathname
 const css = readFileSync(`${ROOT}src/index.css`, 'utf8')
@@ -19,6 +19,7 @@ const PALETTE: Record<string, string> = {
   'Gray 700': '#4D4D4B',
   'Gray 900': '#1A1A19',
   'Red 700': '#C41B17',
+  'Red 900': '#8F1411',
 }
 
 const ROLES: Record<string, string> = {
@@ -29,10 +30,13 @@ const ROLES: Record<string, string> = {
   'surface/light': 'White',
   'surface/grey': 'Gray 100',
   'surface/inverse': 'Gray 900',
+  'surface/inverse-hover': 'Gray 700',
   'surface/disabled': 'Gray 300',
   'border/strong': 'Gray 900',
+  'border/field': 'Gray 500',
   'border/subtle': 'Gray 300',
   error: 'Red 700',
+  'error-hover': 'Red 900',
 }
 
 const paletteVar = (name: string) => `--${name.toLowerCase().replace(' ', '-')}`
@@ -41,7 +45,7 @@ const roleVar = (role: string) =>
     .replace(/^text\//, 'text-color-')
     .replace(/^surface\//, 'background-color-surface-')
     .replace(/^border\//, 'border-color-')
-    .replace(/^error$/, 'color-error')}`
+    .replace(/^error/, 'color-error')}`
 
 const valueOf = (variable: string) => css.match(new RegExp(`^\\s*${variable}: ([^;]+);`, 'm'))?.[1]
 
@@ -57,7 +61,7 @@ describe('palette and roles in the code', () => {
   it('there are no other colours: no old names, none of Tailwind', () => {
     expect(css.match(/#[0-9a-f]{3,8}\b/gi)).toHaveLength(Object.keys(PALETTE).length)
     expect(valueOf('--color-\\*')).toBe('initial')
-    expect(css.match(/^\s*--color-[a-z]+/gm)?.map((v) => v.trim())).toEqual(['--color-error'])
+    expect(css.match(/^\s*--color-[a-z-]+/gm)?.map((v) => v.trim())).toEqual(['--color-error', '--color-error-hover'])
   })
 })
 
@@ -112,8 +116,12 @@ describe('contrast', () => {
     ['text/secondary', 'surface/grey', 4.5],
     ['text/muted', 'surface/light', 3],
     ['text/muted', 'surface/grey', 3],
+    ['border/field', 'surface/light', 3],
+    ['border/field', 'surface/grey', 3],
     ['text/inverse', 'surface/inverse', 4.5],
+    ['text/inverse', 'surface/inverse-hover', 4.5],
     ['text/inverse', 'error', 4.5],
+    ['text/inverse', 'error-hover', 4.5],
     ['error', 'surface/light', 4.5],
     ['error', 'surface/grey', 4.5],
   ])('%s on %s: at least %s', (textRole, surface, norm) => {

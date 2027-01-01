@@ -9,6 +9,7 @@ import {
   User,
 } from 'pixelarticons/react'
 import { AuthScreen, NewPasswordScreen } from './Auth'
+import { IconButton } from './Button'
 import { CalendarSettings } from './CalendarSettings'
 import { CurtainRow, type CurtainItem } from './Curtains'
 import { NewPackForm } from './NewPack'
@@ -225,14 +226,14 @@ function TopBar() {
     <div className="flex items-center justify-between py-2">
       <span className="type-caption">Stillgot</span>
       <div className="flex items-center gap-4">
-        <button type="button" onClick={() => supabase.auth.signOut()} aria-label="Log out">
+        <IconButton onClick={() => supabase.auth.signOut()} label="Log out">
           <Logout />
-        </button>
+        </IconButton>
         {/* Профіль — спливаюче вікно під іконкою. */}
         <div className="relative flex">
-          <button type="button" onClick={() => setProfileOpen((o) => !o)} aria-label="Profile">
+          <IconButton onClick={() => setProfileOpen((o) => !o)} label="Profile">
             <User />
-          </button>
+          </IconButton>
           {user && <ProfileMenu user={user} open={profileOpen} onClose={closeProfile} />}
         </div>
       </div>
@@ -421,15 +422,15 @@ function MonthCalendar({
     <div className="flex min-h-0 flex-1 flex-col border-t border-strong type-body-medium">
       <div className="flex items-center gap-3 pt-3 md:gap-6">
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => shift(-1)} aria-label="Previous month">
+          <IconButton onClick={() => shift(-1)} label="Previous month">
             <ChevronLeft />
-          </button>
+          </IconButton>
           <span className="whitespace-nowrap type-title-large">
             {MONTHS[month.m]} {month.y}
           </span>
-          <button type="button" onClick={() => shift(1)} aria-label="Next month">
+          <IconButton onClick={() => shift(1)} label="Next month">
             <ChevronRight />
-          </button>
+          </IconButton>
         </div>
         {/* Вибір виду (Month) — з макета, поки без дії. «Поділитися» і налаштування — лише в календаря
             одного пакета: в «All» їх немає. */}

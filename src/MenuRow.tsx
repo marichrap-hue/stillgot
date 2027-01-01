@@ -23,7 +23,7 @@ export function MenuRow({
         {value && <span className="type-body-medium text-secondary">{value}</span>}
         {open ? <ChevronUp /> : <ChevronDown />}
       </button>
-      {open && <div className="px-4 pt-2 pb-6">{children}</div>}
+      {open && <div className="p-4">{children}</div>}
     </div>
   )
 }

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import type { User } from '@supabase/supabase-js'
-import { Close } from 'pixelarticons/react'
-import { Button, ErrorText, Field, PasswordField, SelectField, SubmitButton } from './Auth'
+import { Button } from './Button'
+import { ErrorText, Field, PasswordField, SelectField } from './Field'
 import { CURRENCIES } from './currencies'
 import { Done, MenuRow } from './MenuRow'
+import { PopupHeader } from './Popup'
 import { friendlyError } from './errors'
 import { t } from './i18n'
 import { supabase } from './supabase'
@@ -47,12 +48,9 @@ export function ProfileMenu({ user, open, onClose }: { user: User; open: boolean
         open ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-2 opacity-0'
       }`}
     >
-      <div className="flex items-center justify-between gap-4 px-4 py-3">
+      <PopupHeader closeLabel="Close profile" onClose={onClose}>
         <span className="truncate type-body-medium">{user.email}</span>
-        <button type="button" onClick={onClose} aria-label="Close profile">
-          <Close />
-        </button>
-      </div>
+      </PopupHeader>
       <MenuRow label="Change email" open={row === 'email'} onToggle={() => toggle('email')}>
         <EmailForm current={user.email ?? ''} />
       </MenuRow>
@@ -93,18 +91,21 @@ function EmailForm({ current }: { current: string }) {
   }
 
   return (
-    <form className="flex flex-col gap-8" onSubmit={submit}>
+    <form className="flex flex-col gap-6" onSubmit={submit}>
       <Field
         label="New email"
+        placeholder={t('field.enterEmail')}
         type="email"
         value={email}
         onChange={setEmail}
         autoComplete="email"
         error={{ invalid: !!fieldError, message: fieldError ?? undefined }}
       />
-      <ErrorText error={formError} />
-      <SubmitButton busy={busy}>Change email</SubmitButton>
-      {sentTo && <Done>We sent a confirmation link to {sentTo}. Your email changes once you open it.</Done>}
+      <div className="flex flex-col gap-4">
+        <ErrorText error={formError} />
+        <Button type="submit" busy={busy}>Change email</Button>
+        {sentTo && <Done>We sent a confirmation link to {sentTo}. Your email changes once you open it.</Done>}
+      </div>
     </form>
   )
 }
@@ -131,7 +132,7 @@ function PasswordForm() {
   }
 
   return (
-    <form className="flex flex-col gap-8" onSubmit={submit}>
+    <form className="flex flex-col gap-6" onSubmit={submit}>
       <PasswordField
         value={password}
         onChange={setPassword}
@@ -139,9 +140,11 @@ function PasswordForm() {
         hint="At least 8 characters"
         error={{ invalid: !!fieldError, message: fieldError ?? undefined }}
       />
-      <ErrorText error={formError} />
-      <SubmitButton busy={busy}>Save password</SubmitButton>
-      {saved && <Done>Password changed.</Done>}
+      <div className="flex flex-col gap-4">
+        <ErrorText error={formError} />
+        <Button type="submit" busy={busy}>Save password</Button>
+        {saved && <Done>Password changed.</Done>}
+      </div>
     </form>
   )
 }
@@ -165,7 +168,7 @@ function CurrencyForm({ current }: { current: string }) {
   }
 
   return (
-    <form className="flex flex-col gap-8" onSubmit={submit}>
+    <form className="flex flex-col gap-6" onSubmit={submit}>
       <SelectField
         label="Default currency"
         value={currency}
@@ -178,9 +181,11 @@ function CurrencyForm({ current }: { current: string }) {
           <option key={c}>{c}</option>
         ))}
       </SelectField>
-      <ErrorText error={error} />
-      <SubmitButton busy={busy}>Save currency</SubmitButton>
-      {saved && <Done>Saved. New calendars start with {currency}.</Done>}
+      <div className="flex flex-col gap-4">
+        <ErrorText error={error} />
+        <Button type="submit" busy={busy}>Save currency</Button>
+        {saved && <Done>Saved. New calendars start with {currency}.</Done>}
+      </div>
     </form>
   )
 }
@@ -204,30 +209,28 @@ function DeleteAccount() {
   }
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-4">
       <p className="type-body-medium">{t('profile.deleteWarning')}</p>
       {!asking ? (
         <Button onClick={() => setAsking(true)}>Delete account</Button>
       ) : (
         <div className="flex flex-col gap-4">
-          <button
-            type="button"
-            onClick={remove}
-            disabled={busy}
-            className="flex items-center justify-between bg-error p-2 type-body-medium text-inverse disabled:bg-(--inactive) disabled:text-(color:--inactive-text)"
-          >
-            {busy ? 'Wait…' : 'Delete my account for good'}
-          </button>
-          <button
-            type="button"
-            onClick={() => setAsking(false)}
-            className="self-start type-body-medium underline underline-offset-4"
+          {/* «Cancel» стає на місце щойно натиснутої кнопки: подвійний клік нічого не видалить. */}
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setAsking(false)
+              setError(null)
+            }}
           >
             Cancel
-          </button>
+          </Button>
+          <ErrorText error={error} />
+          <Button variant="danger" busy={busy} onClick={remove}>
+            Delete my account for good
+          </Button>
         </div>
       )}
-      <ErrorText error={error} />
     </div>
   )
 }

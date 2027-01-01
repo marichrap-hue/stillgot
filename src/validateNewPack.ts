@@ -7,9 +7,9 @@ export type NumberField = (typeof NUMBER_FIELDS)[number]
 
 // Підпис і клавіатура числових полів — однакові у формі й у вікні.
 export const NUMBER_LOOK = {
-  price: { label: 'newCalendar.pricePerSession', inputMode: 'decimal' },
-  sessions: { label: 'newCalendar.sessions', inputMode: 'numeric' },
-  amount: { label: 'newCalendar.amount', inputMode: 'decimal' },
+  price: { label: 'newCalendar.pricePerSession', inputMode: 'decimal', placeholder: '0.00' },
+  sessions: { label: 'newCalendar.sessions', inputMode: 'numeric', placeholder: '0' },
+  amount: { label: 'newCalendar.amount', inputMode: 'decimal', placeholder: '0.00' },
 } as const
 
 // Перевірка форми «+ New» перед збереженням, одна помилка за раз, у порядку полів форми:

@@ -26,7 +26,7 @@ test.describe('order of the fields (US1)', () => {
 
   test('two rows: price and sessions, then amount and currency', async ({ page }) => {
     const f = form(page)
-    const box = async (key: keyof typeof f) => (await f[key].boundingBox())!
+    const box = async (key: keyof typeof f) => (await f[key].locator('xpath=..').boundingBox())! // рамка поля
     const [name, price, sessions, amount, currency, paidOn] = [
       await box('name'),
       await box('price'),
@@ -149,9 +149,9 @@ test.describe('payment date (US2)', () => {
     const { paidOn } = form(page)
     const { clear, choose } = icons(page)
     // Хрестик і календарик — поруч, у правому краї поля.
-    const [x, cal, line] = [(await clear.boundingBox())!, (await choose.boundingBox())!, (await form(page).create.boundingBox())!]
+    const [x, cal, line] = [(await clear.locator('svg').boundingBox())!, (await choose.locator('svg').boundingBox())!, (await form(page).create.boundingBox())!]
     expect(cal.x - (x.x + x.width)).toBeLessThanOrEqual(8)
-    expect(cal.x + cal.width).toBeCloseTo(line.x + line.width, 0)
+    expect(line.x + line.width - cal.x - cal.width).toBeCloseTo(9, 0) // відступ поля 8 і рамка 1
     await clear.click()
     await expect(paidOn).toHaveValue('')
     await expect(clear).toHaveCount(0)

@@ -1,6 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { DateField, ErrorText, Field, SelectField, SubmitButton, type FieldErrorState } from './Auth'
+import { Button } from './Button'
 import { CheckNumbers } from './CheckNumbers'
+import { DateField, ErrorText, Field, SelectField, type FieldErrorState } from './Field'
 import { CURRENCIES } from './currencies'
 import { friendlyError } from './errors'
 import { t } from './i18n'
@@ -9,7 +10,7 @@ import { supabase } from './supabase'
 import { NUMBER_FIELDS, NUMBER_LOOK, validateNewPack, type NewPackField, type NumberField } from './validateNewPack'
 
 // Новий календар = новий пакет занять: назва, ціна заняття, кількість, сума, валюта, коли оплачено.
-// Форма в тому ж стилі, що вхід: поля з лінією знизу, чорна плашка-кнопка.
+// Форма в тому ж стилі, що вхід: поля з рамкою, чорна плашка-кнопка.
 //
 // Ціна заняття, сума й кількість рахуються одна від одної, коли людина виходить з поля
 // (правила — у packNumbers.ts): 750 і 10 → ціна 75; змінили кількість на 12 → ціна 62.5, сума лишається.
@@ -105,6 +106,7 @@ export function NewPackForm({
       <form className="flex w-full max-w-md flex-col gap-8" onSubmit={submit}>
         <Field
           label="Name"
+          placeholder={t('field.enterCalendarName')}
           type="text"
           value={name}
           onChange={setName}
@@ -117,6 +119,7 @@ export function NewPackForm({
             <Field
               key={field}
               label={t(NUMBER_LOOK[field].label)}
+              placeholder={NUMBER_LOOK[field].placeholder}
               type="text"
               inputMode={NUMBER_LOOK[field].inputMode}
               value={nums[field]}
@@ -135,7 +138,7 @@ export function NewPackForm({
         {/* Дата оплати — останньою, над кнопкою. */}
         <DateField label="Paid on" value={paidOn} onChange={setOwnPaidOn} hint="Optional" />
         <ErrorText error={error?.field === 'form' ? error.message : null} />
-        <SubmitButton busy={busy}>Create calendar</SubmitButton>
+        <Button type="submit" busy={busy}>Create calendar</Button>
       </form>
       {popup && (
         <CheckNumbers
