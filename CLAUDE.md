@@ -121,11 +121,15 @@ npm run deploy                       # build locally and upload to Vercel (after
 ## Design decisions (Maryna's — don't change without her)
 
 - Brutalist style: black and white plus warm grey, no rounded corners, no shadows, black 1px lines.
+- Colours in two levels (spec «New colours in two levels»): palette and roles, `docs/design-system.md`.
+  Screens use only roles; a background is set with `on-light` or `on-grey`, which also gives the look of a
+  passed day and of an inactive button on it. Popups are always white.
 - Curtains: collapsed = vertical strip with the name on its side; open = full width.
   Order: «+ New» far left (white; grey while there are no calendars), «All» only from two calendars,
   then calendars by payment date, alternating grey / white starting with grey.
 - Switching curtains: old content slides out, new slides in — no jumps, no blank screen.
-- Calendar fits the screen with no scroll. Passed day — warm grey fill; planned — black with white text.
+- Calendar fits the screen with no scroll. Passed day — grey on a white curtain, white on
+  a grey one; planned — black with white text.
 - Texts are friendly, with humour (see «Voice and tone» in `docs/design-system.md`).
 - The word for what is paid for is **session** (UK заняття, DE Einheit), everywhere: interface, code,
   database (table `sessions`).

@@ -43,7 +43,7 @@ export function ProfileMenu({ user, open, onClose }: { user: User; open: boolean
     <div
       ref={ref}
       inert={!open}
-      className={`absolute top-full right-0 z-20 mt-2 w-[24rem] max-w-[calc(100vw-3rem)] border border-ink bg-paper text-ink transition-[opacity,translate] duration-200 ease-out ${
+      className={`absolute top-full right-0 z-20 mt-2 w-[24rem] max-w-[calc(100vw-3rem)] border border-strong on-light text-primary transition-[opacity,translate] duration-200 ease-out ${
         open ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-2 opacity-0'
       }`}
     >
@@ -174,7 +174,7 @@ function CurrencyForm({ current }: { current: string }) {
             setCurrency(e.target.value)
             setSaved(false)
           }}
-          className="border-b border-ink bg-transparent py-1 text-2xl outline-none"
+          className="border-b border-strong bg-transparent py-1 text-2xl outline-none"
         >
           {CURRENCIES.map((c) => (
             <option key={c}>{c}</option>
@@ -217,7 +217,7 @@ function DeleteAccount() {
             type="button"
             onClick={remove}
             disabled={busy}
-            className="flex items-center justify-between bg-error p-2 text-lg text-paper disabled:opacity-60"
+            className="flex items-center justify-between bg-error p-2 text-lg text-inverse disabled:bg-(--inactive) disabled:text-(color:--inactive-text)"
           >
             {busy ? 'Wait…' : 'Delete my account for good'}
           </button>

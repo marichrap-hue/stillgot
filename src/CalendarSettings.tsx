@@ -63,7 +63,7 @@ export function CalendarSettings({
       <div
         data-testid="calendar-settings"
         inert={!open}
-        className={`absolute top-full right-0 z-20 mt-2 w-[24rem] max-w-[calc(100vw-3rem)] border border-ink bg-paper text-ink transition-[opacity,translate,visibility] duration-200 ease-out ${
+        className={`absolute top-full right-0 z-20 mt-2 w-[24rem] max-w-[calc(100vw-3rem)] border border-strong on-light text-primary transition-[opacity,translate,visibility] duration-200 ease-out ${
           open ? 'visible translate-y-0 opacity-100' : 'pointer-events-none invisible -translate-y-2 opacity-0'
         }`}
       >
@@ -180,7 +180,7 @@ function DeleteCalendar({ pack, onDeleted }: { pack: Pack; onDeleted: () => Prom
             type="button"
             onClick={remove}
             disabled={busy}
-            className="flex items-center justify-between bg-error p-2 text-lg text-paper disabled:opacity-60"
+            className="flex items-center justify-between bg-error p-2 text-lg text-inverse disabled:bg-(--inactive) disabled:text-(color:--inactive-text)"
           >
             {busy ? t('calendarSettings.wait') : t('calendarSettings.deleteForGood')}
           </button>

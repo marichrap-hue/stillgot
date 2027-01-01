@@ -105,7 +105,7 @@ export function SchedulePanel({
     <div
       ref={ref}
       style={{ left: pos?.left ?? 0, top: pos?.top ?? 0, visibility: pos ? 'visible' : 'hidden' }}
-      className="fixed z-30 w-80 border border-ink bg-paper text-ink"
+      className="fixed z-30 w-80 border border-strong on-light text-primary"
     >
       <div className="flex items-center justify-between gap-2 px-3 py-2">
         <span className="text-sm">{longDate(date)}</span>
@@ -115,7 +115,7 @@ export function SchedulePanel({
       </div>
 
       {existing.length > 0 && (
-        <ul className="border-t border-ink">
+        <ul className="border-t border-strong">
           {existing.map(({ session, packName }) => (
             <ExistingSession
               key={session.id}
@@ -128,9 +128,9 @@ export function SchedulePanel({
       )}
 
       {!pack ? (
-        <p className="border-t border-ink px-3 py-3 text-sm text-muted">{t('schedule.allScheduled')}</p>
+        <p className="border-t border-strong px-3 py-3 text-sm text-secondary">{t('schedule.allScheduled')}</p>
       ) : (
-        <div className="flex flex-col gap-5 border-t border-ink px-3 pt-4 pb-3">
+        <div className="flex flex-col gap-5 border-t border-strong px-3 pt-4 pb-3">
           {/* У «All» — вибір календаря; у календарі пакета він один. */}
           {packs.length > 1 && (
             <Mini label="Calendar">
@@ -160,7 +160,7 @@ export function SchedulePanel({
             type="button"
             onClick={submit}
             disabled={busy || !!timeError}
-            className="flex items-center justify-between bg-ink p-2 text-left text-sm text-paper disabled:bg-passed disabled:text-muted"
+            className="flex items-center justify-between bg-surface-inverse p-2 text-left text-sm text-inverse disabled:bg-(--inactive) disabled:text-(color:--inactive-text)"
           >
             <span>{busy ? 'Wait…' : t('schedule.scheduleSession')}</span>
             <ArrowRight />
@@ -214,10 +214,10 @@ function ExistingSession({
   }
 
   return (
-    <li className="flex flex-col gap-2 border-b border-line px-3 py-2 last:border-b-0">
+    <li className="flex flex-col gap-2 border-b border-subtle px-3 py-2 last:border-b-0">
       <div className="flex items-center gap-3 text-sm">
         <span className="tabular-nums">{time}</span>
-        <span className="flex-1 truncate text-muted">
+        <span className="flex-1 truncate text-secondary">
           {packName ? `${packName} · ` : ''}
           {session.status === 'done' ? 'Passed' : 'Planned'}
         </span>
@@ -238,7 +238,7 @@ function ExistingSession({
               type="button"
               onClick={() => run(() => cancelSession(session.id))}
               disabled={busy}
-              className="bg-error px-2 py-1 text-paper disabled:opacity-60"
+              className="bg-error px-2 py-1 text-inverse disabled:bg-(--inactive) disabled:text-(color:--inactive-text)"
             >
               {busy ? '…' : 'Yes'}
             </button>
@@ -265,7 +265,7 @@ function ExistingSession({
               type="button"
               onClick={() => run(() => updateSessionTime(session.id, from || null, to || null))}
               disabled={busy || !!timeError}
-              className="flex flex-1 items-center justify-between bg-ink p-2 text-left text-sm text-paper disabled:bg-passed disabled:text-muted"
+              className="flex flex-1 items-center justify-between bg-surface-inverse p-2 text-left text-sm text-inverse disabled:bg-(--inactive) disabled:text-(color:--inactive-text)"
             >
               <span>{busy ? 'Wait…' : 'Save time'}</span>
               <ArrowRight />
@@ -281,14 +281,14 @@ function ExistingSession({
   )
 }
 
-const inputCls = 'w-full border-b border-ink bg-transparent py-1 text-lg outline-none'
+const inputCls = 'w-full border-b border-strong bg-transparent py-1 text-lg outline-none'
 
 function Mini({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
     <label className="flex min-w-0 flex-1 flex-col gap-1">
       <span className="flex justify-between text-xs">
         <span>{label}</span>
-        {hint && <span className="text-muted">{hint}</span>}
+        {hint && <span className="text-secondary">{hint}</span>}
       </span>
       {children}
     </label>

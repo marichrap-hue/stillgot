@@ -132,7 +132,7 @@ test.describe('payment date (US2)', () => {
       if (date !== undefined) await paidOn.fill(date)
       await create.click()
       await expect(openCurtain(page).getByRole('heading', { name: 'Yoga', exact: true })).toBeVisible()
-      await expect(openCurtain(page).locator('div.bg-ink', { hasText: 'Paid' }).first()).toHaveText(badge)
+      await expect(openCurtain(page).locator('div.bg-surface-inverse', { hasText: 'Paid' }).first()).toHaveText(badge)
       const post = requests.find((r) => r.method === 'POST' && r.url.includes('/rest/v1/packs'))!
       expect(JSON.parse(post.body!).paid_on).toBe(date === undefined ? DAY : date || null)
     })

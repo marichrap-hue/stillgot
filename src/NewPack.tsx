@@ -131,7 +131,7 @@ export function NewPackForm({
             <select
               value={currency}
               onChange={(e) => setCurrency(e.target.value)}
-              className="border-b border-ink bg-transparent py-1 text-2xl outline-none"
+              className="border-b border-strong bg-transparent py-1 text-2xl outline-none"
             >
               {CURRENCIES.map((c) => (
                 <option key={c}>{c}</option>

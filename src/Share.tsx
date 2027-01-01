@@ -56,7 +56,7 @@ export function ShareButton({ pack, onChanged }: { pack: Pack; onChanged: () => 
         <Share />
       </button>
       {open && (
-        <div className="absolute top-full right-0 z-30 mt-2 w-80 border border-ink bg-paper text-ink">
+        <div className="absolute top-full right-0 z-30 mt-2 w-80 border border-strong on-light text-primary">
           <div className="flex items-center justify-between gap-2 px-3 py-2">
             <span className="text-sm">Share for viewing</span>
             <button type="button" onClick={() => setOpen(false)} aria-label="Close">
@@ -64,7 +64,7 @@ export function ShareButton({ pack, onChanged }: { pack: Pack; onChanged: () => 
             </button>
           </div>
 
-          <div className="flex flex-col gap-4 border-t border-ink px-3 pt-4 pb-3">
+          <div className="flex flex-col gap-4 border-t border-strong px-3 pt-4 pb-3">
             {url ? (
               <>
                 <input
@@ -72,12 +72,12 @@ export function ShareButton({ pack, onChanged }: { pack: Pack; onChanged: () => 
                   value={url}
                   onFocus={(e) => e.target.select()}
                   aria-label="Link"
-                  className="w-full border-b border-ink bg-transparent py-1 text-sm outline-none"
+                  className="w-full border-b border-strong bg-transparent py-1 text-sm outline-none"
                 />
                 <button
                   type="button"
                   onClick={copy}
-                  className="flex items-center justify-between bg-ink p-2 text-left text-sm text-paper"
+                  className="flex items-center justify-between bg-surface-inverse p-2 text-left text-sm text-inverse"
                 >
                   <span>{copied ? 'Copied' : 'Copy link'}</span>
                   <ArrowRight />
@@ -86,7 +86,7 @@ export function ShareButton({ pack, onChanged }: { pack: Pack; onChanged: () => 
                   type="button"
                   onClick={() => run(null)}
                   disabled={busy}
-                  className="self-start text-xs underline underline-offset-4 disabled:text-muted"
+                  className="self-start text-xs underline underline-offset-4 disabled:text-secondary"
                 >
                   {busy ? 'Wait…' : 'Stop sharing'}
                 </button>
@@ -96,7 +96,7 @@ export function ShareButton({ pack, onChanged }: { pack: Pack; onChanged: () => 
                 type="button"
                 onClick={() => run(crypto.randomUUID())}
                 disabled={busy}
-                className="flex items-center justify-between bg-ink p-2 text-left text-sm text-paper disabled:bg-passed disabled:text-muted"
+                className="flex items-center justify-between bg-surface-inverse p-2 text-left text-sm text-inverse disabled:bg-(--inactive) disabled:text-(color:--inactive-text)"
               >
                 <span>{busy ? 'Wait…' : 'Create link'}</span>
                 <ArrowRight />

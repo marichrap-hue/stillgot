@@ -17,10 +17,10 @@ export function MenuRow({
   children: ReactNode
 }) {
   return (
-    <div className="border-t border-ink">
+    <div className="border-t border-strong">
       <button type="button" onClick={onToggle} className="flex w-full items-center gap-3 px-4 py-3 text-left text-lg">
         <span className="flex-1">{label}</span>
-        {value && <span className="text-sm text-muted">{value}</span>}
+        {value && <span className="text-sm text-secondary">{value}</span>}
         {open ? <ChevronUp /> : <ChevronDown />}
       </button>
       {open && <div className="px-4 pt-2 pb-6">{children}</div>}
@@ -30,5 +30,5 @@ export function MenuRow({
 
 // Сіра примітка під формою: що вже зроблено («Password changed.», «Name saved.»).
 export function Done({ children }: { children: ReactNode }) {
-  return <p className="text-xs text-muted">{children}</p>
+  return <p className="text-xs text-secondary">{children}</p>
 }
