@@ -24,7 +24,7 @@ export function AuthScreen() {
       items={TABS.map((t, i) => ({
         id: t.id,
         label: t.name,
-        bg: i % 2 === 0 ? 'bg-strip' : 'bg-paper',
+        bg: i % 2 === 0 ? 'on-grey' : 'on-light',
         body: t.id === 'login' ? <LoginCurtain /> : <SignupCurtain />,
       }))}
       openId={tab}
@@ -43,7 +43,7 @@ function AuthCurtain({ title, children }: { title: string; children: ReactNode }
       <header className="flex justify-end py-1">
         <h1 className="text-right text-6xl leading-[1.15] md:text-8xl md:leading-[1.15]">{title}</h1>
       </header>
-      <div className="flex flex-1 flex-col border-t border-ink pt-10">
+      <div className="flex flex-1 flex-col border-t border-strong pt-10">
         <div className="flex w-full max-w-md flex-col gap-8">{children}</div>
       </div>
     </div>
@@ -161,7 +161,7 @@ export function NewPasswordScreen({ onDone }: { onDone: () => void }) {
   const { busy, run, passwordError, formError } = useAction()
 
   return (
-    <main className="flex h-full bg-strip">
+    <main className="flex h-full on-grey">
       <AuthCurtain title="New password">
         <form
           className="flex flex-col gap-8"
@@ -254,9 +254,9 @@ export function Field({
     <label className="flex flex-col gap-1">
       <span id={id} className={`flex justify-between text-xs ${invalid ? 'text-error' : ''}`}>
         <span>{label}</span>
-        {hint && <span className={invalid ? '' : 'text-muted'}>{hint}</span>}
+        {hint && <span className={invalid ? '' : 'text-secondary'}>{hint}</span>}
       </span>
-      <span className={`flex items-center gap-2 border-b ${invalid ? 'border-error' : 'border-ink'}`}>
+      <span className={`flex items-center gap-2 border-b ${invalid ? 'border-error' : 'border-strong'}`}>
         <input
           aria-invalid={invalid}
           // Іконки поля дати стоять усередині підпису — без цього їхні назви потрапляли б у назву поля.
@@ -370,7 +370,7 @@ export function DateField({
 }
 
 // Кнопка — та сама чорна плашка, що «8 Paid» у календарі.
-const BUTTON = 'flex items-center justify-between bg-ink p-2 text-lg text-paper disabled:opacity-60'
+const BUTTON = 'flex items-center justify-between bg-surface-inverse p-2 text-lg text-inverse disabled:bg-(--inactive) disabled:text-(color:--inactive-text)'
 
 export function SubmitButton({
   busy,

@@ -1,19 +1,50 @@
 @import 'tailwindcss';
 
-/* Палітра й шрифт Stillgot (опис — docs/design-system.md, у Figma — змінні файла «Design system»):
-   чорно-біле, теплий сірий для шторок і пройдених днів, Inter. */
-@theme {
-  --color-ink: #000000;
-  --color-paper: #ffffff;
-  --color-strip: #dfdfda;
-  --color-muted: #858577;
-  --color-weekday: #9a9a9a;
-  --color-passed: #ecece9; /* суцільна заливка, щоб пройдений день було видно і на сірій, і на білій шторці */
-  /* Лінія між тижнями — непрозора (≈ чорний 20% на білому), щоб не зникала на чорних днях. */
-  --color-line: #cccccc;
-  /* Помилка в полі: підпис, лінія і текст під полем. */
-  --color-error: #e0201b;
+/* Кольори у двох рівнях (опис — docs/design-system.md, у Figma — змінні файла «Design system»).
+   Палітра: який це колір. На екранах її не вживають — для цього є ролі нижче. */
+:root {
+  --white: #fcfcfa;
+  --gray-100: #e5e5e3;
+  --gray-300: #b2b2b1;
+  --gray-500: #80807e;
+  --gray-700: #4d4d4b;
+  --gray-900: #1a1a19;
+  --red-700: #c41b17;
+}
+
+/* Ролі: де колір стоїть. Назви ті самі, що у Figma: text/primary → text-primary,
+   surface/grey → bg-surface-grey, border/strong → border-strong. */
+@theme static {
+  --color-*: initial; /* кольори самого Tailwind вимкнено */
+  --text-color-primary: var(--gray-900);
+  --text-color-secondary: var(--gray-700);
+  --text-color-muted: var(--gray-500); /* лише великі числа, від 24px */
+  --text-color-inverse: var(--white);
+  --background-color-surface-light: var(--white);
+  --background-color-surface-grey: var(--gray-100);
+  --background-color-surface-inverse: var(--gray-900);
+  --background-color-surface-disabled: var(--gray-300);
+  --border-color-strong: var(--gray-900);
+  --border-color-subtle: var(--gray-300);
+  --outline-color-strong: var(--gray-900);
+  --color-error: var(--red-700);
   --font-sans: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* Два фони. Кожен задає й те, який на ньому вигляд має пройдений день і неактивна кнопка:
+   вирішує найближчий фон, тож у білому вікні на сірій шторці все як на білому. */
+@utility on-light {
+  background-color: var(--background-color-surface-light);
+  --day-passed: var(--background-color-surface-grey);
+  --inactive: var(--background-color-surface-grey);
+  --inactive-text: var(--text-color-secondary);
+}
+
+@utility on-grey {
+  background-color: var(--background-color-surface-grey);
+  --day-passed: var(--background-color-surface-light);
+  --inactive: var(--background-color-surface-disabled);
+  --inactive-text: var(--text-color-inverse);
 }
 
 html,
@@ -23,9 +54,8 @@ body,
 }
 
 body {
+  @apply on-light text-primary;
   margin: 0;
-  background: var(--color-paper);
-  color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }

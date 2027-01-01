@@ -129,7 +129,7 @@ function Calendars({ defaultCurrency }: { defaultCurrency: string }) {
   const items: CurtainItem[] = curtains.map((c, i) => ({
     id: c.id,
     label: c.name,
-    bg: c.id === NEW_ID ? (packs.length ? 'bg-paper' : 'bg-strip') : (i - 1) % 2 === 0 ? 'bg-strip' : 'bg-paper',
+    bg: c.id === NEW_ID ? (packs.length ? 'on-light' : 'on-grey') : (i - 1) % 2 === 0 ? 'on-grey' : 'on-light',
     body:
       c.id === NEW_ID ? (
         <NewCurtainBody
@@ -204,13 +204,13 @@ function SharedView({ token }: { token: string }) {
   if (pack === undefined) return null
   if (pack === null)
     return (
-      <div className="flex h-dvh flex-col bg-strip px-6">
+      <div className="flex h-dvh flex-col on-grey px-6">
         <div className="py-2 text-xs">Stillgot</div>
-        <p className="border-t border-ink pt-6 text-lg">This link no longer works.</p>
+        <p className="border-t border-strong pt-6 text-lg">This link no longer works.</p>
       </div>
     )
   return (
-    <div className="flex h-dvh bg-strip">
+    <div className="flex h-dvh on-grey">
       <CurtainBody curtain={{ id: pack.id, name: pack.name, packs: [pack] }} readOnly />
     </div>
   )
@@ -258,7 +258,7 @@ function NewCurtainBody({
       <header className="flex justify-end py-1">
         <h1 className="text-right text-6xl leading-[1.15] md:text-8xl md:leading-[1.15]">New calendar</h1>
       </header>
-      <div className="border-t border-ink pt-10">
+      <div className="border-t border-strong pt-10">
         <NewPackForm
           today={today}
           defaultCurrency={defaultCurrency}
@@ -294,7 +294,7 @@ function CurtainBody({
       {readOnly ? (
         <div className="flex items-center justify-between py-2 text-xs">
           <span>Stillgot</span>
-          <span className="text-muted">View only</span>
+          <span className="text-secondary">View only</span>
         </div>
       ) : (
         <TopBar />
@@ -308,7 +308,7 @@ function CurtainBody({
       </header>
 
       {/* Лічильники: однаковий відступ від лінії зверху і до лінії знизу. */}
-      <div className="flex gap-6 border-t border-ink py-3">
+      <div className="flex gap-6 border-t border-strong py-3">
         <Counter label="Passed" value={totals.done} align="items-start" />
         <Counter label="Planned" value={totals.planned} align="items-center" muted />
         <Counter label="Not scheduled" value={totals.unscheduled} align="items-end" />
@@ -331,7 +331,7 @@ function CurtainBody({
 function PaidBadge({ total, paidOn }: { total: number; paidOn: string | null }) {
   const [y, m, d] = paidOn?.split('-') ?? []
   return (
-    <div className="flex w-56 shrink-0 items-baseline justify-between bg-ink p-2 text-paper">
+    <div className="flex w-56 shrink-0 items-baseline justify-between bg-surface-inverse p-2 text-inverse">
       <span className="flex items-baseline gap-1">
         <span className="text-4xl tabular-nums">{total}</span>
         <span className="text-lg">Paid</span>
@@ -347,9 +347,9 @@ function PaidBadge({ total, paidOn }: { total: number; paidOn: string | null }) 
 
 function Counter({ label, value, align, muted }: { label: string; value: number; align: string; muted?: boolean }) {
   return (
-    <div className={`flex flex-1 flex-col gap-1 ${align} ${muted ? 'text-muted' : ''}`}>
-      <span className="text-xs">{label}</span>
-      <span className="text-4xl tabular-nums">{value}</span>
+    <div className={`flex flex-1 flex-col gap-1 ${align}`}>
+      <span className={`text-xs ${muted ? 'text-secondary' : ''}`}>{label}</span>
+      <span className={`text-4xl tabular-nums ${muted ? 'text-muted' : ''}`}>{value}</span>
     </div>
   )
 }
@@ -418,7 +418,7 @@ function MonthCalendar({
     })
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col border-t border-ink text-sm">
+    <div className="flex min-h-0 flex-1 flex-col border-t border-strong text-sm">
       <div className="flex items-center gap-3 pt-3 md:gap-6">
         <div className="flex items-center gap-2">
           <button type="button" onClick={() => shift(-1)} aria-label="Previous month">
@@ -449,18 +449,18 @@ function MonthCalendar({
         style={{ gridTemplateRows: `auto repeat(${cells.length / 7}, minmax(0, 1fr))` }}
       >
         {WEEKDAYS.map((d) => (
-          <div key={d} className="pt-3 pb-1 text-xs text-weekday">
+          <div key={d} className="pt-3 pb-1 text-xs text-secondary">
             {d}
           </div>
         ))}
         {cells.map((day, i) => {
           // Лінія між тижнями — у кожної клітинки, і порожньої, і зафарбованої, тож не переривається.
-          if (day === null) return <div key={i} className="border-t border-line" />
+          if (day === null) return <div key={i} className="border-t border-subtle" />
           const key = toKey(month.y, month.m, day)
           const daySessions = byDate.get(key) ?? []
           const planned = daySessions.some((s) => s.status === 'planned')
           const passed = daySessions.length > 0 && !planned
-          const cell = planned ? 'bg-ink text-paper' : passed ? 'bg-passed text-muted' : ''
+          const cell = planned ? 'bg-surface-inverse text-inverse' : passed ? 'bg-(--day-passed) text-secondary' : ''
           return (
             // Обгортка без overflow-hidden — щоб спливаюче вікно могло вийти за межі клітинки.
             <div key={i} className="relative min-h-0">
@@ -468,8 +468,8 @@ function MonthCalendar({
                 type="button"
                 disabled={readOnly}
                 onClick={() => setPicked(picked === key ? null : key)}
-                className={`flex h-full w-full min-h-0 gap-1 overflow-hidden border-t border-line p-1 text-left outline-none focus-visible:outline-1 focus-visible:outline-ink md:p-2 ${
-                  cell || (readOnly ? '' : 'hover:bg-ink/5')
+                className={`flex h-full w-full min-h-0 gap-1 overflow-hidden border-t border-subtle p-1 text-left outline-none focus-visible:outline-1 focus-visible:outline-strong md:p-2 ${
+                  cell || (readOnly ? '' : 'hover:bg-surface-inverse/5')
                 }`}
               >
                 <span className="flex min-w-0 flex-1 flex-col gap-1">

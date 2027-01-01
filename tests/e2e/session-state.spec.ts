@@ -25,8 +25,9 @@ async function expectCounters(scope: Locator, passed: number, plannedCount: numb
   await expect(counter(scope, 'Not scheduled')).toHaveText(String(notScheduled))
 }
 
-const isPassedLook = (cell: Locator) => expect(cell).toHaveClass(/bg-passed/)
-const isPlannedLook = (cell: Locator) => expect(cell).toHaveClass(/bg-ink/)
+// Пройдений день — текст Gray 700 (заливка залежить від шторки), запланований — заливка Gray 900.
+const isPassedLook = (cell: Locator) => expect(cell).toHaveCSS('color', 'rgb(77, 77, 75)')
+const isPlannedLook = (cell: Locator) => expect(cell).toHaveCSS('background-color', 'rgb(26, 26, 25)')
 
 // Повернутися на відкриту сторінку: вкладка знову видима.
 const comeBack = (page: Page) => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))

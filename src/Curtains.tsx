@@ -13,7 +13,7 @@ import { useState, type ReactNode } from 'react'
 export interface CurtainItem {
   id: string
   label: string
-  bg: string // клас фону: bg-strip / bg-paper
+  bg: string // клас фону: on-grey / on-light
   body: ReactNode
 }
 

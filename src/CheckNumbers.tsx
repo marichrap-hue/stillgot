@@ -75,7 +75,7 @@ export function CheckNumbers({
         e.preventDefault()
         onClose()
       }}
-      className="m-auto w-[28rem] max-w-[calc(100vw-3rem)] border border-ink bg-paper p-0 text-ink backdrop:bg-ink/25"
+      className="m-auto w-[28rem] max-w-[calc(100vw-3rem)] border border-strong on-light p-0 text-primary backdrop:bg-surface-inverse/25"
     >
       <div className="flex items-center justify-between gap-4 px-4 py-3">
         <h2 id={`${id}-title`} className="text-sm">
@@ -86,7 +86,7 @@ export function CheckNumbers({
         </button>
       </div>
       <form
-        className="flex flex-col gap-6 border-t border-ink p-4"
+        className="flex flex-col gap-6 border-t border-strong p-4"
         onSubmit={(e) => {
           e.preventDefault()
           if (view.valid) onApply()
@@ -113,15 +113,15 @@ export function CheckNumbers({
         </div>
         {/* Числа вже збігаються — вибирати нічого. */}
         {!view.matching && (
-          <fieldset className="flex flex-col border border-ink">
+          <fieldset className="flex flex-col border border-strong">
             {options.map((o, i) => {
               const chosen = popup.choice === o.choice
-              const look = !view.valid ? 'bg-passed text-muted' : chosen ? 'bg-ink text-paper' : 'bg-paper text-ink'
+              const look = !view.valid ? 'bg-surface-grey text-secondary' : chosen ? 'bg-surface-inverse text-inverse' : 'bg-surface-light text-primary'
               return (
                 <label
                   key={o.choice}
-                  className={`flex cursor-pointer flex-col gap-1 p-2 outline-offset-2 outline-ink has-[:focus-visible]:outline ${
-                    i > 0 ? 'border-t border-ink' : ''
+                  className={`flex cursor-pointer flex-col gap-1 p-2 outline-offset-2 outline-strong has-[:focus-visible]:outline ${
+                    i > 0 ? 'border-t border-strong' : ''
                   } ${look}`}
                 >
                   <input
