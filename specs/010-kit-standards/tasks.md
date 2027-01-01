@@ -41,4 +41,4 @@
 ## Phase 5: Release
 
 - [X] T010 CLAUDE.md, docs/roadmap.md; all checks pass
-- [ ] T011 After the designer says so: commit, pull request, merge, deploy
+- [X] T011 After the designer says so: commit, pull request, merge, deploy

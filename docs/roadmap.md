@@ -47,8 +47,10 @@ Every new feature goes through Spec Kit (see «How we work» in `CLAUDE.md`) and
 - 27. Kit by the standards (`specs/010-kit-standards`): one rule of spacing for all popups, no exceptions; a
   description for every spacing step in Figma and in the document; the components the kit does not describe yet;
   a check that Figma, the document and the product say the same; cleanup. Designer's request 2027-01-01.
-  First part: spacing, buttons, icon buttons and fields. Left, in the next branch: Option, Paid badge, Counter,
-  Day, then the composed components and the popups; the check and cleanup of the Figma file.
+  Released 2027-01-01: spacing, buttons, icon buttons and fields
+  ([pull request #28](https://github.com/marichrap-hue/stillgot/pull/28)). Second part
+  (`specs/011-simple-components`): Option, Paid badge, Counter, Day with «+3 more». Left, in the next branches: the
+  composed components and the popups; the check and cleanup of the Figma file.
   «Calendar without a payment» (item 23) waits until it is done.
 
 ## Next — agreed backlog
@@ -64,7 +66,7 @@ Each item becomes its own spec. «Design» means Maryna draws it first.
 | 6 | Show amount and currency to the owner | review note 2 | yes |
 | 10 | Error page for a broken share link | review note 4 | yes |
 | 13 | A session with «To» but no «From» shows as «–11:00» | spec 001 clarifications (known defect) | no |
-| 15 | Improve the mobile experience. Decided 2026-12-16 (phone only, desktop stays): share and settings icons in their own row on the right, above the calendar name; «+ New» form — the fields one under another, in the order of the form; the day, Share and Profile popovers centred on a dimmed background | designer's plan, review of item 4 | yes — dimmed background first goes into the Figma «Design system» |
+| 15 | Improve the mobile experience. Decided 2026-12-16 (phone only, desktop stays): share and settings icons in their own row on the right, above the calendar name; «+ New» form — the fields one under another, in the order of the form; the day, Share and Profile popovers centred on a dimmed background. Decided 2027-01-01: the pattern of collapsed calendars (horizontal strips) changes on the phone — every calendar makes the days lower, so a day has less room for its sessions; the new pattern is not chosen yet | designer's plan, review of item 4 | yes — dimmed background first goes into the Figma «Design system» |
 | 18 | Close constitution gaps in existing code: tests, keyboard use, WCAG AA | constitution, «Existing Code and Backlog» | no |
 | 16 | Own favicon | cleanup 2026-12-16 | yes |
 | 3 | Week view (the «Month» switcher) | designer's plan | yes — mockup or a proposal to approve |

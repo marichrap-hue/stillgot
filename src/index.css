@@ -31,9 +31,11 @@
   --border-color-subtle: var(--gray-300);
   --border-color-field: var(--gray-500);
   --outline-color-strong: var(--gray-900);
+  --outline-color-field: var(--gray-500);
+  --outline-color-inverse: var(--white);
   --color-error: var(--red-700);
   --color-error-hover: var(--red-900);
-  --radius-*: initial; /* заокруглення одне, поки лише в кнопок і полів */
+  --radius-*: initial; /* заокруглення одне, в усього, що стоїть окремо; дні календаря — клітинки таблиці, у них кути гострі */
   --radius-control: 2px;
   --font-sans: 'Fixel Display', 'Helvetica Neue', Arial, sans-serif;
   --font-display: 'Kibernetyk Mono', 'Helvetica Neue', Arial, sans-serif;

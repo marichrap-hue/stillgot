@@ -1,7 +1,7 @@
 # Stillgot design system
 
 Brutalist and quiet: near-black, white and warm greys, two fonts in Regular only, 1px black lines,
-square corners (a button: 2px), no shadows. Numbers and names are large; labels are small.
+square corners (2px on what stands by itself, see «Lines and corners»), no shadows. Numbers and names are large; labels are small.
 
 Source of truth for values — `src/index.css` (`@theme`). The same tokens exist as variables in the
 Figma file «Design system» (collections Primitives, Color, Spacing, Border, Typography), with text
@@ -98,7 +98,7 @@ In Figma a style has one size, so Display, Title Large and Body Large have a pai
 |---|---|---|---|
 | `spacing/1` | 4 | Between parts of one element | label and field, number and «Paid», above and below the text in a field |
 | `spacing/2` | 8 | Padding inside a button; between an icon and what belongs to it | buttons, the Paid badge, a day on desktop; icons in a field, an icon and its popup |
-| `spacing/3` | 12 | Between items in one row; above and below a row or a popup header | time, Edit and Cancel of a session; rows of Profile, the counters |
+| `spacing/3` | 12 | Between items in one row; above and below a row or a popup header | time, Edit and Cancel of a session; rows of Profile, the counters; padding of an Option |
 | `spacing/4` | 16 | Padding of a popup; in a popup, between a button and what stands next to it | all popups and the dialog; «Copy link» and «Stop sharing» |
 | `spacing/6` | 24 | Side padding of a screen; between fields side by side; in a popup, between fields and button | From and To; «Price per session» and «Sessions»; the counters |
 | `spacing/8` | 32 | Between fields of a form on a screen | log in, sign up, «+ New» |
@@ -118,8 +118,8 @@ Different on desktop and on the phone:
 - 1px dark grey (`border/field`) — frame of a field; black in focus, red with an error.
 - 1px black (`border/strong`) — between sections, popover border, curtain edge.
 - 1px grey (`border/subtle`) — between weeks in the calendar, between list rows.
-- Corner radius: 2 in a button, an icon button and a field (`rounded-control`), 0 everywhere else. Each next component gets its radius when it
-  is reviewed (`specs/010-kit-standards/components.md`). No shadows.
+- Corner radius: 2 on what stands by itself — a button, an icon button, a field, an Option, the Paid badge (`rounded-control`).
+  Days of the calendar are cells of one table: 0. Popups, the dialog and curtains: 0 until their review.
 
 ## Icons
 
@@ -139,9 +139,9 @@ Logout, User, Eye, EyeOff, Calendar, Clock.
 | List | — | a Field that opens the list of the browser, with ChevronDown at its right edge: currency, calendar |
 | Date field | With a date, Empty | a Field with icons at its right edge: Close (clears the date, only while there is one) and Calendar (opens the browser's date picker), 8px apart |
 | Text action | Default, Hover, Pressed, Focus | Body Medium, black, underlined 4px below the text; Hover and Pressed — no underline, the pointer is a hand; focus as in a Button. Only where no button stands next to it (Edit and Cancel of a session) or where it leads to another screen («Forgot password?», «Back to log in») |
-| Paid badge | — | black bar: number + «Paid» left, payment date right (date optional) |
-| Counter | Passed, Planned (muted), Not scheduled | small label above a large number; muted — number `text/muted`, label `text/secondary` |
-| Day cell | Empty, Passed, Planned | grey line on top; passed — `surface/grey` on a white curtain, `surface/light` on a grey one, `text/secondary`; planned — black fill, white text |
+| Paid badge | — | black bar, corner radius 2: number + «Paid» left, payment date right (date optional) |
+| Counter | Passed (muted), Planned, Not scheduled | small label above a large number; muted — number `text/muted`, label `text/secondary`: what is over is grey, as in the calendar |
+| Day cell | Empty, Passed, Planned × Default, Hover, Pressed, Focus | number (Body Large), under it the sessions (Body Medium): time and state, in «All» time and calendar, on the phone only the time; what does not fit — «+3 more» in the last line (phone «+3»), with room for one line only «×3»; grey line on top; passed — `surface/grey` on a white curtain, `surface/light` on a grey one, `text/secondary`; planned — black fill, white text. Hover and Pressed — a 1px frame `border/field` inside, a planned day `surface/inverse-hover`; the pointer is a hand. Focus — a 1px black frame inside, on a planned day white, 2 from the edge. View only — does not react |
 | Curtain | Vertical / Horizontal × Grey / White | collapsed calendar: 56px strip with the name; vertical on desktop, horizontal on phone |
 | Top bar | Signed in, View only | «Stillgot» left (Caption); right — the icons Logout and User, 16 apart; for a shared calendar «View only» (`text/secondary`) instead of the icons |
 | Calendar header | One calendar, All, View only | ChevronLeft, the month (Title Large), ChevronRight, 8 apart; at the right edge «Month» (Body Large) with ChevronDown, then Share and SettingsCog. «All» and «View only» have neither Share nor SettingsCog. «Month» does nothing yet |
@@ -151,7 +151,7 @@ Logout, User, Eye, EyeOff, Calendar, Clock.
 | Tooltip | — | «Coming soon» under a button whose feature isn't built yet. Not used at the moment: its only button, the settings cog, now opens «Calendar settings» |
 | Dialog | — | a popover centred over the page, on a Scrim; header row: title + Close; body under a black line. 448px wide, on the phone the screen width minus 48px. Focus stays inside; Esc closes |
 | Scrim | — | `surface/inverse` at 25% over the whole page while a Dialog is open; the page behind cannot be used |
-| Option | Selected, Default, No result, Focus | one row of a single choice (look B, no marker): label (Caption) and result (Body Large) in a 1px black frame, rows share the frame. Selected — black with white text; Default — white; No result — `surface/grey` fill, `text/secondary`; Focus — 1px black outline 2px around the row |
+| Option | Selected, Default, No result, Focus | one row of a single choice (look B, no marker): label (Caption) and result (Body Large) in a 1px black frame with corner radius 2, rows share the frame; padding 12, no gap between label and result. Selected — black with white text; Default — white; No result — `surface/grey` fill, `text/secondary`; Focus — 1px black outline 2px around the row |
 
 Popovers in the app: Schedule session (on a day), Share for viewing, Profile, Calendar settings.
 Dialogs: Sessions don't divide evenly (over the «+ New» form, spec «Amount, sessions and price»).

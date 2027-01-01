@@ -14,6 +14,7 @@ import { CalendarSettings } from './CalendarSettings'
 import { CurtainRow, type CurtainItem } from './Curtains'
 import { NewPackForm } from './NewPack'
 import { ProfileMenu } from './Profile'
+import { dayLines, useDayLines } from './dayLines'
 import { countSessions, loadPacks, loadSharedPack, type Pack, type SessionStatus } from './data'
 import { localDay, withStatusesAt } from './sessionState'
 import { friendlyError } from './errors'
@@ -310,8 +311,8 @@ function CurtainBody({
 
       {/* Лічильники: однаковий відступ від лінії зверху і до лінії знизу. */}
       <div className="flex gap-6 border-t border-strong py-3">
-        <Counter label="Passed" value={totals.done} align="items-start" />
-        <Counter label="Planned" value={totals.planned} align="items-center" muted />
+        <Counter label="Passed" value={totals.done} align="items-start" muted />
+        <Counter label="Planned" value={totals.planned} align="items-center" />
         <Counter label="Not scheduled" value={totals.unscheduled} align="items-end" />
       </div>
 
@@ -332,7 +333,7 @@ function CurtainBody({
 function PaidBadge({ total, paidOn }: { total: number; paidOn: string | null }) {
   const [y, m, d] = paidOn?.split('-') ?? []
   return (
-    <div className="flex w-56 shrink-0 items-baseline justify-between bg-surface-inverse p-2 text-inverse">
+    <div className="flex w-56 shrink-0 items-baseline justify-between rounded-control bg-surface-inverse p-2 text-inverse">
       <span className="flex items-baseline gap-1">
         <span className="type-headline tabular-nums">{total}</span>
         <span className="type-body-large">Paid</span>
@@ -346,6 +347,7 @@ function PaidBadge({ total, paidOn }: { total: number; paidOn: string | null }) 
   )
 }
 
+// Сірий (muted) — те, що минуло: як день у календарі.
 function Counter({ label, value, align, muted }: { label: string; value: number; align: string; muted?: boolean }) {
   return (
     <div className={`flex flex-1 flex-col gap-1 ${align}`}>
@@ -396,12 +398,18 @@ function MonthCalendar({
   })
   const [picked, setPicked] = useState<string | null>(null)
 
+  const grid = useRef<HTMLDivElement>(null)
+  const { lines, phone } = useDayLines(grid)
+
   const byDate = new Map<string, DaySession[]>()
   for (const p of packs) {
     for (const s of p.sessions) {
       byDate.set(s.date, [...(byDate.get(s.date) ?? []), { id: s.id, pack: p.name, status: s.status, time: s.startTime }])
     }
   }
+
+  // За часом, без часу — в кінці, як у вікні дня.
+  for (const list of byDate.values()) list.sort((a, b) => (a.time ?? '99:99').localeCompare(b.time ?? '99:99'))
 
   const first = new Date(month.y, month.m, 1)
   const daysInMonth = new Date(month.y, month.m + 1, 0).getDate()
@@ -446,6 +454,7 @@ function MonthCalendar({
 
       {/* Рядки тижнів ділять висоту, що лишилась, порівну — скільки б тижнів не було в місяці. */}
       <div
+        ref={grid}
         className="grid min-h-0 flex-1 grid-cols-7"
         style={{ gridTemplateRows: `auto repeat(${cells.length / 7}, minmax(0, 1fr))` }}
       >
@@ -461,7 +470,13 @@ function MonthCalendar({
           const daySessions = byDate.get(key) ?? []
           const planned = daySessions.some((s) => s.status === 'planned')
           const passed = daySessions.length > 0 && !planned
-          const cell = planned ? 'bg-surface-inverse text-inverse' : passed ? 'bg-(--day-passed) text-secondary' : ''
+          // На телефоні заняття — це лише час; якщо часу немає, замість порожнього рядка — кількість.
+          const noTime = phone && daySessions.length > 1 && daySessions.some((s) => !s.time)
+          const { shown, more, total } = dayLines(daySessions.length, noTime ? 1 : lines)
+          // Наведений і натиснутий: запланований світлішає, інші мають сіру рамку. Фокус — чорна рамка, на чорному біла.
+          const cell = planned
+            ? '-outline-offset-3 outline-inverse bg-surface-inverse text-inverse enabled:hover:bg-surface-inverse-hover enabled:active:bg-surface-inverse-hover'
+            : `-outline-offset-1 outline-field enabled:hover:outline-1 enabled:active:outline-1 focus-visible:outline-strong ${passed ? 'bg-(--day-passed) text-secondary' : ''}`
           return (
             // Обгортка без overflow-hidden — щоб спливаюче вікно могло вийти за межі клітинки.
             <div key={i} className="relative min-h-0">
@@ -469,18 +484,25 @@ function MonthCalendar({
                 type="button"
                 disabled={readOnly}
                 onClick={() => setPicked(picked === key ? null : key)}
-                className={`flex h-full w-full min-h-0 gap-1 overflow-hidden border-t border-subtle p-1 text-left outline-none focus-visible:outline-1 focus-visible:outline-strong md:p-2 ${
-                  cell || (readOnly ? '' : 'hover:bg-surface-inverse/5')
-                }`}
+                className={`flex h-full w-full min-h-0 gap-1 overflow-hidden border-t border-subtle p-1 text-left enabled:cursor-pointer focus-visible:outline-1 md:p-2 ${cell}`}
               >
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className="type-body-large">{day}</span>
-                  {daySessions.map((s) => (
-                    <span key={s.id} className="truncate px-1">
-                      {s.time && <span className="tabular-nums">{s.time} </span>}
-                      {showPackNames ? s.pack : s.status === 'done' ? 'Passed' : 'Planned'}
-                    </span>
-                  ))}
+                  <span data-sessions className="flex flex-col md:gap-1">
+                    {/* Що не вмістилося, екранний диктор усе одно читає. */}
+                    {daySessions.map((s, n) => (
+                      <span key={s.id} className={n < shown ? 'shrink-0 truncate' : 'sr-only'}>
+                        {s.time && <span className="tabular-nums">{s.time} </span>}
+                        {/* На телефоні видно лише час: решту каже колір дня, а повністю — вікно дня. */}
+                        <span className="max-md:sr-only">{showPackNames ? s.pack : s.status === 'done' ? 'Passed' : 'Planned'}</span>
+                      </span>
+                    ))}
+                    {(more || total) && (
+                      <span aria-hidden className="shrink-0 truncate tabular-nums">
+                        {total ? `×${total}` : phone ? `+${more}` : t('grid.more', { count: String(more) })}
+                      </span>
+                    )}
+                  </span>
                 </span>
                 {planned && !readOnly && <Pencil className="hidden shrink-0 md:block" aria-label={t('grid.editSession')} />}
               </button>

@@ -112,14 +112,14 @@ export function CheckNumbers({
         </div>
         {/* Числа вже збігаються — вибирати нічого. */}
         {!view.matching && (
-          <fieldset className="flex flex-col border border-strong">
+          <fieldset className="flex flex-col rounded-control border border-strong">
             {options.map((o, i) => {
               const chosen = popup.choice === o.choice
-              const look = !view.valid ? 'bg-surface-grey text-secondary' : chosen ? 'bg-surface-inverse text-inverse' : 'bg-surface-light text-primary'
+              const look = !view.valid ? 'bg-surface-grey text-secondary' : chosen ? 'bg-surface-inverse text-inverse' : 'cursor-pointer bg-surface-light text-primary'
               return (
                 <label
                   key={o.choice}
-                  className={`flex cursor-pointer flex-col gap-1 p-2 outline-offset-2 outline-strong has-[:focus-visible]:outline ${
+                  className={`flex flex-col p-3 outline-offset-2 first-of-type:rounded-t-control last-of-type:rounded-b-control outline-strong has-[:focus-visible]:outline ${
                     i > 0 ? 'border-t border-strong' : ''
                   } ${look}`}
                 >
