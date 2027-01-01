@@ -6,6 +6,7 @@ import en from '../../src/locales/en.json'
 // «Session and friendly errors» (specs/003-session-and-friendly-errors/spec.md, таблиці FR-002 і FR-004)
 // «Rename and delete a calendar» (specs/005-rename-delete-calendar/spec.md, таблиця «New texts»)
 // «Order and date in the new calendar form» (specs/007-form-order-and-date/spec.md, FR-013)
+// «Kit by the standards» (specs/010-kit-standards/components.md, таблиця «New texts»)
 // і «Amount, sessions and price» (specs/002-new-calendar-calculation/spec.md, таблиця «New interface texts»).
 
 // Рядки таблиць специфікації: клітинки без країв.
@@ -21,6 +22,7 @@ const rows = tableRows('specs/003-session-and-friendly-errors/spec.md')
 const renameDeleteRows = tableRows('specs/005-rename-delete-calendar/spec.md')
 const calculationRows = tableRows('specs/002-new-calendar-calculation/spec.md')
 const dateFieldRows = tableRows('specs/007-form-order-and-date/spec.md')
+const kitRows = tableRows('specs/010-kit-standards/components.md')
 
 // Ключ → як знайти рядок у таблиці. FR-002: за англійським текстом (3-й стовпчик).
 // FR-004: за номером помилки (1-й стовпчик).
@@ -82,11 +84,20 @@ const DATE_FIELD: Record<string, string> = {
   'newCalendar.chooseDate': 'Calendar',
 }
 
+// «Kit by the standards»: ключ → перший стовпчик таблиці «New texts» (Key · EN · UK · DE).
+const FIELDS: Record<string, string> = {
+  'field.enterCalendarName': 'Name',
+  'field.enterEmail': 'Email, New email',
+  'field.enterPassword': 'Password',
+  'field.chooseTime': 'Clock icon label',
+}
+
 // Таблиці з чотирьох стовпчиків: підпис рядка, EN, UK, DE.
 const FOUR_COLUMNS = [
   [CALCULATION, calculationRows],
   [CALENDAR_SETTINGS, renameDeleteRows],
   [DATE_FIELD, dateFieldRows],
+  [FIELDS, kitRows],
 ] as const
 
 const LANG_COLUMN = { en: 2, uk: 3, de: 4 } as const
@@ -107,7 +118,7 @@ function specText(key: string, lang: keyof typeof LANG_COLUMN): string {
   return row[LANG_COLUMN[lang]]
 }
 
-const ALL_KEYS = [...Object.keys(LABELS), ...Object.keys(ERRORS), ...Object.keys(CALENDAR_SETTINGS), ...Object.keys(CALCULATION), ...Object.keys(DATE_FIELD)].sort()
+const ALL_KEYS = [...Object.keys(LABELS), ...Object.keys(ERRORS), ...Object.keys(CALENDAR_SETTINGS), ...Object.keys(CALCULATION), ...Object.keys(DATE_FIELD), ...Object.keys(FIELDS)].sort()
 
 describe('English texts (src/locales/en.json)', () => {
   it('has exactly the keys of the specs', () => {

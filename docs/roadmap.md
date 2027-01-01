@@ -38,15 +38,17 @@ Every new feature goes through Spec Kit (see «How we work» in `CLAUDE.md`) and
   names in the design system and in the code; screens use only roles; a passed day and an inactive button
   are seen on both backgrounds ([pull request #25](https://github.com/marichrap-hue/stillgot/pull/25));
   released and checked on the live site the same day.
+- 2027-01-01 — 26. New fonts (`specs/009-new-fonts`): Kibernetyk Mono for names and large numbers, Fixel Display
+  for all other text; seven text styles, one look for every input, text 14 in every button
+  ([pull request #27](https://github.com/marichrap-hue/stillgot/pull/27)); released the same day.
 
 ## In progress
 
-- 26. New fonts (`specs/009-new-fonts`): Kibernetyk Mono for names and large numbers, Fixel Display for all
-  other text; seven text styles, one look for every input, text 14 in every button, 24 between the fields of the
-  day popup. Designer's request 2027-01-01.
-- 27. Kit by the standards (after item 26, own branch): one rule of spacing for all popups, no exceptions; a
+- 27. Kit by the standards (`specs/010-kit-standards`): one rule of spacing for all popups, no exceptions; a
   description for every spacing step in Figma and in the document; the components the kit does not describe yet;
-  a check that Figma, the document and the product say the same; cleanup. Designer's request 2027-01-01;
+  a check that Figma, the document and the product say the same; cleanup. Designer's request 2027-01-01.
+  First part: spacing, buttons, icon buttons and fields. Left, in the next branch: Option, Paid badge, Counter,
+  Day, then the composed components and the popups; the check and cleanup of the Figma file.
   «Calendar without a payment» (item 23) waits until it is done.
 
 ## Next — agreed backlog

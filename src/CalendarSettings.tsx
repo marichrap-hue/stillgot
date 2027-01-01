@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Close, SettingsCog } from 'pixelarticons/react'
-import { Button, ErrorText, Field, SubmitButton } from './Auth'
+import { SettingsCog } from 'pixelarticons/react'
+import { Button, IconButton } from './Button'
+import { ErrorText, Field } from './Field'
 import { deletePack, renamePack, type Pack } from './data'
 import { friendlyError } from './errors'
 import { t } from './i18n'
 import { Done, MenuRow } from './MenuRow'
+import { PopupHeader } from './Popup'
 import { checkCalendarName } from './validateNewPack'
 
 // Налаштування календаря — спливаюче вікно під шестернею, як профіль: заголовок і ✕, рядки під
@@ -57,9 +59,13 @@ export function CalendarSettings({
 
   return (
     <div ref={ref} className="relative flex">
-      <button type="button" aria-label={t('calendarSettings.title')} onClick={() => (open ? close() : setOpen(true))}>
+      <IconButton
+        area="tight-on-phone"
+        label={t('calendarSettings.title')}
+        onClick={() => (open ? close() : setOpen(true))}
+      >
         <SettingsCog />
-      </button>
+      </IconButton>
       <div
         data-testid="calendar-settings"
         inert={!open}
@@ -67,12 +73,9 @@ export function CalendarSettings({
           open ? 'visible translate-y-0 opacity-100' : 'pointer-events-none invisible -translate-y-2 opacity-0'
         }`}
       >
-        <div className="flex items-center justify-between gap-4 px-4 py-3">
+        <PopupHeader closeLabel={t('calendarSettings.close')} onClose={close}>
           <span className="truncate type-body-medium">{t('calendarSettings.title')}</span>
-          <button type="button" onClick={close} aria-label={t('calendarSettings.close')}>
-            <Close />
-          </button>
-        </div>
+        </PopupHeader>
         <MenuRow label={t('calendarSettings.rename')} open={row === 'rename'} onToggle={() => toggle('rename')}>
           <RenameForm pack={pack} otherNames={otherNames} onChanged={onChanged} />
         </MenuRow>
@@ -128,9 +131,10 @@ function RenameForm({
   }
 
   return (
-    <form className="flex flex-col gap-8" onSubmit={submit}>
+    <form className="flex flex-col gap-6" onSubmit={submit}>
       <Field
         label={t('calendarSettings.name')}
+        placeholder={t('field.enterCalendarName')}
         type="text"
         value={name}
         onChange={(v) => {
@@ -140,11 +144,13 @@ function RenameForm({
         required={false}
         error={{ invalid: !!fieldError, message: fieldError ?? undefined }}
       />
-      <ErrorText error={formError} />
-      <SubmitButton busy={busy} busyLabel={t('calendarSettings.wait')}>
-        {t('calendarSettings.saveName')}
-      </SubmitButton>
-      {saved && <Done>{t('calendarSettings.nameSaved')}</Done>}
+      <div className="flex flex-col gap-4">
+        <ErrorText error={formError} />
+        <Button type="submit" busy={busy} busyLabel={t('calendarSettings.wait')}>
+          {t('calendarSettings.saveName')}
+        </Button>
+        {saved && <Done>{t('calendarSettings.nameSaved')}</Done>}
+      </div>
     </form>
   )
 }
@@ -169,31 +175,26 @@ function DeleteCalendar({ pack, onDeleted }: { pack: Pack; onDeleted: () => Prom
   }
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-4">
       <p className="type-body-medium">{t('calendarSettings.deleteWarning')}</p>
       {!asking ? (
         <Button onClick={() => setAsking(true)}>{t('calendarSettings.delete')}</Button>
       ) : (
         <div className="flex flex-col gap-4">
-          <ErrorText error={error} />
-          <button
-            type="button"
-            onClick={remove}
-            disabled={busy}
-            className="flex items-center justify-between bg-error p-2 type-body-medium text-inverse disabled:bg-(--inactive) disabled:text-(color:--inactive-text)"
-          >
-            {busy ? t('calendarSettings.wait') : t('calendarSettings.deleteForGood')}
-          </button>
-          <button
-            type="button"
+          {/* «Cancel» стає на місце щойно натиснутої кнопки: подвійний клік нічого не видалить. */}
+          <Button
+            variant="secondary"
             onClick={() => {
               setAsking(false)
               setError(null)
             }}
-            className="self-start type-body-medium underline underline-offset-4"
           >
             {t('calendarSettings.cancel')}
-          </button>
+          </Button>
+          <ErrorText error={error} />
+          <Button variant="danger" busy={busy} busyLabel={t('calendarSettings.wait')} onClick={remove}>
+            {t('calendarSettings.deleteForGood')}
+          </Button>
         </div>
       )}
     </div>

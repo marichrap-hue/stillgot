@@ -21,7 +21,11 @@ const sessions = [session(PAST), session(DAY)]
 // Два календарі: «All» — сіра шторка, Yoga — біла, Piano — сіра.
 const two = () => [pack('Yoga', 10, sessions), { ...pack('Piano', 8, sessions), paid_on: '2026-12-02' }]
 
-const bg = (el: Locator, colour: string) => expect(el).toHaveCSS('background-color', colour)
+// Кнопка може з'явитися просто під курсором, тому спершу забираємо його: тут — кольори без наведення.
+const bg = async (el: Locator, colour: string) => {
+  await el.page().mouse.move(0, 0)
+  await expect(el).toHaveCSS('background-color', colour)
+}
 const text = (el: Locator, colour: string) => expect(el).toHaveCSS('color', colour)
 const line = (el: Locator, colour: string) => expect(el).toHaveCSS('border-top-color', colour)
 
@@ -200,7 +204,7 @@ test.describe('forms and popups', () => {
     await panel.locator('input').fill('')
     await button(panel, 'Save name').click()
     await text(panel.getByText('What shall we call this calendar?'), RED_700)
-    await expect(panel.locator('input').locator('xpath=..')).toHaveCSS('border-bottom-color', RED_700)
+    await expect(panel.locator('input').locator('xpath=..')).toHaveCSS('border-color', RED_700)
     await button(panel, 'Delete calendar').click()
     await button(panel, 'Delete calendar').last().click()
     const last = button(panel, 'Delete for good')
@@ -263,7 +267,7 @@ test.describe('forms and popups', () => {
     await bg(curtain(page), GRAY_100)
     await send()
     await text(openCurtain(page).getByText('Wrong email or password.'), RED_700)
-    await expect(openCurtain(page).getByLabel('Email', { exact: true }).locator('xpath=..')).toHaveCSS('border-bottom-color', RED_700)
+    await expect(openCurtain(page).getByLabel('Email', { exact: true }).locator('xpath=..')).toHaveCSS('border-color', RED_700)
     await hang(page, '/auth/v1/token', 'POST')
     await send()
     await inactive(button(openCurtain(page), 'Wait…'), GRAY_300, WHITE)

@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ArrowRight, Close } from 'pixelarticons/react'
-import { Field, SelectField } from './Auth'
+import { Button, TextAction } from './Button'
+import { SelectField, TimeField } from './Field'
 import { cancelSession, countSessions, scheduleSessions, updateSessionTime, type Pack, type Session } from './data'
 import { friendlyError } from './errors'
 import { t } from './i18n'
+import { PopupHeader } from './Popup'
 
 // Вікно «Schedule session» біля дня, на який клікнули: зверху — заняття, що вже є цього дня
 // (кожному можна змінити час або скасувати), нижче — запланувати ще одне, за бажанням із часом. Занять на день
@@ -48,7 +49,7 @@ export function SchedulePanel({
       const anchor = el.parentElement?.getBoundingClientRect()
       const box = el.getBoundingClientRect()
       if (!anchor) return
-      const gap = 4
+      const gap = 8 // spacing/2, як між іконкою і її вікном
       const vw = window.innerWidth
       const vh = window.innerHeight
       let left = anchor.right + gap
@@ -108,12 +109,9 @@ export function SchedulePanel({
       style={{ left: pos?.left ?? 0, top: pos?.top ?? 0, visibility: pos ? 'visible' : 'hidden' }}
       className="fixed z-30 w-80 border border-strong on-light text-primary"
     >
-      <div className="flex items-center justify-between gap-2 px-3 py-2">
+      <PopupHeader onClose={onClose}>
         <span className="type-body-medium">{longDate(date)}</span>
-        <button type="button" onClick={onClose} aria-label="Close">
-          <Close />
-        </button>
-      </div>
+      </PopupHeader>
 
       {existing.length > 0 && (
         <ul className="border-t border-strong">
@@ -129,9 +127,9 @@ export function SchedulePanel({
       )}
 
       {!pack ? (
-        <p className="border-t border-strong px-3 py-3 type-body-medium text-secondary">{t('schedule.allScheduled')}</p>
+        <p className="border-t border-strong p-4 type-body-medium text-secondary">{t('schedule.allScheduled')}</p>
       ) : (
-        <div className="flex flex-col gap-6 border-t border-strong px-3 pt-4 pb-3">
+        <div className="flex flex-col gap-6 border-t border-strong p-4">
           {/* У «All» — вибір календаря; у календарі пакета він один. */}
           {packs.length > 1 && (
             <SelectField label="Calendar" value={pack.id} onChange={setPackId}>
@@ -143,27 +141,22 @@ export function SchedulePanel({
             </SelectField>
           )}
 
-          <div className="flex items-end gap-4">
+          <div className="flex items-end gap-6">
             <div className="min-w-0 flex-1">
-              <Field label="From" hint="Optional" type="time" value={from} onChange={setFrom} required={false} />
+              <TimeField label="From" hint="Optional" value={from} onChange={setFrom} invalid={!!timeError} />
             </div>
             <div className="min-w-0 flex-1">
-              <Field label="To" type="time" value={to} onChange={setTo} required={false} />
+              <TimeField label="To" value={to} onChange={setTo} invalid={!!timeError} />
             </div>
           </div>
           {timeError && <p className="-mt-4 type-caption text-error">{timeError}</p>}
 
-          {error && <p className="type-caption text-error">{error}</p>}
-
-          <button
-            type="button"
-            onClick={submit}
-            disabled={busy || !!timeError}
-            className="flex items-center justify-between bg-surface-inverse p-2 text-left type-body-medium text-inverse disabled:bg-(--inactive) disabled:text-(color:--inactive-text)"
-          >
-            <span>{busy ? 'Wait…' : t('schedule.scheduleSession')}</span>
-            <ArrowRight />
-          </button>
+          <div className="flex flex-col gap-4">
+            {error && <p className="type-caption text-error">{error}</p>}
+            <Button busy={busy} disabled={!!timeError} onClick={submit}>
+              {t('schedule.scheduleSession')}
+            </Button>
+          </div>
         </div>
       )}
     </div>
@@ -213,9 +206,9 @@ function ExistingSession({
   }
 
   return (
-    <li className="flex flex-col gap-2 border-b border-subtle px-3 py-2 last:border-b-0">
+    <li className="flex flex-col gap-4 border-b border-subtle px-4 py-3 last:border-b-0">
       {/* Питання про скасування, якщо не вміщується поруч із часом, стає рядком нижче. */}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 type-body-medium">
+      <div className="flex flex-wrap items-center gap-3 type-body-medium">
         <span className="tabular-nums">{time}</span>
         <span className="flex-1 truncate text-secondary">
           {packName ? `${packName} · ` : ''}
@@ -223,56 +216,47 @@ function ExistingSession({
         </span>
         {step === 'view' && (
           <span className="flex items-center gap-3">
-            <button type="button" onClick={startEdit} className="underline underline-offset-4">
-              Edit
-            </button>
-            <button type="button" onClick={() => setStep('cancel')} className="underline underline-offset-4">
-              Cancel
-            </button>
+            <TextAction onClick={startEdit}>Edit</TextAction>
+            <TextAction onClick={() => setStep('cancel')}>Cancel</TextAction>
           </span>
         )}
         {step === 'cancel' && (
           <span className="ml-auto flex items-center gap-3">
             <span>{t('schedule.cancelSessionQuestion')}</span>
-            <button
-              type="button"
-              onClick={() => run(() => cancelSession(session.id))}
-              disabled={busy}
-              className="bg-error px-2 py-1 text-inverse disabled:bg-(--inactive) disabled:text-(color:--inactive-text)"
-            >
-              {busy ? '…' : 'Yes'}
-            </button>
-            <button type="button" onClick={() => setStep('view')} className="underline underline-offset-4">
+            <Button variant="danger" busy={busy} busyLabel="…" onClick={() => run(() => cancelSession(session.id))}>
+              Yes
+            </Button>
+            <Button variant="secondary" onClick={() => setStep('view')}>
               Keep
-            </button>
+            </Button>
           </span>
         )}
       </div>
 
       {step === 'edit' && (
-        <div className="flex flex-col gap-3 pb-1">
-          <div className="flex items-end gap-4">
+        <div className="flex flex-col gap-6 pb-1">
+          <div className="flex items-end gap-6">
             <div className="min-w-0 flex-1">
-              <Field label="From" type="time" value={from} onChange={setFrom} required={false} />
+              <TimeField label="From" value={from} onChange={setFrom} invalid={!!timeError} />
             </div>
             <div className="min-w-0 flex-1">
-              <Field label="To" type="time" value={to} onChange={setTo} required={false} />
+              <TimeField label="To" value={to} onChange={setTo} invalid={!!timeError} />
             </div>
           </div>
-          {timeError && <p className="type-caption text-error">{timeError}</p>}
+          {timeError && <p className="-mt-4 type-caption text-error">{timeError}</p>}
           <div className="flex items-center gap-4">
-            <button
-              type="button"
-              onClick={() => run(() => updateSessionTime(session.id, from || null, to || null))}
-              disabled={busy || !!timeError}
-              className="flex flex-1 items-center justify-between bg-surface-inverse p-2 text-left type-body-medium text-inverse disabled:bg-(--inactive) disabled:text-(color:--inactive-text)"
-            >
-              <span>{busy ? 'Wait…' : 'Save time'}</span>
-              <ArrowRight />
-            </button>
-            <button type="button" onClick={() => setStep('view')} className="type-body-medium underline underline-offset-4">
+            <div className="flex flex-1 flex-col">
+              <Button
+                busy={busy}
+                disabled={!!timeError}
+                onClick={() => run(() => updateSessionTime(session.id, from || null, to || null))}
+              >
+                Save time
+              </Button>
+            </div>
+            <Button variant="secondary" onClick={() => setStep('view')}>
               Keep as is
-            </button>
+            </Button>
           </div>
         </div>
       )}

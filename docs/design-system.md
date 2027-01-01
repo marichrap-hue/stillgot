@@ -1,7 +1,7 @@
 # Stillgot design system
 
-Brutalist and quiet: near-black, white and warm greys, Inter Regular only, 1px black lines,
-no rounded corners, no shadows. Numbers and names are large; labels are small.
+Brutalist and quiet: near-black, white and warm greys, two fonts in Regular only, 1px black lines,
+square corners (a button: 2px), no shadows. Numbers and names are large; labels are small.
 
 Source of truth for values — `src/index.css` (`@theme`). The same tokens exist as variables in the
 Figma file «Design system» (collections Primitives, Color, Spacing, Border, Typography), with text
@@ -23,6 +23,7 @@ components use only roles; a role points to one palette colour.
 | Gray 700 | `#4D4D4B` |
 | Gray 900 | `#1A1A19` |
 | Red 700 | `#C41B17` |
+| Red 900 | `#8F1411` |
 
 ### Roles
 
@@ -35,10 +36,13 @@ components use only roles; a role points to one palette colour.
 | `surface/light` | White | `bg-surface-light` | page, white curtain, popovers, dialog; a passed day on a grey curtain |
 | `surface/grey` | Gray 100 | `bg-surface-grey` | grey curtain; a passed day and an inactive button on a white background |
 | `surface/inverse` | Gray 900 | `bg-surface-inverse` | main button, Paid badge, planned day, chosen option |
+| `surface/inverse-hover` | Gray 700 | `bg-surface-inverse-hover` | Primary button under the pointer or pressed |
 | `surface/disabled` | Gray 300 | `bg-surface-disabled` | inactive button on a grey background |
-| `border/strong` | Gray 900 | `border-strong` | lines under fields, between sections, popover border, focus outline (`outline-strong`) |
+| `border/strong` | Gray 900 | `border-strong` | lines between sections, popover border, frame of a field in focus, focus outline (`outline-strong`) |
+| `border/field` | Gray 500 | `border-field` | frame of a field |
 | `border/subtle` | Gray 300 | `border-subtle` | lines between weeks and between list rows |
 | `error` | Red 700 | `text-error`, `bg-error`, `border-error` | errors, delete buttons |
+| `error-hover` | Red 900 | `bg-error-hover` | Danger button under the pointer or pressed |
 
 ### Two backgrounds
 
@@ -50,6 +54,7 @@ or `on-grey`, and what stands on it takes the right roles by itself.
 |---|---|---|
 | Background | `surface/light` | `surface/grey` |
 | Passed day | `surface/grey` | `surface/light` |
+| Icon button under the pointer or pressed | `surface/grey` | `surface/light` |
 | Inactive button | `surface/grey` | `surface/disabled` |
 | Text of an inactive button | `text/secondary` | `text/inverse` |
 
@@ -86,33 +91,63 @@ In Figma a style has one size, so Display, Title Large and Body Large have a pai
 
 ## Spacing
 
-Tailwind scale, 1 step = 4px. Steps in use: 1 (4), 2 (8), 3 (12), 4 (16), 6 (24), 8 (32), 10 (40).
-Collapsed curtain strip: 14 (56px).
+1 step = 4px; the number in the name is the number of steps and the same number in code (`spacing/2` → `p-2`,
+`gap-2`). Every gap and padding is one of these steps, without exceptions.
+
+| Name | Value | Description | Examples |
+|---|---|---|---|
+| `spacing/1` | 4 | Between parts of one element | label and field, number and «Paid», above and below the text in a field |
+| `spacing/2` | 8 | Padding inside a button; between an icon and what belongs to it | buttons, the Paid badge, a day on desktop; icons in a field, an icon and its popup |
+| `spacing/3` | 12 | Between items in one row; above and below a row or a popup header | time, Edit and Cancel of a session; rows of Profile, the counters |
+| `spacing/4` | 16 | Padding of a popup; in a popup, between a button and what stands next to it | all popups and the dialog; «Copy link» and «Stop sharing» |
+| `spacing/6` | 24 | Side padding of a screen; between fields side by side; in a popup, between fields and button | From and To; «Price per session» and «Sessions»; the counters |
+| `spacing/8` | 32 | Between fields of a form on a screen | log in, sign up, «+ New» |
+| `spacing/10` | 40 | Between the top line of a screen and its content | «New calendar», «Log in» |
+| `spacing/14` | 56 | Size of a collapsed curtain, not a gap | strip of a calendar |
+
+Different on desktop and on the phone:
+
+| Place | Desktop | Phone |
+|---|---|---|
+| Padding of a day | 8 | 4 |
+| Between items in the row of the month | 24 | 12 |
+| Name on a collapsed curtain, from the edge | 24 | 16 |
 
 ## Lines and corners
 
-- 1px black (`border/strong`) — under fields, between sections, popover border, curtain edge.
+- 1px dark grey (`border/field`) — frame of a field; black in focus, red with an error.
+- 1px black (`border/strong`) — between sections, popover border, curtain edge.
 - 1px grey (`border/subtle`) — between weeks in the calendar, between list rows.
-- Corner radius 0 everywhere. No shadows.
+- Corner radius: 2 in a button, an icon button and a field (`rounded-control`), 0 everywhere else. Each next component gets its radius when it
+  is reviewed (`specs/010-kit-standards/components.md`). No shadows.
 
 ## Icons
 
 Pixelarticons, 24px, colour follows the text next to them:
 ArrowRight, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Close, Share, SettingsCog, Pencil,
-Logout, User, Eye, EyeOff, Calendar.
+Logout, User, Eye, EyeOff, Calendar, Clock.
 
 ## Components
 
 | Component | States | Look |
 |---|---|---|
-| Button | Default, Disabled | full-width black bar, label left (Body Medium), arrow right; disabled, also while waiting — by background: `surface/grey` with `text/secondary` on white, `surface/disabled` with `text/inverse` on grey. A red delete button is disabled the same way |
-| Field | Default, Error | one look for every input — text, number, password, time, list: label above with a hint on the right (Caption), value (Body Large), 1px black line below; error — label, line and value red, message under the field |
+| Button | Primary / Secondary / Danger × Default, Hover, Pressed, Focus, Disabled, Loading | see «Button» below |
+| Field | Empty, Filled, Focused, Error | one look for every input — text, number, password, date, time, list: see «Field» below |
+| Icon button | Default, Hover, Pressed, Focus | an icon 24 without a frame, the colours of a Secondary button: see «Icon button» below |
+| Password field | Hidden, Shown | a Field with an icon at its right edge: Eye shows the password, EyeOff hides it |
+| Time field | Empty, With a time, Error | a Field with the icon Clock at its right edge, which opens the time picker of the browser; From and To stand side by side; with an error both are red, one message under both |
+| List | — | a Field that opens the list of the browser, with ChevronDown at its right edge: currency, calendar |
 | Date field | With a date, Empty | a Field with icons at its right edge: Close (clears the date, only while there is one) and Calendar (opens the browser's date picker), 8px apart |
+| Text action | Default, Hover, Pressed, Focus | Body Medium, black, underlined 4px below the text; Hover and Pressed — no underline, the pointer is a hand; focus as in a Button. Only where no button stands next to it (Edit and Cancel of a session) or where it leads to another screen («Forgot password?», «Back to log in») |
 | Paid badge | — | black bar: number + «Paid» left, payment date right (date optional) |
 | Counter | Passed, Planned (muted), Not scheduled | small label above a large number; muted — number `text/muted`, label `text/secondary` |
 | Day cell | Empty, Passed, Planned | grey line on top; passed — `surface/grey` on a white curtain, `surface/light` on a grey one, `text/secondary`; planned — black fill, white text |
 | Curtain | Vertical / Horizontal × Grey / White | collapsed calendar: 56px strip with the name; vertical on desktop, horizontal on phone |
-| Popover | — | white, 1px black border; header row: title + Close; body under a black line |
+| Top bar | Signed in, View only | «Stillgot» left (Caption); right — the icons Logout and User, 16 apart; for a shared calendar «View only» (`text/secondary`) instead of the icons |
+| Calendar header | One calendar, All, View only | ChevronLeft, the month (Title Large), ChevronRight, 8 apart; at the right edge «Month» (Body Large) with ChevronDown, then Share and SettingsCog. «All» and «View only» have neither Share nor SettingsCog. «Month» does nothing yet |
+| Menu row | Closed, Open | a row of Profile and Calendar settings under a black line: label left (Body Large), value right (Body Medium, `text/secondary`, optional), ChevronDown, when open ChevronUp; 12 above and below, 16 at the sides. Open — its form below, 16 from every edge; only one row is open |
+| Session row | View, Cancel question, Edit | a session in the popover of a day: time, then «Passed» or «Planned» (`text/secondary`; in «All» the name of the calendar before it), the text actions Edit and Cancel right; Body Medium, 12 apart, 12 above and below, 16 at the sides, a grey line between rows. Cancel question — «Cancel session?», a Danger button «Yes» and a Secondary «Keep», both as wide as their text. Edit — From and To, a Primary «Save time» and a Secondary «Keep as is» next to it |
+| Popover | — | white, 1px black border; header row: title + Close, 12 above and below; body under a black line, 16 from every edge; 24 between fields and button, 16 between a button and what stands next to it |
 | Tooltip | — | «Coming soon» under a button whose feature isn't built yet. Not used at the moment: its only button, the settings cog, now opens «Calendar settings» |
 | Dialog | — | a popover centred over the page, on a Scrim; header row: title + Close; body under a black line. 448px wide, on the phone the screen width minus 48px. Focus stays inside; Esc closes |
 | Scrim | — | `surface/inverse` at 25% over the whole page while a Dialog is open; the page behind cannot be used |
@@ -121,12 +156,61 @@ Logout, User, Eye, EyeOff, Calendar.
 Popovers in the app: Schedule session (on a day), Share for viewing, Profile, Calendar settings.
 Dialogs: Sessions don't divide evenly (over the «+ New» form, spec «Amount, sessions and price»).
 Profile and Calendar settings share the same rows (label, chevron, one open at a time); the first
-step of a delete (account or calendar) is a Button, the final one a red bar, with «Cancel» under it.
+step of a delete (account or calendar) is a Primary button. In its place then comes «Cancel» (Secondary), and under it
+the Danger button: a double click deletes nothing.
+
+### Button
+
+| Variant | Used for | Look | Arrow |
+|---|---|---|---|
+| Primary | the main action, one in a form or a popup | `surface/inverse`, `text/inverse` | ArrowRight at the right edge |
+| Secondary | an action next to another button: «Stop sharing», «Keep», «Keep as is», «Cancel» of a delete | `surface/light`, `text/primary`, 1px `border/strong` inside the edge | no |
+| Danger | the last step of a delete | `error`, `text/inverse` | no |
+
+All: height 40, padding 8, corner radius 2, Body Medium, text left. As wide as its place; inside a row as wide as its text.
+
+| State | Primary | Secondary | Danger |
+|---|---|---|---|
+| Hover, Pressed | `surface/inverse-hover` | `surface/grey`, the frame stays | `error-hover` |
+| Focus (keyboard) | 1px `border/strong` outline, 2px away | the same | the same |
+| Disabled | on white `surface/grey` with `text/secondary`, on grey `surface/disabled` with `text/inverse` | no fill, `text/secondary`, `border/subtle` | as Primary |
+| Loading | Disabled with «Wait…» | the same | the same |
+
+The pointer over an active button is a hand. A button has no error state: the message stands above it.
+
+### Icon button
+
+An action shown by an icon alone; each has a name for screen readers. In code — `IconButton`.
+
+| | Rule |
+|---|---|
+| Icon | 24, `text/primary`, no frame |
+| Pressed area | 40 × 40, corner radius 2: the icon and 8 around it. Takes no room in the layout |
+| Pressed area where icons stand close | 32 × 32: in a field, so that its line is not covered; Share and SettingsCog on the phone |
+| Hover, Pressed | the area gets a fill: `surface/grey` on white, `surface/light` on grey; the pointer is a hand |
+| Focus (keyboard) | 1px `border/strong` outline, 2px away from the icon |
+
+### Field
+
+Label above with an optional hint on the right (both Caption), the box, a message under it (Caption, `error`); 4 between
+them. Box: height 40, padding 8 at the sides, 1px frame, corner radius 2, no fill: the background
+is the one the field stands on. Value:
+Body Large. Icons 24 at the right edge. In code — `src/Field.tsx`.
+
+| State | Label | Value | Frame |
+|---|---|---|---|
+| Empty | `text/secondary` | placeholder, `text/secondary` | `border/field` |
+| Filled | `text/secondary` | `text/primary` | `border/field` |
+| Focused | `text/primary` | `text/primary` | `border/strong` |
+| Error | `error` | `error` | `error` |
+
+The hint is `text/secondary` in every state. Placeholders: «Enter calendar name», «Enter email», «Enter password», 0.00 for
+money, 0 for sessions; a date and a time show the format of the browser.
 
 ## Rules
 
 - Errors are red and sit under their own field.
-- Text actions (Edit, Cancel, Stop sharing) are black and underlined.
+- An action next to a button is a Secondary button; an action on its own is underlined text.
 - Calendars alternate grey / white, starting with grey; «+ New» is white (grey while there are no calendars).
 - The calendar always fits the screen: no page scroll.
 

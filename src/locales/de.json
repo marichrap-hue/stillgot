@@ -39,5 +39,9 @@
   "checkNumbers.keepPrice": "Preis {price} behalten",
   "checkNumbers.amountBecomes": "Betrag wird {amount}",
   "checkNumbers.apply": "Übernehmen",
-  "checkNumbers.close": "Schließen"
+  "checkNumbers.close": "Schließen",
+  "field.enterCalendarName": "Kalendername eingeben",
+  "field.enterEmail": "E-Mail eingeben",
+  "field.enterPassword": "Passwort eingeben",
+  "field.chooseTime": "Uhrzeit wählen"
 }
