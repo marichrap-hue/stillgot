@@ -1,6 +1,6 @@
 # Stillgot roadmap
 
-What is done, what is in progress and what comes next. Updated 2026-12-31.
+What is done, what is in progress and what comes next. Updated 2027-01-01.
 Every new feature goes through Spec Kit (see «How we work» in `CLAUDE.md`) and must follow
 `.specify/memory/constitution.md`.
 
@@ -34,11 +34,14 @@ Every new feature goes through Spec Kit (see «How we work» in `CLAUDE.md`) and
   today's date, with a cross to clear it and a calendar icon
   ([pull request #22](https://github.com/marichrap-hue/stillgot/pull/22)); released and checked on the
   live site the same day.
+- 2027-01-01 — 25. New colours in two levels (`specs/008-colour-roles`): a palette and roles with the same
+  names in the design system and in the code; screens use only roles; a passed day and an inactive button
+  are seen on both backgrounds ([pull request #25](https://github.com/marichrap-hue/stillgot/pull/25));
+  released and checked on the live site the same day.
 
 ## In progress
 
-- 25. New colours in two levels (`specs/008-colour-roles`): a palette and roles with the same names in
-  Figma, in the design system and in the code; screens use only roles. Designer's request 2026-12-31.
+Nothing right now: the next item comes from the backlog, in the order the designer sets.
 
 ## Next — agreed backlog
 

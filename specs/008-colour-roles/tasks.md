@@ -106,8 +106,8 @@ left, small text is readable.
 - [X] T019 Record positions and sizes again with the script of T002 and compare: 0 differences (FR-010, SC-005)
 - [X] T020 Run all checks from quickstart.md: type check, lint, `npm test`, `npm run test:e2e` (desktop and mobile, FR-011), build; go through «By eye» on desktop and mobile size; send the designer pictures of the main screens
 - [ ] T021 The designer looks at the pictures or the local site and confirms the colours, above all White on Gray 300 with «Wait…»; she compares the variables in Figma with FR-001 and FR-002 (SC-004)
-- [ ] T022 After the designer says so: commit, push, open the pull request into `main`; the check from .github/workflows/checks.yml passes
-- [ ] T023 After merge, when the designer says so: `npm run deploy`; the designer looks at the live site; docs/roadmap.md item 25 → «Done» with the pull request link
+- [X] T022 After the designer says so: commit, push, open the pull request into `main`; the check from .github/workflows/checks.yml passes
+- [X] T023 After merge, when the designer says so: `npm run deploy`; the designer looks at the live site; docs/roadmap.md item 25 → «Done» with the pull request link
 
 ---
 
