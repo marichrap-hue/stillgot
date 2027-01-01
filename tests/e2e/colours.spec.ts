@@ -98,12 +98,12 @@ test.describe('calendar', () => {
     await text(body.getByText('View only'), GRAY_700)
   })
 
-  test('counters: the number of «Planned» is light, its label darker, the others black', async ({ page }) => {
+  test('counters: «Passed» is grey, as a passed day; the others are black', async ({ page }) => {
     await mockSupabase(page, { signedIn: true, packs: [pack('Yoga', 10, sessions)] })
     await page.goto('/')
     for (const [name, label, number] of [
-      ['Passed', GRAY_900, GRAY_900],
-      ['Planned', GRAY_700, GRAY_500],
+      ['Passed', GRAY_700, GRAY_500],
+      ['Planned', GRAY_900, GRAY_900],
       ['Not scheduled', GRAY_900, GRAY_900],
     ] as const) {
       const el = openCurtain(page).locator('span.type-caption', { hasText: new RegExp(`^${name}$`) })
@@ -121,8 +121,10 @@ test.describe('calendar', () => {
       await expect(openCurtain(page).getByRole('heading', { name })).toBeVisible()
       const day = dayCell(page, EMPTY)
       await bg(day, 'rgba(0, 0, 0, 0)')
+      await expect(day).toHaveCSS('outline-style', 'none')
       await day.hover()
-      await expect(day).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+      await expect(day).toHaveCSS('outline', `1px solid ${GRAY_500}`)
+      await expect(day).toHaveCSS('cursor', 'pointer')
     }
   })
 })

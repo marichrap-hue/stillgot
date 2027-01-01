@@ -5,6 +5,7 @@
   "schedule.cancelSessionQuestion": "Скасувати заняття?",
   "schedule.allScheduled": "Усі оплачені заняття заплановано.",
   "grid.editSession": "Редагувати заняття",
+  "grid.more": "ще {count}",
   "profile.deleteWarning": "Усі ваші календарі та заняття буде видалено разом з акаунтом. Цю дію не можна скасувати.",
   "errors.wrongCredentials": "Невірний пароль або пошта.",
   "errors.emailNotConfirmed": "Упс, пошта ще не підтверджена. Загляньте в пошту й підтвердьте її.",

@@ -5,6 +5,7 @@
   "schedule.cancelSessionQuestion": "Cancel session?",
   "schedule.allScheduled": "All paid sessions are scheduled.",
   "grid.editSession": "Edit session",
+  "grid.more": "+{count} more",
   "profile.deleteWarning": "All your calendars and sessions are deleted with the account. This can't be undone.",
   "errors.wrongCredentials": "Wrong email or password.",
   "errors.emailNotConfirmed": "Oops, your email isn't confirmed yet. Check your inbox and confirm it.",

@@ -5,6 +5,7 @@
   "schedule.cancelSessionQuestion": "Einheit absagen?",
   "schedule.allScheduled": "Alle bezahlten Einheiten sind geplant.",
   "grid.editSession": "Einheit bearbeiten",
+  "grid.more": "+{count} weitere",
   "profile.deleteWarning": "Alle deine Kalender und Einheiten werden mit dem Konto gelöscht. Das lässt sich nicht rückgängig machen.",
   "errors.wrongCredentials": "Falsche E-Mail oder falsches Passwort.",
   "errors.emailNotConfirmed": "Hoppla, deine E-Mail ist noch nicht bestätigt. Schau in dein Postfach und bestätige sie.",

@@ -42,10 +42,10 @@ description: "Tasks for New fonts"
 ## Phase 7: Polish
 
 - [X] T013 Update CLAUDE.md (font, design decisions) and docs/roadmap.md
-- [ ] T014 Run quickstart.md; check letters of three languages, overlaps and cut-off text on every screen, desktop and mobile (FR-006, FR-007, SC-003)
-- [ ] T015 The designer looks at the local site and confirms; she runs the Figma plugin and compares the styles (SC-004)
-- [ ] T016 After she says so: commit, push, pull request into `main`, the check passes, merge
-- [ ] T017 After she says so: `npm run deploy`; she looks at the live site
+- [X] T014 Run quickstart.md; check letters of three languages, overlaps and cut-off text on every screen, desktop and mobile (FR-006, FR-007, SC-003)
+- [X] T015 The designer looks at the local site and confirms; she runs the Figma plugin and compares the styles (SC-004)
+- [X] T016 After she says so: commit, push, pull request into `main`, the check passes, merge
+- [X] T017 After she says so: `npm run deploy`; she looks at the live site
 
 ## Dependencies
 

@@ -35,7 +35,8 @@ The project follows spec-driven development with GitHub Spec Kit (installed 2026
   `001` = «Product description», `002` = «Amount, sessions and price», `003` = «Session and friendly
   errors», `004` = «Sessions pass automatically», `005` = «Rename and delete a calendar»,
   `006` = «New calendar form opens empty», `007` = «Order and date in the new calendar form»,
-  `008` = «New colours in two levels», `009` = «New fonts», `010` = «Kit by the standards».
+  `008` = «New colours in two levels», `009` = «New fonts», `010` = «Kit by the standards»,
+  `011` = «Simple components».
 - Flow per feature: `/speckit-specify` → `/speckit-clarify` → (design in Figma if needed) →
   `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement` → `/speckit-converge`.
   Maryna types the commands herself in a session opened in this folder; explain each step to her.
@@ -120,6 +121,7 @@ npm run deploy                       # build locally and upload to Vercel (after
 | `src/MenuRow.tsx` | rows of the Profile and Calendar settings popovers |
 | `src/data.ts` | types and Supabase reads/writes |
 | `src/sessionState.ts` | whether a session is passed or planned, from its date and time; `localDay` — today by the device clock |
+| `src/dayLines.ts` | how many sessions a day of the calendar shows, and «+3 more» for the rest |
 | `src/errors.ts` | friendly errors: `friendlyError` (generic text, details to the console), `toFormError` (log in / sign up) |
 | `src/i18n.ts`, `src/locales/` | `t(key)` and the texts in English, Ukrainian, German |
 | `src/currencies.ts` | currency list |
@@ -127,7 +129,7 @@ npm run deploy                       # build locally and upload to Vercel (after
 ## Design decisions (Maryna's — don't change without her)
 
 - Brutalist style: black and white plus warm grey, square corners, no shadows, black 1px lines.
-  Corner radius 2px only in buttons, icon buttons and fields for now (2027-01-01); other components are decided one by one in their review.
+  Corner radius 2px in buttons, icon buttons, fields, Option and the Paid badge (2027-01-01), never in days of the calendar; other components are decided one by one in their review.
 - Colours in two levels (spec «New colours in two levels»): palette and roles, `docs/design-system.md`.
   Screens use only roles; a background is set with `on-light` or `on-grey`, which also gives the look of a
   passed day and of an inactive button on it. Popups are always white.
