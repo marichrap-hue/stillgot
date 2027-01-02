@@ -54,7 +54,8 @@ export function ShareButton({ pack, onChanged }: { pack: Pack; onChanged: () => 
   }
 
   return (
-    <div ref={ref} className="relative flex">
+    // На телефоні вікно стає за правим краєм усього ряду іконок, а не під самою іконкою: інакше воно вилазить за екран.
+    <div ref={ref} className="flex md:relative">
       <IconButton area="tight-on-phone" label="Share calendar" onClick={() => setOpen((o) => !o)}>
         <Share />
       </IconButton>

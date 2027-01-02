@@ -49,8 +49,10 @@ Every new feature goes through Spec Kit (see «How we work» in `CLAUDE.md`) and
   a check that Figma, the document and the product say the same; cleanup. Designer's request 2027-01-01.
   Released 2027-01-01: spacing, buttons, icon buttons and fields
   ([pull request #28](https://github.com/marichrap-hue/stillgot/pull/28)). Second part
-  (`specs/011-simple-components`): Option, Paid badge, Counter, Day with «+3 more». Left, in the next branches: the
-  composed components and the popups; the check and cleanup of the Figma file.
+  (`specs/011-simple-components`): Option, Paid badge, Counter, Day with «+3 more»;
+  released 2027-01-01 ([pull request #29](https://github.com/marichrap-hue/stillgot/pull/29)). Third part, in progress
+  (`specs/012-composed-components`): Calendar header with the dropdown of views, List item, the short
+  month on the phone. Left, in the next branches: Popover and Dialog, the curtain (the designer is going to change it); the check and cleanup of the Figma file.
   «Calendar without a payment» (item 23) waits until it is done.
 
 ## Next — agreed backlog
@@ -76,6 +78,7 @@ Each item becomes its own spec. «Design» means Maryna draws it first.
 | 20 | Calendar settings, extended: change amount, sessions, price per session, currency, payment date (the required part is item 14) | designer's plan, split 2026-12-16 | yes |
 | 21 | Default currency at sign-up: a new user is offered to set it now or later, and chooses | designer's request 2026-12-31 | yes |
 | 24 | Payment date on the black badge with the month in letters: «31 Dec 2026» instead of «31.12.26», so day and month are not mixed up; the date in the day popover stays. First check that it fits the badge on the phone. The date format goes into the design system; with three languages (item 5) month and order follow the language of the site | designer's request 2026-12-31, after Apple's guidance on dates | no — only the date on the badge in Figma |
+| 28 | Profile and Calendar settings, a new flow. The list with forms that unfold inside it is a wrong pattern and goes away. Every action gets a component of its own, made only for it — a person who changes the password is not distracted by changing the email | designer's review of the kit, 2027-01-02 | yes — the new flow |
 
 Order set by Maryna on 2026-12-16 (item 23 put first on 2026-12-31): top to bottom, the next item is the
 first row.

@@ -44,5 +44,10 @@
   "field.enterCalendarName": "Enter calendar name",
   "field.enterEmail": "Enter email",
   "field.enterPassword": "Enter password",
-  "field.chooseTime": "Choose time"
+  "field.chooseTime": "Choose time",
+  "view.month": "Month",
+  "view.week": "Week",
+  "view.comingSoon": "Coming soon",
+  "schedule.removeSession": "Remove",
+  "schedule.removeSessionQuestion": "Remove session?"
 }

@@ -60,7 +60,7 @@ test.describe('calendar', () => {
     await style(cal.getByText('Paid', { exact: true }), FIXEL, phone(page) ? 16 : 18)
     await style(cal.getByText('01.12.26'), FIXEL, phone(page) ? 16 : 18)
     await style(cal.getByText('Not scheduled'), FIXEL, 12)
-    await style(cal.getByText('December 2026'), FIXEL, phone(page) ? 18 : 24)
+    await style(cal.getByText(phone(page) ? 'Dec 2026' : 'December 2026'), FIXEL, phone(page) ? 18 : 24)
     await style(cal.getByText('Mon', { exact: true }), FIXEL, 12)
     await style(dayCell(page).getByText('16', { exact: true }), FIXEL, phone(page) ? 16 : 18)
     await style(dayCell(page).getByText('18:00 Planned'), FIXEL, 14)

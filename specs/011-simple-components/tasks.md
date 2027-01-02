@@ -12,4 +12,4 @@
 - [X] T008 docs/design-system.md, CLAUDE.md
 - [X] T009 Figma plugin for the same four components (not in git)
 - [ ] T011 The designer runs the plugin; compare with the site
-- [ ] T010 Release; roadmap
+- [X] T010 Release; roadmap

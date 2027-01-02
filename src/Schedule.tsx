@@ -4,6 +4,7 @@ import { SelectField, TimeField } from './Field'
 import { cancelSession, countSessions, scheduleSessions, updateSessionTime, type Pack, type Session } from './data'
 import { friendlyError } from './errors'
 import { t } from './i18n'
+import { MONTHS_SHORT } from './months'
 import { PopupHeader } from './Popup'
 
 // Вікно «Schedule session» біля дня, на який клікнули: зверху — заняття, що вже є цього дня
@@ -13,7 +14,6 @@ import { PopupHeader } from './Popup'
 // Вікно стоїть поруч із днем і не виходить за межі екрана.
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
 export function SchedulePanel({
   date,
@@ -163,7 +163,8 @@ export function SchedulePanel({
   )
 }
 
-// Заняття, що вже є цього дня: час (або «No time»), стан, календар (в «All»), дії Edit і Cancel.
+// List item (spec «Composed components»): заняття цього дня — час (або «No time»), стан, в «All» нижче календар;
+// дії Edit і Cancel. Пройдене — сіре, і замість Cancel у нього Remove: того, що минуло, не скасувати, лише прибрати.
 // Edit — змінити час просто в рядку (From – To, Save / Keep as is).
 // Cancel — у два кроки: «Cancel session?» з червоним «Yes» і «Keep».
 function ExistingSession({
@@ -181,6 +182,7 @@ function ExistingSession({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  const passed = session.status === 'done'
   const time = session.startTime ? `${session.startTime}${session.endTime ? `–${session.endTime}` : ''}` : 'No time'
   const timeError = from && to && to <= from ? t('errors.timeBackwards') : null
 
@@ -209,20 +211,23 @@ function ExistingSession({
     <li className="flex flex-col gap-4 border-b border-subtle px-4 py-3 last:border-b-0">
       {/* Питання про скасування, якщо не вміщується поруч із часом, стає рядком нижче. */}
       <div className="flex flex-wrap items-center gap-3 type-body-medium">
-        <span className="tabular-nums">{time}</span>
-        <span className="flex-1 truncate text-secondary">
-          {packName ? `${packName} · ` : ''}
-          {session.status === 'done' ? 'Passed' : 'Planned'}
-        </span>
+        <div className="grow">
+          <div className="flex gap-3 whitespace-nowrap">
+            <span className={`tabular-nums ${passed ? 'text-secondary' : ''}`}>{time}</span>
+            <span className="text-secondary">{passed ? 'Passed' : 'Planned'}</span>
+          </div>
+          {/* Довга назва обрізається сама й не розсуває рядок: стан і дії видно завжди. */}
+          {packName && <p className="w-0 min-w-full truncate type-caption text-secondary">{packName}</p>}
+        </div>
         {step === 'view' && (
           <span className="flex items-center gap-3">
             <TextAction onClick={startEdit}>Edit</TextAction>
-            <TextAction onClick={() => setStep('cancel')}>Cancel</TextAction>
+            <TextAction onClick={() => setStep('cancel')}>{passed ? t('schedule.removeSession') : 'Cancel'}</TextAction>
           </span>
         )}
         {step === 'cancel' && (
           <span className="ml-auto flex items-center gap-3">
-            <span>{t('schedule.cancelSessionQuestion')}</span>
+            <span>{t(passed ? 'schedule.removeSessionQuestion' : 'schedule.cancelSessionQuestion')}</span>
             <Button variant="danger" busy={busy} busyLabel="…" onClick={() => run(() => cancelSession(session.id))}>
               Yes
             </Button>
