@@ -336,11 +336,11 @@ function PaidBadge({ total, paidOn }: { total: number; paidOn: string | null }) 
   return (
     <div className="flex w-56 shrink-0 items-baseline justify-between rounded-control bg-surface-inverse p-2 text-inverse">
       <span className="flex items-baseline gap-1">
-        <span className="type-headline tabular-nums">{total}</span>
+        <span className="type-headline">{total}</span>
         <span className="type-body-large">Paid</span>
       </span>
       {y && (
-        <span className="type-body-large tabular-nums">
+        <span className="type-body-large">
           {d}.{m}.{y.slice(2)}
         </span>
       )}
@@ -353,7 +353,7 @@ function Counter({ label, value, align, muted }: { label: string; value: number;
   return (
     <div className={`flex flex-1 flex-col gap-1 ${align}`}>
       <span className={`type-caption ${muted ? 'text-secondary' : ''}`}>{label}</span>
-      <span className={`type-headline tabular-nums ${muted ? 'text-muted' : ''}`}>{value}</span>
+      <span className={`type-headline ${muted ? 'text-muted' : ''}`}>{value}</span>
     </div>
   )
 }
@@ -508,13 +508,13 @@ function MonthCalendar({
                     {/* Що не вмістилося, екранний диктор усе одно читає. */}
                     {daySessions.map((s, n) => (
                       <span key={s.id} className={n < shown ? 'shrink-0 truncate' : 'sr-only'}>
-                        {s.time && <span className="tabular-nums">{s.time} </span>}
+                        {s.time && <span>{s.time} </span>}
                         {/* На телефоні видно лише час: решту каже колір дня, а повністю — вікно дня. */}
                         <span className="max-md:sr-only">{showPackNames ? s.pack : s.status === 'done' ? 'Passed' : 'Planned'}</span>
                       </span>
                     ))}
                     {(more || total) && (
-                      <span aria-hidden className="shrink-0 truncate tabular-nums">
+                      <span aria-hidden className="shrink-0 truncate">
                         {total ? `×${total}` : phone ? `+${more}` : t('grid.more', { count: String(more) })}
                       </span>
                     )}

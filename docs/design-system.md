@@ -70,6 +70,9 @@ Two fonts, each in one weight, Regular. Importance is shown by size and colour, 
 | Kibernetyk Mono | names of calendars, titles of screens, large numbers |
 | Fixel Display | all other text |
 
+Digits of Fixel Display are standard, with a plain zero, as in Figma: no tabular figures (`tabular-nums`) — they bring
+a slashed zero. The slashed zero of Kibernetyk Mono stays: it belongs to names, titles and large numbers.
+
 Both are free (SIL Open Font License). While a font loads, text is shown in Helvetica Neue or Arial.
 
 A style is named by its level, not by its place; one style is used in many places. Size / line height:
