@@ -44,5 +44,10 @@
   "field.enterCalendarName": "Kalendername eingeben",
   "field.enterEmail": "E-Mail eingeben",
   "field.enterPassword": "Passwort eingeben",
-  "field.chooseTime": "Uhrzeit wählen"
+  "field.chooseTime": "Uhrzeit wählen",
+  "view.month": "Monat",
+  "view.week": "Woche",
+  "view.comingSoon": "Kommt bald",
+  "schedule.removeSession": "Entfernen",
+  "schedule.removeSessionQuestion": "Einheit entfernen?"
 }

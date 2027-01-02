@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import type { Session, User as AuthUser } from '@supabase/supabase-js'
 import {
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Logout,
@@ -14,6 +13,8 @@ import { CalendarSettings } from './CalendarSettings'
 import { CurtainRow, type CurtainItem } from './Curtains'
 import { NewPackForm } from './NewPack'
 import { ProfileMenu } from './Profile'
+import { MONTHS_SHORT } from './months'
+import { ViewMenu } from './ViewMenu'
 import { dayLines, useDayLines } from './dayLines'
 import { countSessions, loadPacks, loadSharedPack, type Pack, type SessionStatus } from './data'
 import { localDay, withStatusesAt } from './sessionState'
@@ -433,22 +434,37 @@ function MonthCalendar({
           <IconButton onClick={() => shift(-1)} label="Previous month">
             <ChevronLeft />
           </IconButton>
-          <span className="whitespace-nowrap type-title-large">
-            {MONTHS[month.m]} {month.y}
+          {/* Місце під назву — завжди за найдовшим місяцем, тож стрілки не рухаються (на телефоні назва скорочена, місце — за нею самою). */}
+          <span className="grid justify-items-center whitespace-nowrap type-title-large">
+            <span className="col-start-1 row-start-1 hidden md:block">
+              {MONTHS[month.m]} {month.y}
+            </span>
+            {/* Телефон: з повною назвою шестерня не вміщується в екран. */}
+            <span className="md:hidden">
+              {MONTHS_SHORT[month.m]} {month.y}
+            </span>
+            {MONTHS.map((name) => (
+              <span
+                key={name}
+                aria-hidden
+                data-name={`${name} 0000`}
+                className="invisible col-start-1 row-start-1 hidden before:content-[attr(data-name)] md:block"
+              />
+            ))}
           </span>
           <IconButton onClick={() => shift(1)} label="Next month">
             <ChevronRight />
           </IconButton>
         </div>
-        {/* Вибір виду (Month) — з макета, поки без дії. «Поділитися» і налаштування — лише в календаря
-            одного пакета: в «All» їх немає. */}
-        <div className="flex flex-1 items-center justify-end gap-2">
-          <span className="type-body-large">Month</span>
-          <ChevronDown />
+        <div className="ml-auto">
+          <ViewMenu />
         </div>
-        {!readOnly && sharePack && <ShareButton pack={sharePack} onChanged={onChanged} />}
+        {/* «Поділитися» і налаштування — лише в календаря одного пакета: в «All» їх немає. */}
         {!readOnly && sharePack && (
-          <CalendarSettings pack={sharePack} otherNames={otherNames} onChanged={onChanged} />
+          <div className="relative flex items-center gap-3 md:gap-4">
+            <ShareButton pack={sharePack} onChanged={onChanged} />
+            <CalendarSettings pack={sharePack} otherNames={otherNames} onChanged={onChanged} />
+          </div>
         )}
       </div>
 

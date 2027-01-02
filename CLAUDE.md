@@ -36,7 +36,7 @@ The project follows spec-driven development with GitHub Spec Kit (installed 2026
   errors», `004` = «Sessions pass automatically», `005` = «Rename and delete a calendar»,
   `006` = «New calendar form opens empty», `007` = «Order and date in the new calendar form»,
   `008` = «New colours in two levels», `009` = «New fonts», `010` = «Kit by the standards»,
-  `011` = «Simple components».
+  `011` = «Simple components», `012` = «Composed components».
 - Flow per feature: `/speckit-specify` → `/speckit-clarify` → (design in Figma if needed) →
   `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement` → `/speckit-converge`.
   Maryna types the commands herself in a session opened in this folder; explain each step to her.
@@ -117,6 +117,8 @@ npm run deploy                       # build locally and upload to Vercel (after
 | `src/Share.tsx` | share a calendar view-only by link |
 | `src/Profile.tsx` | profile popover: email, password, default currency, delete account |
 | `src/CalendarSettings.tsx` | the settings cog of a calendar: popover with rename and delete |
+| `src/ViewMenu.tsx` | dropdown «Month» over the calendar: the view; Week is «Coming soon» |
+| `src/months.ts` | short names of the months |
 | `src/Popup.tsx` | `PopupHeader`: title and cross of every popup and the dialog |
 | `src/MenuRow.tsx` | rows of the Profile and Calendar settings popovers |
 | `src/data.ts` | types and Supabase reads/writes |

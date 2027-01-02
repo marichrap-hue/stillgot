@@ -44,5 +44,10 @@
   "field.enterCalendarName": "Введіть назву календаря",
   "field.enterEmail": "Введіть пошту",
   "field.enterPassword": "Введіть пароль",
-  "field.chooseTime": "Вибрати час"
+  "field.chooseTime": "Вибрати час",
+  "view.month": "Місяць",
+  "view.week": "Тиждень",
+  "view.comingSoon": "Скоро буде",
+  "schedule.removeSession": "Прибрати",
+  "schedule.removeSessionQuestion": "Прибрати заняття?"
 }
