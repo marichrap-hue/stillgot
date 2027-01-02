@@ -38,6 +38,8 @@ async function expectFonts(page: Page) {
         const font = css.fontFamily.split(',')[0].replaceAll('"', '')
         if (font !== (el.closest('h1') || size === 36 ? mono : sans)) found.push(`${node.textContent}: ${font}`)
         if (!sizes.includes(size)) found.push(`${node.textContent}: ${size}px`)
+        // Цифри однакової ширини у Fixel мають перекреслений нуль — тому без них.
+        if (css.fontVariantNumeric !== 'normal') found.push(`${node.textContent}: ${css.fontVariantNumeric}`)
         const range = document.createRange()
         range.selectNodeContents(node)
         const box = range.getBoundingClientRect()

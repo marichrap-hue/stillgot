@@ -213,7 +213,7 @@ function ExistingSession({
       <div className="flex flex-wrap items-center gap-3 type-body-medium">
         <div className="grow">
           <div className="flex gap-3 whitespace-nowrap">
-            <span className={`tabular-nums ${passed ? 'text-secondary' : ''}`}>{time}</span>
+            <span className={passed ? 'text-secondary' : ''}>{time}</span>
             <span className="text-secondary">{passed ? 'Passed' : 'Planned'}</span>
           </div>
           {/* Довга назва обрізається сама й не розсуває рядок: стан і дії видно завжди. */}
